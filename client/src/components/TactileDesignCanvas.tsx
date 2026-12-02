@@ -18,8 +18,12 @@ import { BrailleCell } from './BrailleCell';
 import { useBraille, type MathCode } from '../hooks/useBraille';
 import { DEFAULT_TABLE } from '../utils/tableRegistry';
 import {
+  DEFAULT_LINE_COLOR,
+  DEFAULT_TEXT_COLOR,
   buildLabelDotMask,
   compositeDesignScene,
+  isTextObject,
+  objectColor,
   type CanvasObject,
   type RaisedStampObject,
   type StampObject,
@@ -36,30 +40,184 @@ export type DesignTool =
   | 'raisedStamp';
 
 const DRAFT_KEY = 'graham-tactile-design-draft';
+const PREVIEW_PREF_KEY = 'graham-tactile-design-preview-visible';
+
+/**
+ * Freehand drawing grid, one entry per braille dot. `null` = no dot; a string
+ * is the on-screen color the dot was drawn with.
+ */
+type InkGrid = (string | null)[][];
+
+type PhotoRotation = 0 | 90 | 180 | 270;
 
 type DraftPayload = {
   widthCells: number;
   heightCells: number;
-  drawingGrid: boolean[][];
+  /** Legacy (pre-color) drafts stored a plain on/off grid. */
+  drawingGrid?: boolean[][];
+  drawingInk?: InkGrid;
   objects: CanvasObject[];
   photoImage: string | null;
   photoOpacity: number;
   photoScale: number;
   photoOffsetX: number;
   photoOffsetY: number;
+  photoRotation?: PhotoRotation;
+  lineColor?: string;
+  textColor?: string;
 };
 
-function createBlankGrid(wCells: number, hCells: number): boolean[][] {
-  return Array.from({ length: hCells * 3 }, () => Array(wCells * 2).fill(false));
+/** High-contrast presets; the custom picker covers anything else. */
+const COLOR_SWATCHES: { hex: string; nameKey: string }[] = [
+  { hex: DEFAULT_LINE_COLOR, nameKey: 'graphics.tactile.colors.blue' },
+  { hex: DEFAULT_TEXT_COLOR, nameKey: 'graphics.tactile.colors.green' },
+  { hex: '#ffd400', nameKey: 'graphics.tactile.colors.yellow' },
+  { hex: '#ff8c00', nameKey: 'graphics.tactile.colors.orange' },
+  { hex: '#ff2d2d', nameKey: 'graphics.tactile.colors.red' },
+  { hex: '#ff3ec8', nameKey: 'graphics.tactile.colors.pink' },
+  { hex: '#a06bff', nameKey: 'graphics.tactile.colors.purple' },
+  { hex: '#ffffff', nameKey: 'graphics.tactile.colors.white' },
+  { hex: '#000000', nameKey: 'graphics.tactile.colors.black' },
+];
+
+function createBlankGrid(wCells: number, hCells: number): InkGrid {
+  return Array.from({ length: hCells * 3 }, () => Array<string | null>(wCells * 2).fill(null));
 }
 
 function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function cloneGrid(grid: boolean[][]): boolean[][] {
+function cloneGrid(grid: InkGrid): InkGrid {
   return grid.map((row) => [...row]);
 }
+
+function isPhotoRotation(value: unknown): value is PhotoRotation {
+  return value === 0 || value === 90 || value === 180 || value === 270;
+}
+
+/** Text that is readable on top of a given swatch color. */
+function contrastText(hex: string): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#000' : '#fff';
+}
+
+/** Returns a copy of the image turned clockwise by `rotation` degrees. */
+async function rotateImageDataUrl(src: string, rotation: PhotoRotation): Promise<string> {
+  const img = new Image();
+  img.src = src;
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error('image load failed'));
+  });
+  const quarter = rotation === 90 || rotation === 270;
+  const out = document.createElement('canvas');
+  out.width = quarter ? img.naturalHeight : img.naturalWidth;
+  out.height = quarter ? img.naturalWidth : img.naturalHeight;
+  const ctx = out.getContext('2d');
+  if (!ctx) return src;
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return out.toDataURL('image/png');
+}
+
+interface ColorPickerProps {
+  label: string;
+  value: string;
+  onChange: (hex: string) => void;
+}
+
+function ColorPicker({ label, value, onChange }: ColorPickerProps) {
+  const { t } = useTranslation();
+  const current = value.toLowerCase();
+  return (
+    <div role="group" aria-label={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      <span style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: '14px',
+            height: '14px',
+            borderRadius: '3px',
+            background: value,
+            border: '1px solid var(--border-color)',
+            display: 'inline-block',
+          }}
+        />
+        {label}
+      </span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
+        {COLOR_SWATCHES.map((swatch) => {
+          const active = current === swatch.hex.toLowerCase();
+          const name = t(swatch.nameKey);
+          return (
+            <button
+              key={swatch.hex}
+              type="button"
+              title={name}
+              aria-label={name}
+              aria-pressed={active}
+              onClick={() => onChange(swatch.hex)}
+              style={{
+                width: '24px',
+                height: '24px',
+                padding: 0,
+                borderRadius: '4px',
+                background: swatch.hex,
+                color: contrastText(swatch.hex),
+                border: active ? '2px solid var(--accent)' : '1px solid var(--border-color)',
+                boxShadow: active ? '0 0 0 2px var(--bg-card)' : undefined,
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                lineHeight: 1,
+                cursor: 'pointer',
+              }}
+            >
+              {active ? '✓' : ''}
+            </button>
+          );
+        })}
+        <label
+          title={t('graphics.tactile.colors.custom')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+        >
+          <input
+            type="color"
+            value={current}
+            onChange={(e) => onChange(e.target.value)}
+            aria-label={`${label}: ${t('graphics.tactile.colors.custom')}`}
+            style={{ width: '32px', height: '26px', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
+          />
+          <span style={{ fontSize: '0.72rem', opacity: 0.85 }}>{t('graphics.tactile.colors.custom')}</span>
+        </label>
+      </div>
+    </div>
+  );
+}
+
+const sectionStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5rem',
+  border: '1px solid var(--border-color)',
+  padding: '0.6rem',
+  borderRadius: '6px',
+  background: 'var(--bg-card)',
+};
+
+const sectionHeadingStyle: React.CSSProperties = {
+  margin: 0,
+  fontSize: '0.72rem',
+  letterSpacing: '0.04em',
+  textTransform: 'uppercase',
+  opacity: 0.75,
+};
+
+const smallBtnStyle: React.CSSProperties = { padding: '3px 8px', fontSize: '0.75rem', textTransform: 'none' };
 
 interface TactileDesignCanvasProps {
   defaultCellsPerRow: number;
@@ -80,6 +238,19 @@ export function TactileDesignCanvas({
   const { translateAsync, workerReady } = useBraille();
 
   const [photoImage, setPhotoImage] = useState<string | null>(null);
+  const [photoRotation, setPhotoRotation] = useState<PhotoRotation>(0);
+  /** `photoImage` turned by `photoRotation`; this is what is shown and traced. */
+  const [displayPhoto, setDisplayPhoto] = useState<string | null>(null);
+  const [lineColor, setLineColor] = useState(DEFAULT_LINE_COLOR);
+  const [textColor, setTextColor] = useState(DEFAULT_TEXT_COLOR);
+  const [previewVisible, setPreviewVisible] = useState(() => {
+    try {
+      return localStorage.getItem(PREVIEW_PREF_KEY) !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [previewWidth, setPreviewWidth] = useState(0);
   const [widthCells, setWidthCells] = useState(defaultCellsPerRow);
   const [heightCells, setHeightCells] = useState(defaultLinesPerPage);
   const [photoOpacity, setPhotoOpacity] = useState(0.5);
@@ -99,9 +270,10 @@ export function TactileDesignCanvas({
     heightRatio: 0.35,
   });
   const [gridVisible, setGridVisible] = useState(true);
-  const [drawingGrid, setDrawingGrid] = useState(() =>
+  const [inkGrid, setInkGrid] = useState<InkGrid>(() =>
     createBlankGrid(defaultCellsPerRow, defaultLinesPerPage),
   );
+  const drawingGrid = useMemo(() => inkGrid.map((row) => row.map((c) => c !== null)), [inkGrid]);
   const [objects, setObjects] = useState<CanvasObject[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [labelText, setLabelText] = useState('');
@@ -115,11 +287,18 @@ export function TactileDesignCanvas({
   const [lineStart, setLineStart] = useState<{ x: number; y: number } | null>(null);
   const [mouseHover, setMouseHover] = useState<{ x: number; y: number } | null>(null);
   const [dragOffset, setDragOffset] = useState<{ dx: number; dy: number } | null>(null);
-  const [canvasSize, setCanvasSize] = useState({ w: 0, h: 0 });
+  /** Space available for the drawing page (the page itself keeps square dots). */
+  const [areaSize, setAreaSize] = useState({ w: 0, h: 0 });
   const [printFont, setPrintFont] = useState<import('opentype.js').Font | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const draftReadyRef = useRef(false);
+  const areaRef = useRef<HTMLDivElement | null>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  /**
+   * Becomes true in the same render that applies the restored draft, so the
+   * save effect never overwrites the stored draft with blank start-up state.
+   */
+  const [draftLoaded, setDraftLoaded] = useState(false);
 
   // Load Open Sans for raised-print stamps
   useEffect(() => {
@@ -145,37 +324,48 @@ export function TactileDesignCanvas({
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const draft = JSON.parse(raw) as DraftPayload;
-        if (draft?.drawingGrid && Array.isArray(draft.objects)) {
+        const ink: InkGrid | null = Array.isArray(draft?.drawingInk)
+          ? draft.drawingInk
+          : Array.isArray(draft?.drawingGrid)
+            ? draft.drawingGrid.map((row) => row.map((on) => (on ? DEFAULT_LINE_COLOR : null)))
+            : null;
+        if (ink && Array.isArray(draft.objects)) {
           setWidthCells(draft.widthCells || defaultCellsPerRow);
           setHeightCells(draft.heightCells || defaultLinesPerPage);
-          setDrawingGrid(draft.drawingGrid);
+          setInkGrid(ink);
           setObjects(draft.objects);
           setPhotoImage(draft.photoImage);
           setPhotoOpacity(draft.photoOpacity ?? 0.5);
           setPhotoScale(draft.photoScale ?? 100);
           setPhotoOffsetX(draft.photoOffsetX ?? 0);
           setPhotoOffsetY(draft.photoOffsetY ?? 0);
+          setPhotoRotation(isPhotoRotation(draft.photoRotation) ? draft.photoRotation : 0);
+          if (draft.lineColor) setLineColor(draft.lineColor);
+          if (draft.textColor) setTextColor(draft.textColor);
         }
       }
     } catch {
       /* ignore corrupt draft */
     }
-    draftReadyRef.current = true;
+    setDraftLoaded(true);
   }, [defaultCellsPerRow, defaultLinesPerPage]);
 
   // Persist draft
   useEffect(() => {
-    if (!draftReadyRef.current) return;
+    if (!draftLoaded) return;
     const payload: DraftPayload = {
       widthCells,
       heightCells,
-      drawingGrid,
+      drawingInk: inkGrid,
       objects,
       photoImage,
       photoOpacity,
       photoScale,
       photoOffsetX,
       photoOffsetY,
+      photoRotation,
+      lineColor,
+      textColor,
     };
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
@@ -183,22 +373,57 @@ export function TactileDesignCanvas({
       /* quota */
     }
   }, [
+    draftLoaded,
     widthCells,
     heightCells,
-    drawingGrid,
+    inkGrid,
     objects,
     photoImage,
     photoOpacity,
     photoScale,
     photoOffsetX,
     photoOffsetY,
+    photoRotation,
+    lineColor,
+    textColor,
   ]);
 
+  // Turn the guide photo when its orientation changes.
   useEffect(() => {
-    setDrawingGrid((current) => {
+    if (!photoImage) {
+      setDisplayPhoto(null);
+      return;
+    }
+    if (photoRotation === 0) {
+      setDisplayPhoto(photoImage);
+      return;
+    }
+    let cancelled = false;
+    rotateImageDataUrl(photoImage, photoRotation)
+      .then((url) => {
+        if (!cancelled) setDisplayPhoto(url);
+      })
+      .catch(() => {
+        if (!cancelled) setDisplayPhoto(photoImage);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [photoImage, photoRotation]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PREVIEW_PREF_KEY, String(previewVisible));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [previewVisible]);
+
+  useEffect(() => {
+    setInkGrid((current) => {
       const newH = heightCells * 3;
       const newW = widthCells * 2;
-      const next = Array.from({ length: newH }, () => Array(newW).fill(false));
+      const next = createBlankGrid(widthCells, heightCells);
       for (let y = 0; y < Math.min(current.length, newH); y++) {
         for (let x = 0; x < Math.min(current[0]?.length ?? 0, newW); x++) {
           next[y][x] = current[y][x];
@@ -238,25 +463,48 @@ export function TactileDesignCanvas({
   }, [preview, onPreviewChange]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!parent) return;
+    const area = areaRef.current;
+    if (!area) return;
     const updateSize = (width: number, height: number) => {
-      const w = Math.round(width);
-      const h = Math.round(height);
-      setCanvasSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      const w = Math.floor(width);
+      const h = Math.floor(height);
+      setAreaSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
     };
-    updateSize(parent.clientWidth, parent.clientHeight);
+    updateSize(area.clientWidth, area.clientHeight);
     const ro = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
       updateSize(entry.contentRect.width, entry.contentRect.height);
     });
-    ro.observe(parent);
+    ro.observe(area);
     return () => ro.disconnect();
   }, []);
 
-  const applyBrush = (grid: boolean[][], gridX: number, gridY: number, val: boolean) => {
+  // Track the preview column width so the braille cells can scale to fit it.
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    setPreviewWidth(el.clientWidth);
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) setPreviewWidth(Math.floor(entry.contentRect.width));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [previewVisible]);
+
+  /**
+   * The drawing page is sized so every braille dot is square on screen, which
+   * keeps the guide photo, the dots and "Trace photo" lined up exactly.
+   */
+  const pageBox = useMemo(() => {
+    const cols = widthCells * 2;
+    const rows = heightCells * 3;
+    const dot = Math.max(0, Math.min(areaSize.w / cols, areaSize.h / rows));
+    return { w: Math.floor(dot * cols), h: Math.floor(dot * rows) };
+  }, [areaSize, widthCells, heightCells]);
+
+  const applyBrush = (grid: InkGrid, gridX: number, gridY: number, val: string | null) => {
     const cols = widthCells * 2;
     const rows = heightCells * 3;
     const radius = (brushSize - 1) / 2;
@@ -272,12 +520,12 @@ export function TactileDesignCanvas({
   };
 
   const drawLineOnGrid = (
-    grid: boolean[][],
+    grid: InkGrid,
     x0: number,
     y0: number,
     x1: number,
     y1: number,
-    val: boolean,
+    val: string | null,
   ) => {
     const dx = Math.abs(x1 - x0);
     const dy = Math.abs(y1 - y0);
@@ -301,6 +549,26 @@ export function TactileDesignCanvas({
     }
   };
 
+  /** Each placed object painted on its own layer so it can carry its own color. */
+  const objectLayers = useMemo(() => {
+    const graphic: { color: string; data: boolean[][] }[] = [];
+    const labels: { color: string; data: boolean[][] }[] = [];
+    for (const obj of objects) {
+      const c = new GraphicCanvas(widthCells, heightCells);
+      if (obj.kind === 'stamp') {
+        paintInventoryShape(c, obj.shape, obj.cx, obj.cy, obj.size, obj.filled, obj.crossParams);
+      } else if (obj.kind === 'leader') {
+        c.drawLine(obj.x0, obj.y0, obj.x1, obj.y1);
+      } else if (obj.kind === 'raisedStamp') {
+        raisedPaint(c, obj);
+      } else if (obj.kind === 'label') {
+        c.paintBrailleString(obj.cellX, obj.cellY, obj.brfAscii);
+      }
+      (obj.kind === 'label' ? labels : graphic).push({ color: objectColor(obj), data: c.data });
+    }
+    return { graphic, labels };
+  }, [objects, widthCells, heightCells, raisedPaint]);
+
   // HTML canvas paint
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -320,12 +588,18 @@ export function TactileDesignCanvas({
     const cellHeight = rect.height / rows;
 
     ctx.clearRect(0, 0, rect.width, rect.height);
+    const dotRadius = Math.min(cellWidth, cellHeight) * 0.35;
+    const fillDot = (x: number, y: number) => {
+      ctx.beginPath();
+      ctx.arc((x + 0.5) * cellWidth, (y + 0.5) * cellHeight, dotRadius, 0, 2 * Math.PI);
+      ctx.fill();
+    };
 
     if (gridVisible) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          if (!drawingGrid[y]?.[x] && !labelMask[y]?.[x]) {
+          if (!inkGrid[y]?.[x] && !labelMask[y]?.[x]) {
             const cx = (x + 0.5) * cellWidth;
             const cy = (y + 0.5) * cellHeight;
             ctx.beginPath();
@@ -336,49 +610,33 @@ export function TactileDesignCanvas({
       }
     }
 
-    // Composite graphic (non-label) dots for cyan preview
-    const gScene = (() => {
-      const c = new GraphicCanvas(widthCells, heightCells);
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          if (drawingGrid[y]?.[x]) c.setPoint(x, y);
-        }
-      }
-      for (const obj of objects) {
-        if (obj.kind === 'stamp') {
-          paintInventoryShape(c, obj.shape, obj.cx, obj.cy, obj.size, obj.filled, obj.crossParams);
-        } else if (obj.kind === 'leader') {
-          c.drawLine(obj.x0, obj.y0, obj.x1, obj.y1);
-        } else if (obj.kind === 'raisedStamp') {
-          raisedPaint(c, obj);
-        }
-      }
-      return c;
-    })();
-
-    ctx.fillStyle = '#00a8ff';
+    // Freehand dots, each in the color it was drawn with
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        if (gScene.data[y]?.[x] && !labelMask[y]?.[x]) {
-          const cx = (x + 0.5) * cellWidth;
-          const cy = (y + 0.5) * cellHeight;
-          ctx.beginPath();
-          ctx.arc(cx, cy, Math.min(cellWidth, cellHeight) * 0.35, 0, 2 * Math.PI);
-          ctx.fill();
+        const ink = inkGrid[y]?.[x];
+        if (ink && !labelMask[y]?.[x]) {
+          if (ctx.fillStyle !== ink) ctx.fillStyle = ink;
+          fillDot(x, y);
         }
       }
     }
 
-    // Braille label dots in a distinct color
-    ctx.fillStyle = '#7CFC00';
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        if (labelMask[y]?.[x]) {
-          const cx = (x + 0.5) * cellWidth;
-          const cy = (y + 0.5) * cellHeight;
-          ctx.beginPath();
-          ctx.arc(cx, cy, Math.min(cellWidth, cellHeight) * 0.35, 0, 2 * Math.PI);
-          ctx.fill();
+    // Stamps, leader lines and raised print, in placement order
+    for (const layer of objectLayers.graphic) {
+      ctx.fillStyle = layer.color;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (layer.data[y]?.[x] && !labelMask[y]?.[x]) fillDot(x, y);
+        }
+      }
+    }
+
+    // Braille labels on top
+    for (const layer of objectLayers.labels) {
+      ctx.fillStyle = layer.color;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (layer.data[y]?.[x]) fillDot(x, y);
         }
       }
     }
@@ -422,12 +680,15 @@ export function TactileDesignCanvas({
     }
 
     if ((tool === 'line' || tool === 'leader') && lineStart && mouseHover) {
-      ctx.strokeStyle = tool === 'leader' ? 'rgba(124, 252, 0, 0.8)' : 'rgba(255, 0, 0, 0.7)';
-      ctx.lineWidth = tool === 'leader' ? 1.5 : brushSize;
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = tool === 'leader' ? 1.5 : Math.max(1.5, brushSize * dotRadius);
       ctx.beginPath();
       ctx.moveTo((lineStart.x + 0.5) * cellWidth, (lineStart.y + 0.5) * cellHeight);
       ctx.lineTo((mouseHover.x + 0.5) * cellWidth, (mouseHover.y + 0.5) * cellHeight);
       ctx.stroke();
+      ctx.restore();
     }
 
     if (tool === 'stamp' && mouseHover) {
@@ -441,22 +702,15 @@ export function TactileDesignCanvas({
         stampFilled,
         stampCrossParams,
       );
-      ctx.fillStyle = 'rgba(255, 75, 75, 0.5)';
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = lineColor;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          if (previewCanvas.data[y]?.[x]) {
-            ctx.beginPath();
-            ctx.arc(
-              (x + 0.5) * cellWidth,
-              (y + 0.5) * cellHeight,
-              Math.min(cellWidth, cellHeight) * 0.35,
-              0,
-              2 * Math.PI,
-            );
-            ctx.fill();
-          }
+          if (previewCanvas.data[y]?.[x]) fillDot(x, y);
         }
       }
+      ctx.restore();
     }
 
     if (tool === 'label' && mouseHover && labelPendingBrf) {
@@ -464,25 +718,18 @@ export function TactileDesignCanvas({
       const cellX = Math.floor(mouseHover.x / 2);
       const cellY = Math.floor(mouseHover.y / 3);
       previewCanvas.paintBrailleString(cellX, cellY, labelPendingBrf);
-      ctx.fillStyle = 'rgba(124, 252, 0, 0.55)';
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = textColor;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          if (previewCanvas.data[y]?.[x]) {
-            ctx.beginPath();
-            ctx.arc(
-              (x + 0.5) * cellWidth,
-              (y + 0.5) * cellHeight,
-              Math.min(cellWidth, cellHeight) * 0.35,
-              0,
-              2 * Math.PI,
-            );
-            ctx.fill();
-          }
+          if (previewCanvas.data[y]?.[x]) fillDot(x, y);
         }
       }
+      ctx.restore();
     }
   }, [
-    drawingGrid,
+    inkGrid,
     widthCells,
     heightCells,
     gridVisible,
@@ -494,12 +741,14 @@ export function TactileDesignCanvas({
     stampFilled,
     stampCrossParams,
     brushSize,
-    canvasSize,
+    pageBox,
     objects,
+    objectLayers,
     selectedId,
     labelMask,
     labelPendingBrf,
-    raisedPaint,
+    lineColor,
+    textColor,
   ]);
 
   const getGridCoords = (
@@ -702,6 +951,7 @@ export function TactileDesignCanvas({
           size: stampSize,
           filled: stampFilled,
           crossParams: { ...stampCrossParams },
+          color: lineColor,
         },
       ]);
       return;
@@ -724,6 +974,7 @@ export function TactileDesignCanvas({
           sourceText: labelText.trim(),
           brfAscii: labelPendingBrf,
           table: brailleTable,
+          color: textColor,
         },
       ]);
       setSelectedId(null);
@@ -742,6 +993,7 @@ export function TactileDesignCanvas({
           fontSize: raisedFontSize,
           filled: true,
           letterType: 'bubble',
+          color: textColor,
         },
       ]);
       return;
@@ -756,9 +1008,9 @@ export function TactileDesignCanvas({
     setIsDrawing(true);
     const mode = tool === 'pencil';
     setDrawMode(mode);
-    setDrawingGrid((current) => {
+    setInkGrid((current) => {
       const grid = cloneGrid(current);
-      applyBrush(grid, coords.x, coords.y, mode);
+      applyBrush(grid, coords.x, coords.y, mode ? lineColor : null);
       return grid;
     });
   };
@@ -810,9 +1062,9 @@ export function TactileDesignCanvas({
     }
 
     if (tool === 'pencil' || tool === 'eraser') {
-      setDrawingGrid((current) => {
+      setInkGrid((current) => {
         const grid = cloneGrid(current);
-        applyBrush(grid, coords.x, coords.y, drawMode);
+        applyBrush(grid, coords.x, coords.y, drawMode ? lineColor : null);
         return grid;
       });
     }
@@ -822,9 +1074,9 @@ export function TactileDesignCanvas({
     if (!isDrawing) return;
     if ((tool === 'line' || tool === 'leader') && lineStart && coords) {
       if (tool === 'line') {
-        setDrawingGrid((current) => {
+        setInkGrid((current) => {
           const grid = cloneGrid(current);
-          drawLineOnGrid(grid, lineStart.x, lineStart.y, coords.x, coords.y, true);
+          drawLineOnGrid(grid, lineStart.x, lineStart.y, coords.x, coords.y, lineColor);
           return grid;
         });
       } else {
@@ -837,6 +1089,7 @@ export function TactileDesignCanvas({
             y0: lineStart.y,
             x1: coords.x,
             y1: coords.y,
+            color: lineColor,
           },
         ]);
       }
@@ -848,6 +1101,8 @@ export function TactileDesignCanvas({
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Reset so picking the same file again (e.g. after "Clear draft") still loads it.
+    e.target.value = '';
     if (!file) return;
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
       try {
@@ -863,6 +1118,7 @@ export function TactileDesignCanvas({
         if (context) {
           await page.render({ canvasContext: context, viewport }).promise;
           setPhotoImage(offscreen.toDataURL('image/png'));
+          setPhotoRotation(0);
           setPhotoScale(100);
           setPhotoOffsetX(0);
           setPhotoOffsetY(0);
@@ -877,6 +1133,7 @@ export function TactileDesignCanvas({
     reader.onload = (event) => {
       if (typeof event.target?.result === 'string') {
         setPhotoImage(event.target.result);
+        setPhotoRotation(0);
         setPhotoScale(100);
         setPhotoOffsetX(0);
         setPhotoOffsetY(0);
@@ -887,23 +1144,23 @@ export function TactileDesignCanvas({
 
   const handleClear = () => {
     if (!window.confirm(t('graphics.tactile.clearConfirm'))) return;
-    setDrawingGrid(createBlankGrid(widthCells, heightCells));
+    setInkGrid(createBlankGrid(widthCells, heightCells));
     setObjects([]);
     setSelectedId(null);
   };
 
   const handleInvert = () => {
-    setDrawingGrid((current) => current.map((row) => row.map((cell) => !cell)));
+    setInkGrid((current) => current.map((row) => row.map((cell) => (cell ? null : lineColor))));
   };
 
   /** Sample the guide photo into freehand dots using a brightness threshold. */
   const handleTracePhoto = async () => {
-    if (!photoImage) {
+    if (!displayPhoto) {
       window.alert(t('graphics.tactile.traceNeedPhoto'));
       return;
     }
     const img = new Image();
-    img.src = photoImage;
+    img.src = displayPhoto;
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
       img.onerror = () => reject(new Error('image load failed'));
@@ -921,8 +1178,8 @@ export function TactileDesignCanvas({
     const scale = Math.min(cols / img.width, rows / img.height) * (photoScale / 100);
     const dw = img.width * scale;
     const dh = img.height * scale;
-    const dx = (cols - dw) / 2 + photoOffsetX * (cols / Math.max(1, canvasSize.w || cols));
-    const dy = (rows - dh) / 2 + photoOffsetY * (rows / Math.max(1, canvasSize.h || rows));
+    const dx = (cols - dw) / 2 + photoOffsetX * (cols / Math.max(1, pageBox.w || cols));
+    const dy = (rows - dh) / 2 + photoOffsetY * (rows / Math.max(1, pageBox.h || rows));
     ctx.drawImage(img, dx, dy, dw, dh);
     const data = ctx.getImageData(0, 0, cols, rows).data;
     const next = createBlankGrid(widthCells, heightCells);
@@ -930,17 +1187,63 @@ export function TactileDesignCanvas({
       for (let x = 0; x < cols; x++) {
         const i = (y * cols + x) * 4;
         const bright = (data[i] + data[i + 1] + data[i + 2]) / 3;
-        if (bright < thresholdAssist) next[y][x] = true;
+        if (bright < thresholdAssist) next[y][x] = lineColor;
       }
     }
-    setDrawingGrid(next);
+    setInkGrid(next);
   };
 
   const clearDraft = () => {
     localStorage.removeItem(DRAFT_KEY);
     handleClear();
     setPhotoImage(null);
+    setPhotoRotation(0);
   };
+
+  const rotatePhoto = (delta: 90 | -90) => {
+    setPhotoRotation((r) => ((r + delta + 360) % 360) as PhotoRotation);
+  };
+
+  const selectedObject = useMemo(
+    () => (selectedId ? objects.find((o) => o.id === selectedId) ?? null : null),
+    [objects, selectedId],
+  );
+
+  const recolorSelected = (color: string, wantText: boolean) => {
+    if (!selectedObject || isTextObject(selectedObject) !== wantText) return;
+    setObjects((list) => list.map((o) => (o.id === selectedObject.id ? { ...o, color } : o)));
+  };
+
+  const changeLineColor = (color: string) => {
+    setLineColor(color);
+    recolorSelected(color, false);
+  };
+
+  const changeTextColor = (color: string) => {
+    setTextColor(color);
+    recolorSelected(color, true);
+  };
+
+  // When the pointer picks up an item, show its color in the matching picker.
+  useEffect(() => {
+    if (!selectedObject) return;
+    if (isTextObject(selectedObject)) setTextColor(objectColor(selectedObject));
+    else setLineColor(objectColor(selectedObject));
+  }, [selectedObject?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const previewCellVars = useMemo(() => {
+    // Fit the whole braille line across the preview column (within limits).
+    const pitch = Math.max(6, Math.min(24, (previewWidth - 34) / Math.max(1, widthCells)));
+    const cellW = pitch * 0.72;
+    return {
+      '--braille-cell-width': `${cellW.toFixed(2)}px`,
+      '--braille-cell-gap': `${(pitch - cellW).toFixed(2)}px`,
+      '--braille-cell-height': `${(cellW * 1.55).toFixed(2)}px`,
+      '--braille-dot-size-active': `${Math.max(2, pitch * 0.26).toFixed(2)}px`,
+      '--braille-dot-size-inactive': `${Math.max(1, pitch * 0.07).toFixed(2)}px`,
+      '--braille-line-gap': `${Math.max(3, pitch * 0.4).toFixed(2)}px`,
+    } as React.CSSProperties;
+  }, [previewWidth, widthCells]);
 
   const selectedStamp = useMemo(() => {
     if (!selectedId) return null;
@@ -992,42 +1295,86 @@ export function TactileDesignCanvas({
   ];
 
   return (
-    <div style={{ flex: 1, padding: '1rem', display: 'flex', gap: '1.5rem', overflow: 'hidden', minHeight: 0 }}>
-      <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: 0, minHeight: 0 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '0.5rem',
-            border: '1px solid var(--border-color)',
-            padding: '0.5rem',
-            borderRadius: '6px',
-            background: 'var(--bg-card)',
-            fontSize: '0.8rem',
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-              {t('graphics.tactile.photo')}
-            </span>
-            <input type="file" accept="image/*,.pdf" onChange={handlePhotoUpload} style={{ fontSize: '0.75rem', width: '120px' }} />
-          </div>
+    <div style={{ flex: 1, padding: '0.75rem', display: 'flex', gap: '0.75rem', overflow: 'hidden', minHeight: 0 }}>
+      {/* Controls column: scrolls on its own so the drawing page keeps the full height */}
+      <div
+        style={{
+          width: '290px',
+          flexShrink: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.6rem',
+          overflowY: 'auto',
+          minHeight: 0,
+          fontSize: '0.8rem',
+          paddingRight: '2px',
+        }}
+      >
+        <section style={sectionStyle} aria-labelledby="tactile-photo-heading">
+          <h3 id="tactile-photo-heading" style={sectionHeadingStyle}>
+            {t('graphics.tactile.guidePhoto')}
+          </h3>
+          <input
+            type="file"
+            accept="image/*,.pdf"
+            onChange={handlePhotoUpload}
+            aria-label={t('graphics.tactile.photo')}
+            style={{ fontSize: '0.75rem', width: '100%' }}
+          />
+          {photoImage && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={() => rotatePhoto(-90)}>
+                  ⟲ {t('graphics.tactile.rotateLeft')}
+                </button>
+                <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={() => rotatePhoto(90)}>
+                  ⟳ {t('graphics.tactile.rotateRight')}
+                </button>
+                <span aria-live="polite" style={{ fontSize: '0.72rem', opacity: 0.8 }}>
+                  {t('graphics.tactile.rotationStatus', { deg: photoRotation })}
+                </span>
+              </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontWeight: 'bold', minWidth: '62px' }}>{t('graphics.tactile.opacity')}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={photoOpacity}
+                  onChange={(e) => setPhotoOpacity(Number(e.target.value))}
+                  style={{ flex: 1 }}
+                />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontWeight: 'bold', minWidth: '62px' }}>{t('graphics.tactile.threshold')}</span>
+                <input
+                  type="range"
+                  min={40}
+                  max={220}
+                  value={thresholdAssist}
+                  onChange={(e) => setThresholdAssist(Number(e.target.value))}
+                  style={{ flex: 1 }}
+                />
+                <span style={{ minWidth: '2.2em', textAlign: 'right' }}>{thresholdAssist}</span>
+              </label>
+            </>
+          )}
+          <button
+            type="button"
+            className="toolbar-btn"
+            style={{ ...smallBtnStyle, alignSelf: 'flex-start' }}
+            onClick={() => void handleTracePhoto()}
+          >
+            {t('graphics.tactile.tracePhoto')}
+          </button>
+        </section>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.opacity')}</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={photoOpacity}
-              onChange={(e) => setPhotoOpacity(Number(e.target.value))}
-              style={{ width: '70px' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <section style={sectionStyle} aria-labelledby="tactile-tool-heading">
+          <h3 id="tactile-tool-heading" style={sectionHeadingStyle}>
+            {t('graphics.tactile.sectionTool')}
+          </h3>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.tool')}</span>
             <select
               value={tool}
@@ -1035,7 +1382,7 @@ export function TactileDesignCanvas({
                 setTool(e.target.value as DesignTool);
                 setLineStart(null);
               }}
-              style={{ padding: '1px 3px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-input)' }}
+              style={{ flex: 1, padding: '2px 4px', fontSize: '0.8rem', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-input)' }}
             >
               {toolOptions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -1043,11 +1390,11 @@ export function TactileDesignCanvas({
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
           {(tool === 'pencil' || tool === 'eraser' || tool === 'line') && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontWeight: 'bold' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                 {t('graphics.tactile.brush')}: {brushSize}
               </span>
               <input
@@ -1056,13 +1403,13 @@ export function TactileDesignCanvas({
                 max={5}
                 value={brushSize}
                 onChange={(e) => setBrushSize(parseInt(e.target.value, 10))}
-                style={{ width: '55px', height: '14px', margin: 0 }}
+                style={{ flex: 1 }}
               />
-            </div>
+            </label>
           )}
 
           {(tool === 'stamp' || !!selectedStamp) && (
-            <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div style={{ fontWeight: 700 }}>{t('graphics.tactile.inventoryHeading')}</div>
               <div style={{ fontSize: '0.72rem', opacity: 0.8 }}>{t('graphics.tactile.inventoryHint')}</div>
               {selectedStamp && (
@@ -1097,7 +1444,7 @@ export function TactileDesignCanvas({
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
                   gap: '0.35rem',
-                  maxHeight: '140px',
+                  maxHeight: '180px',
                   overflowY: 'auto',
                   border: '1px solid var(--border-color)',
                   borderRadius: '6px',
@@ -1134,7 +1481,7 @@ export function TactileDesignCanvas({
                   ? ` · ${SHAPE_CATEGORY_LABELS[getShapeEntry(stampShape)!.category]}`
                   : ''}
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}>
                     {t('graphics.tactile.sizeRadius')}:
@@ -1162,7 +1509,7 @@ export function TactileDesignCanvas({
                     setStampSize(next);
                     if (selectedStamp) updateSelectedStamp({ size: next });
                   }}
-                  style={{ width: '120px' }}
+                  style={{ flex: 1, minWidth: '100px' }}
                   aria-label={t('graphics.tactile.sizeRadius')}
                 />
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
@@ -1182,13 +1529,13 @@ export function TactileDesignCanvas({
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                    gap: '0.5rem',
+                    gridTemplateColumns: '1fr',
+                    gap: '0.4rem',
                     borderTop: '1px dashed var(--border-color)',
                     paddingTop: '0.5rem',
                   }}
                 >
-                  <div style={{ gridColumn: '1 / -1', fontWeight: 700, fontSize: '0.8rem' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.8rem' }}>
                     {t('graphics.tactile.crossParams')}
                   </div>
                   <label>
@@ -1267,17 +1614,18 @@ export function TactileDesignCanvas({
           )}
 
           {tool === 'label' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', gridColumn: '1 / -1' }}>
-              <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.labelText')}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.labelText')}</span>
+              <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                 <input
                   type="text"
                   value={labelText}
                   onChange={(e) => setLabelText(e.target.value)}
                   placeholder={t('graphics.tactile.labelPlaceholder')}
-                  style={{ flex: 1, minWidth: '120px', padding: '2px 6px', fontSize: '0.8rem' }}
+                  aria-label={t('graphics.tactile.labelText')}
+                  style={{ flex: 1, minWidth: 0, padding: '2px 6px', fontSize: '0.8rem' }}
                 />
-                <button type="button" className="toolbar-btn" style={{ padding: '2px 8px', fontSize: '0.75rem' }} onClick={() => void prepareLabel()}>
+                <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={() => void prepareLabel()}>
                   {t('graphics.tactile.translate')}
                 </button>
               </div>
@@ -1291,7 +1639,8 @@ export function TactileDesignCanvas({
                 type="text"
                 value={raisedText}
                 onChange={(e) => setRaisedText(e.target.value)}
-                style={{ width: '80px', fontSize: '0.75rem' }}
+                aria-label={t('graphics.tactile.tools.raisedStamp')}
+                style={{ flex: 1, minWidth: '80px', fontSize: '0.8rem' }}
               />
               <label>
                 {t('graphics.tactile.fontSize')}{' '}
@@ -1301,12 +1650,28 @@ export function TactileDesignCanvas({
                   max={60}
                   value={raisedFontSize}
                   onChange={(e) => setRaisedFontSize(Number(e.target.value) || 18)}
-                  style={{ width: '40px', fontSize: '0.75rem' }}
+                  style={{ width: '48px', fontSize: '0.75rem' }}
                 />
               </label>
             </div>
           )}
+        </section>
 
+        <section style={sectionStyle} aria-labelledby="tactile-colors-heading">
+          <h3 id="tactile-colors-heading" style={sectionHeadingStyle}>
+            {t('graphics.tactile.sectionColors')}
+          </h3>
+          <ColorPicker label={t('graphics.tactile.lineColor')} value={lineColor} onChange={changeLineColor} />
+          <ColorPicker label={t('graphics.tactile.textColor')} value={textColor} onChange={changeTextColor} />
+          <span style={{ fontSize: '0.72rem', opacity: 0.8 }}>
+            {selectedObject ? t('graphics.tactile.colorsSelectedHint') : t('graphics.tactile.colorsHint')}
+          </span>
+        </section>
+
+        <section style={sectionStyle} aria-labelledby="tactile-page-heading">
+          <h3 id="tactile-page-heading" style={sectionHeadingStyle}>
+            {t('graphics.tactile.sectionPage')}
+          </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.grid')}</span>
             <input
@@ -1315,6 +1680,7 @@ export function TactileDesignCanvas({
               max={60}
               value={widthCells}
               onChange={(e) => setWidthCells(parseInt(e.target.value, 10) || 40)}
+              aria-label={t('graphics.tactile.gridWidth')}
               style={{ width: '52px', fontSize: '0.75rem' }}
             />
             <span>×</span>
@@ -1324,163 +1690,186 @@ export function TactileDesignCanvas({
               max={40}
               value={heightCells}
               onChange={(e) => setHeightCells(parseInt(e.target.value, 10) || 20)}
+              aria-label={t('graphics.tactile.gridHeight')}
               style={{ width: '52px', fontSize: '0.75rem' }}
             />
           </div>
-
-          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginLeft: 'auto' }}>
-            <button type="button" className="toolbar-btn" style={{ padding: '2px 6px', fontSize: '0.75rem' }} onClick={() => setGridVisible((v) => !v)}>
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+            <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={() => setGridVisible((v) => !v)}>
               {gridVisible ? t('graphics.tactile.hideGrid') : t('graphics.tactile.showGrid')}
             </button>
-            <button type="button" className="toolbar-btn" style={{ padding: '2px 6px', fontSize: '0.75rem' }} onClick={handleClear}>
+            <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={handleClear}>
               {t('graphics.tactile.clear')}
             </button>
-            <button type="button" className="toolbar-btn" style={{ padding: '2px 6px', fontSize: '0.75rem' }} onClick={handleInvert}>
+            <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={handleInvert}>
               {t('graphics.tactile.invert')}
             </button>
-            <button type="button" className="toolbar-btn" style={{ padding: '2px 6px', fontSize: '0.75rem' }} onClick={() => void handleTracePhoto()}>
-              {t('graphics.tactile.tracePhoto')}
-            </button>
-            <button type="button" className="toolbar-btn" style={{ padding: '2px 6px', fontSize: '0.75rem' }} onClick={clearDraft}>
+            <button type="button" className="toolbar-btn" style={smallBtnStyle} onClick={clearDraft}>
               {t('graphics.tactile.clearDraft')}
             </button>
           </div>
+        </section>
 
-          {photoImage && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontWeight: 'bold' }}>{t('graphics.tactile.threshold')}</span>
-              <input
-                type="range"
-                min={40}
-                max={220}
-                value={thresholdAssist}
-                onChange={(e) => setThresholdAssist(Number(e.target.value))}
-                style={{ width: '80px' }}
-              />
-              <span>{thresholdAssist}</span>
-            </div>
-          )}
+        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          {t('graphics.tactile.hint')} {t('graphics.tactile.defaultLayout', { cells: defaultCellsPerRow, lines: defaultLinesPerPage })}
         </div>
+      </div>
 
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', flexShrink: 0 }}>
-          {t('graphics.tactile.hint')} · {t('graphics.tactile.defaultLayout', { cells: defaultCellsPerRow, lines: defaultLinesPerPage })}
-        </div>
-
+      {/* Drawing page */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0, minHeight: 0 }}>
         <div
           style={{
-            position: 'relative',
-            overflow: 'hidden',
-            width: '100%',
-            flex: 1,
-            minHeight: 0,
-            border: '1px solid var(--border-color)',
-            borderRadius: '6px',
-            background: '#333',
-            boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.5rem',
+            fontSize: '0.78rem',
+            color: 'var(--text-muted)',
+            flexShrink: 0,
           }}
         >
-          {photoImage && (
-            <img
-              src={photoImage}
-              alt=""
+          <span>
+            {widthCells} × {heightCells} · {widthCells * 2} × {heightCells * 3} {t('graphics.tactile.dots')}
+          </span>
+          <button
+            type="button"
+            className="toolbar-btn"
+            style={smallBtnStyle}
+            aria-pressed={previewVisible}
+            onClick={() => setPreviewVisible((v) => !v)}
+          >
+            {previewVisible ? t('graphics.tactile.hidePreview') : t('graphics.tactile.showPreview')}
+          </button>
+        </div>
+        <div
+          ref={areaRef}
+          style={{
+            position: 'relative',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            borderRadius: '6px',
+            background: 'var(--bg-input)',
+          }}
+        >
+          <div
+            style={{
+              position: 'relative',
+              width: `${pageBox.w}px`,
+              height: `${pageBox.h}px`,
+              flexShrink: 0,
+              overflow: 'hidden',
+              background: '#333',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)',
+              boxSizing: 'content-box',
+            }}
+          >
+            {displayPhoto && (
+              <img
+                src={displayPhoto}
+                alt=""
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  opacity: photoOpacity,
+                  transform: `translate(${photoOffsetX}px, ${photoOffsetY}px) scale(${photoScale / 100})`,
+                  pointerEvents: 'none',
+                  transformOrigin: 'center center',
+                }}
+              />
+            )}
+            <canvas
+              ref={canvasRef}
+              onMouseDown={(e) => {
+                const c = getGridCoords(e);
+                if (c) handlePointerDown(c);
+              }}
+              onMouseMove={(e) => {
+                const c = getGridCoords(e);
+                if (c) handlePointerMove(c);
+              }}
+              onMouseUp={(e) => handlePointerUp(getGridCoords(e))}
+              onMouseLeave={() => handlePointerUp(mouseHover)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                const c = getGridCoords(e);
+                if (c) handlePointerDown(c);
+              }}
+              onTouchMove={(e) => {
+                e.preventDefault();
+                const c = getGridCoords(e);
+                if (c) handlePointerMove(c);
+              }}
+              onTouchEnd={() => handlePointerUp(mouseHover)}
               style={{
                 position: 'absolute',
                 top: 0,
                 left: 0,
                 width: '100%',
                 height: '100%',
-                objectFit: 'contain',
-                opacity: photoOpacity,
-                transform: `translate(${photoOffsetX}px, ${photoOffsetY}px) scale(${photoScale / 100})`,
-                pointerEvents: 'none',
-                transformOrigin: 'center center',
+                cursor: tool === 'pointer' ? 'default' : 'crosshair',
+                display: 'block',
               }}
             />
-          )}
-          <canvas
-            ref={canvasRef}
-            onMouseDown={(e) => {
-              const c = getGridCoords(e);
-              if (c) handlePointerDown(c);
-            }}
-            onMouseMove={(e) => {
-              const c = getGridCoords(e);
-              if (c) handlePointerMove(c);
-            }}
-            onMouseUp={(e) => handlePointerUp(getGridCoords(e))}
-            onMouseLeave={() => handlePointerUp(mouseHover)}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              const c = getGridCoords(e);
-              if (c) handlePointerDown(c);
-            }}
-            onTouchMove={(e) => {
-              e.preventDefault();
-              const c = getGridCoords(e);
-              if (c) handlePointerMove(c);
-            }}
-            onTouchEnd={() => handlePointerUp(mouseHover)}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              cursor: tool === 'pointer' ? 'default' : 'crosshair',
-              display: 'block',
-            }}
-          />
+          </div>
         </div>
       </div>
 
-      <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: 0, minHeight: 0 }}>
-        <h4 style={{ margin: 0, fontWeight: 'bold', display: 'flex', justifyContent: 'space-between' }}>
-          <span>{t('graphics.tactile.preview')}</span>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            {widthCells * 2} × {heightCells * 3} {t('graphics.tactile.dots')}
-          </span>
-        </h4>
+      {previewVisible && (
         <div
           style={{
-            flex: 1,
-            border: '1px solid var(--border-color)',
-            padding: '1rem',
-            background: '#fff',
-            color: '#000',
-            overflow: 'auto',
-            borderRadius: '6px',
+            width: 'clamp(220px, 22vw, 420px)',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.4rem',
+            minHeight: 0,
           }}
         >
-          <div style={{ fontFamily: 'sans-serif', marginBottom: '1rem', fontWeight: 'bold', fontSize: '0.9rem' }}>
-            {preview.summary}
-          </div>
+          <h4 style={{ margin: 0, fontWeight: 'bold', fontSize: '0.9rem', flexShrink: 0 }}>
+            {t('graphics.tactile.preview')}
+          </h4>
           <div
-            className="brf-pages-container"
-            style={
-              {
-                '--braille-cell-height': '28px',
-                '--braille-cell-width': '18px',
-                '--braille-cell-gap': '6px',
-                '--braille-dot-size-active': '6px',
-                '--braille-dot-size-inactive': '1.6px',
-                '--braille-line-gap': '10px',
-                overflow: 'visible',
-                maxHeight: 'none',
-              } as React.CSSProperties
-            }
+            ref={previewRef}
+            style={{
+              flex: 1,
+              minHeight: 0,
+              border: '1px solid var(--border-color)',
+              padding: '0.75rem',
+              background: '#fff',
+              color: '#000',
+              overflow: 'auto',
+              borderRadius: '6px',
+            }}
           >
-            {asciiToUnicodeBraille(preview.brf)
-              .split('\n')
-              .map((line, lineIdx) => (
-                <div key={lineIdx} className="brf-page-line" style={{ whiteSpace: 'nowrap' }}>
-                  {[...line].map((ch, chIdx) => (
-                    <BrailleCell key={chIdx} char={ch} showEmptyDots={true} />
-                  ))}
-                </div>
-              ))}
+            <div style={{ fontFamily: 'sans-serif', marginBottom: '0.75rem', fontWeight: 'bold', fontSize: '0.8rem' }}>
+              {preview.summary}
+            </div>
+            <div
+              className="brf-pages-container"
+              style={{ ...previewCellVars, overflow: 'visible', maxHeight: 'none' }}
+            >
+              {asciiToUnicodeBraille(preview.brf)
+                .split('\n')
+                .map((line, lineIdx) => (
+                  <div key={lineIdx} className="brf-page-line" style={{ whiteSpace: 'nowrap' }}>
+                    {[...line].map((ch, chIdx) => (
+                      <BrailleCell key={chIdx} char={ch} showEmptyDots={true} />
+                    ))}
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
