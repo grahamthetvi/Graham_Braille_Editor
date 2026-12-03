@@ -2424,3 +2424,35 @@ label.stl-export-field {
 }
 
 
+
+/* ── Screen reader structure ─────────────────────────────────────────────────
+   Pane titles and settings group titles are real headings (h2 / h4) so screen
+   reader users can jump between them; keep their original compact look. */
+h2.pane-title {
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+h4.paragraph-format-heading,
+h4.viewplus-layout-heading,
+h4.display-settings-heading {
+  margin-top: 0;
+  line-height: inherit;
+}
+
+/* Status-bar live wrapper should not change the flex layout. */
+.status-bar__live {
+  display: contents;
+}
+
+/* Skip-link / programmatic focus targets: no focus ring on the container. */
+#main-content:focus,
+#braille-output:focus {
+  outline: none;
+}
+
+/* Scrollable braille output is focusable so keyboard users can scroll it. */
+.brf-pages-container:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}

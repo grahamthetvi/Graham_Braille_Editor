@@ -85,7 +85,9 @@ const PageView = memo(function PageView({
   activeWordRange: [number, number] | null;
 }) {
   return (
-    <div className="brf-page" aria-label={pageLabel}>
+    <div className="brf-page">
+      {/* Hidden heading per page: screen reader users press H to jump page to page. */}
+      <h3 className="visually-hidden">{pageLabel}</h3>
       <div className="brf-page-number" aria-hidden="true">
         {pageMarker}
       </div>
@@ -127,7 +129,7 @@ const PageView = memo(function PageView({
           if (line.kind === 'blank') {
             const emptyCount = Math.max(1, cellsPerRow);
             return (
-              <div key={lineIdx} className="brf-page-line brf-page-line--blank">
+              <div key={lineIdx} className="brf-page-line brf-page-line--blank" aria-hidden="true">
                 {Array.from({ length: emptyCount }, (_, cellIdx) => (
                   <BrailleCell
                     key={cellIdx}
@@ -367,7 +369,9 @@ export const BraillePreviewPages = forwardRef<
   return (
     <div
       className="brf-pages-container"
+      role="group"
       aria-label={ariaLabel}
+      tabIndex={0}
       ref={containerRef}
       onScroll={handleScroll}
       style={

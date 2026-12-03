@@ -166,7 +166,9 @@ export const MusicBraillePreview = forwardRef<
   return (
     <div
       className="brf-pages-container"
+      role="group"
       aria-label={ariaLabel}
+      tabIndex={0}
       ref={containerRef}
       onScroll={handleScroll}
       style={
@@ -181,7 +183,8 @@ export const MusicBraillePreview = forwardRef<
         } as React.CSSProperties
       }
     >
-      <div className="brf-page" aria-label={pageLabel}>
+      <div className="brf-page">
+        <h3 className="visually-hidden">{pageLabel}</h3>
         <div className="brf-page-content">
           {padTop > 0 ? (
             <div className="brf-virtual-spacer" style={{ height: padTop }} aria-hidden="true" />

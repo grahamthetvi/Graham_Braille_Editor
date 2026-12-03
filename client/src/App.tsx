@@ -28,6 +28,7 @@ import type { BrailleCellVariant } from './components/BrailleCell';
 import { AlphabetGeneratorModal } from './components/AlphabetGeneratorModal';
 import { WordDocGeneratorModal } from './components/WordDocGeneratorModal';
 import { TableEditorModal } from './components/TableEditorModal';
+import { useModalFocusManagement } from './hooks/useModalFocusManagement';
 import { MusicBrailleGuideModal } from './components/MusicBrailleGuideModal';
 import { MusicBrailleAuditModal } from './components/MusicBrailleAuditModal';
 import { MusicPlayerControls } from './components/MusicPlayer/MusicPlayerControls';
@@ -142,6 +143,18 @@ type Theme = 'dark' | 'light' | 'high-contrast';
  *   printEditing    — user unlocked print; edits forward-translate (may overwrite RHS)
  *   brailleEditing  — LHS is Unicode braille source with 6-key; RHS mirrors LHS
  */
+type ToolbarTabId = 'file' | 'view' | 'languages-codes' | 'graphics' | 'tools' | 'help';
+
+/** Ribbon tabs in display order (labels are i18n keys). */
+const TOOLBAR_TABS: ReadonlyArray<{ id: ToolbarTabId; labelKey: string }> = [
+  { id: 'file', labelKey: 'app.tabs.file' },
+  { id: 'view', labelKey: 'app.tabs.view' },
+  { id: 'languages-codes', labelKey: 'app.tabs.languagesCodes' },
+  { id: 'graphics', labelKey: 'app.tabs.graphics' },
+  { id: 'tools', labelKey: 'app.tabs.tools' },
+  { id: 'help', labelKey: 'app.tabs.help' },
+];
+
 type LiterarySourceMode = 'none' | 'importedLocked' | 'printEditing' | 'brailleEditing';
 
 async function waitForFlag(get: () => boolean, timeoutMs: number): Promise<boolean> {
@@ -238,7 +251,26 @@ export default function App() {
   const [showStlExportDialog, setShowStlExportDialog] = useState(false);
   const [showGradingPrintLayoutDialog, setShowGradingPrintLayoutDialog] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(hasSeenWelcome && !hasSeenPrivacyPolicy);
-  const [activeTab, setActiveTab] = useState<'file' | 'view' | 'languages-codes' | 'graphics' | 'tools' | 'help'>('file');
+  const [activeTab, setActiveTab] = useState<ToolbarTabId>('file');
+  const tabRefs = useRef<Partial<Record<ToolbarTabId, HTMLButtonElement | null>>>({});
+  const [copyAiPromptDone, setCopyAiPromptDone] = useState(false);
+  useModalFocusManagement();
+
+  /** WAI-ARIA tabs keyboard model: arrows / Home / End move between tabs. */
+  const handleToolbarTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const idx = TOOLBAR_TABS.findIndex((tab) => tab.id === activeTab);
+    const rtl = document.documentElement.dir === 'rtl';
+    let next = -1;
+    if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next = (idx + 1) % TOOLBAR_TABS.length;
+    else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) next = (idx - 1 + TOOLBAR_TABS.length) % TOOLBAR_TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TOOLBAR_TABS.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    const id = TOOLBAR_TABS[next].id;
+    setActiveTab(id);
+    tabRefs.current[id]?.focus();
+  };
   const compactViewport = useCompactViewport();
   const [compactPane, setCompactPane] = useState<'text' | 'both' | 'preview'>('both');
   const editorRef = useRef<EditorHandle>(null);
@@ -1366,6 +1398,7 @@ export default function App() {
     <div className="app-layout" data-viewport={compactViewport.compact ? 'compact' : 'wide'}>
       {/* Skip navigation link for keyboard and screen reader users */}
       <a className="skip-link" href="#main-content">{t('app.brand.skipLink')}</a>
+      <a className="skip-link" href="#braille-output">{t('app.brand.skipToPreview')}</a>
 
       {/* ── Header toolbar ───────────────────────────────────────────────── */}
       <header className="app-header">
@@ -1375,58 +1408,35 @@ export default function App() {
         </div>
 
         <div className="toolbar-container">
-          <div className="tab-list" role="tablist">
-            <button 
-              className={`tab-btn${activeTab === 'file' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('file')}
-              role="tab"
-              aria-selected={activeTab === 'file'}
-            >
-              {t('app.tabs.file')}
-            </button>
-            <button 
-              className={`tab-btn${activeTab === 'view' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('view')}
-              role="tab"
-              aria-selected={activeTab === 'view'}
-            >
-              {t('app.tabs.view')}
-            </button>
-            <button 
-              className={`tab-btn${activeTab === 'languages-codes' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('languages-codes')}
-              role="tab"
-              aria-selected={activeTab === 'languages-codes'}
-            >
-              {t('app.tabs.languagesCodes')}
-            </button>
-            <button 
-              className={`tab-btn${activeTab === 'graphics' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('graphics')}
-              role="tab"
-              aria-selected={activeTab === 'graphics'}
-            >
-              {t('app.tabs.graphics')}
-            </button>
-            <button 
-              className={`tab-btn${activeTab === 'tools' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('tools')}
-              role="tab"
-              aria-selected={activeTab === 'tools'}
-            >
-              {t('app.tabs.tools')}
-            </button>
-            <button 
-              className={`tab-btn${activeTab === 'help' ? ' tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('help')}
-              role="tab"
-              aria-selected={activeTab === 'help'}
-            >
-              {t('app.tabs.help')}
-            </button>
+          <div className="tab-list" role="tablist" aria-label={t('app.tabs.listLabel')}>
+            {TOOLBAR_TABS.map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => { tabRefs.current[tab.id] = el; }}
+                  type="button"
+                  id={`toolbar-tab-${tab.id}`}
+                  className={`tab-btn${selected ? ' tab-btn--active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={handleToolbarTabKeyDown}
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="toolbar-tabpanel"
+                  tabIndex={selected ? 0 : -1}
+                >
+                  {t(tab.labelKey)}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="tab-content" role="tabpanel">
+          <div
+            className="tab-content"
+            role="tabpanel"
+            id="toolbar-tabpanel"
+            aria-labelledby={`toolbar-tab-${activeTab}`}
+          >
             {activeTab === 'file' && (
               <>
               <div className="toolbar">
@@ -1485,6 +1495,7 @@ export default function App() {
                   }}
                   disabled={isPerkinsMode}
                   aria-expanded={showPrint}
+                  aria-controls="print-panel"
                   title={t('app.file.print.title')}
                 >
                   {t('app.file.print.label')}
@@ -1514,8 +1525,8 @@ export default function App() {
                   className={`toolbar-btn${syncHighlight ? ' toolbar-btn--active' : ''}`}
                   onClick={() => setSyncHighlight(s => !s)}
                   disabled={isPerkinsMode}
+                  aria-pressed={syncHighlight}
                   title={t('app.view.syncHighlight.title')}
-                  aria-label={t('app.view.syncHighlight.ariaLabel')}
                 >
                   {t('app.view.syncHighlight.label')}
                 </button>
@@ -1668,7 +1679,7 @@ export default function App() {
                 <button
                   className={`toolbar-btn${isPerkinsMode ? ' toolbar-btn--active' : ''}`}
                   onClick={() => setIsPerkinsMode(s => !s)}
-                  aria-expanded={isPerkinsMode}
+                  aria-pressed={isPerkinsMode}
                   title={t('app.tools.perkins.title')}
                 >
                   {t('app.tools.perkins.label')}
@@ -1784,17 +1795,13 @@ export default function App() {
                       }
                       document.body.removeChild(textArea);
                     }
-                    const btn = document.getElementById('ai-prompt-btn');
-                    if (btn) {
-                      const originalText = btn.innerText;
-                      btn.innerText = t('app.tools.copied');
-                      setTimeout(() => { btn.innerText = originalText; }, 2000);
-                    }
+                    setCopyAiPromptDone(true);
+                    announceStatus(t('app.tools.copyAiPrompt.copiedAnnouncement'));
+                    window.setTimeout(() => setCopyAiPromptDone(false), 2000);
                   }}
                   title={t('app.tools.copyAiPrompt.title')}
-                  aria-label={t('app.tools.copyAiPrompt.ariaLabel')}
                 >
-                  {t('app.tools.copyAiPrompt.label')}
+                  {copyAiPromptDone ? t('app.tools.copied') : t('app.tools.copyAiPrompt.label')}
                 </button>
               </div>
             )}
@@ -1869,7 +1876,7 @@ export default function App() {
           </div>
         )}
         {showPrint && (
-          <div className="header-print-bar">
+          <div className="header-print-bar" id="print-panel">
             <PrintPanel
               brf={formattedBrfForPrint || literaryBrfSource}
               bridgeConnected={bridgeConnected}
@@ -1889,13 +1896,12 @@ export default function App() {
       {compactViewport.compact && (
         <div
           className="compact-pane-switch"
-          role="tablist"
+          role="group"
           aria-label={t('app.compact.paneSwitchLabel')}
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={compactPane === 'text'}
+            aria-pressed={compactPane === 'text'}
             className={`compact-pane-switch__btn${compactPane === 'text' ? ' compact-pane-switch__btn--active' : ''}`}
             onClick={() => setCompactPane('text')}
           >
@@ -1903,8 +1909,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={compactPane === 'both'}
+            aria-pressed={compactPane === 'both'}
             className={`compact-pane-switch__btn${compactPane === 'both' ? ' compact-pane-switch__btn--active' : ''}`}
             onClick={() => setCompactPane('both')}
           >
@@ -1912,8 +1917,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={compactPane === 'preview'}
+            aria-pressed={compactPane === 'preview'}
             className={`compact-pane-switch__btn${compactPane === 'preview' ? ' compact-pane-switch__btn--active' : ''}`}
             onClick={() => setCompactPane('preview')}
           >
@@ -1923,13 +1927,13 @@ export default function App() {
       )}
 
       {/* ── Main two-pane layout ─────────────────────────────────────────── */}
-      <main id="main-content" className="app-main" data-compact-pane={compactPane}>
+      <main id="main-content" className="app-main" data-compact-pane={compactPane} tabIndex={-1}>
         {/* Left pane: text editor */}
-        <section className="editor-pane">
+        <section className="editor-pane" aria-labelledby="editor-pane-title">
           <div className="pane-title-row">
-            <div className="pane-title" style={{ margin: 0 }}>
+            <h2 id="editor-pane-title" className="pane-title" style={{ margin: 0 }}>
               {t('app.panes.textInput.title')}
-            </div>
+            </h2>
             <button
               className="layout-settings-btn"
               onClick={handleInsertPageBreak}
@@ -1969,31 +1973,43 @@ export default function App() {
               onAttemptEdit={handleAttemptEditWhileLocked}
               sixKeyInput={literarySourceMode === 'brailleEditing'}
               fontSize={editorFontSize}
+              ariaLabel={
+                literarySourceMode === 'brailleEditing'
+                  ? t('app.panes.textInput.editorAriaLabelBraille')
+                  : t('app.panes.textInput.editorAriaLabel')
+              }
             />
           </div>
         </section>
 
         {/* Right pane: braille preview + print panel */}
-        <aside className="side-pane">
+        <div className="side-pane" id="braille-output" tabIndex={-1}>
           {isPerkinsMode ? (
             <PerkinsViewer rawText={inputText} />
           ) : (
             <section
               className="brf-preview"
-              aria-label={t('app.panes.brfPreview.ariaLabel')}
+              aria-labelledby="brf-preview-title"
             >
               {/* Pane title row with settings toggle */}
               <div className="pane-title-row">
-                <div className="pane-title">
-                  {isMusicBrailleMode
-                    ? t('app.musicPlayer.previewTitle')
-                    : t('app.panes.brfPreview.title')}
+                <h2 className="pane-title">
+                  <span id="brf-preview-title">
+                    {isMusicBrailleMode
+                      ? t('app.musicPlayer.previewTitle')
+                      : t('app.panes.brfPreview.title')}
+                  </span>
                   {!isMusicBrailleMode && isLoading && translatedText && (
                     <span className="preview-loading">{t('app.panes.brfPreview.translatingSuffix')}</span>
                   )}
-                </div>
+                </h2>
                 {brfPages.length > 1 && (
-                  <div className="preview-page-navigation" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div
+                    className="preview-page-navigation"
+                    role="group"
+                    aria-label={t('app.pageNav.groupLabel')}
+                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                  >
                     <button
                       className="layout-settings-btn"
                       onClick={() => scrollToPage(currentPreviewPage - 2)}
@@ -2021,11 +2037,23 @@ export default function App() {
 
               {/* Page layout settings panel */}
               {showPageSettings && (
-                <div id="page-settings-panel" className="page-settings-panel">
-                  <div className="layout-presets" style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                <div
+                  id="page-settings-panel"
+                  className="page-settings-panel"
+                  role="region"
+                  aria-labelledby="page-settings-title"
+                >
+                  <h3 id="page-settings-title" className="visually-hidden">{t('app.view.layoutSettings.label')}</h3>
+                  <div
+                    className="layout-presets"
+                    role="group"
+                    aria-label={t('app.layoutSettings.presets.groupLabel')}
+                    style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}
+                  >
                     <button
                       type="button"
                       className={`toolbar-btn ${pageSettings.paperFormat === 'us-letter' ? 'toolbar-btn--active' : ''}`}
+                      aria-pressed={pageSettings.paperFormat === 'us-letter'}
                       onClick={() =>
                         setPageSettings(s => ({
                           ...s,
@@ -2041,6 +2069,7 @@ export default function App() {
                     <button
                       type="button"
                       className={`toolbar-btn ${pageSettings.paperFormat === 'wide' ? 'toolbar-btn--active' : ''}`}
+                      aria-pressed={pageSettings.paperFormat === 'wide'}
                       onClick={() =>
                         setPageSettings(s => ({
                           ...s,
@@ -2056,6 +2085,7 @@ export default function App() {
                     <button
                       type="button"
                       className={`toolbar-btn ${pageSettings.paperFormat === 'custom' ? 'toolbar-btn--active' : ''}`}
+                      aria-pressed={pageSettings.paperFormat === 'custom'}
                       style={{ cursor: 'default' }}
                       title={t('app.layoutSettings.presets.custom.title')}
                     >
@@ -2097,22 +2127,22 @@ export default function App() {
                   <div
                     className="paragraph-format-block"
                     role="group"
-                    aria-label={t('app.layoutSettings.paragraphFormat.ariaLabel')}
+                    aria-labelledby="paragraph-format-heading"
                   >
-                    <div className="paragraph-format-heading">{t('app.layoutSettings.paragraphFormat.heading')}</div>
+                    <h4 id="paragraph-format-heading" className="paragraph-format-heading">{t('app.layoutSettings.paragraphFormat.heading')}</h4>
                     <p className="settings-hint paragraph-format-note">
                       {t('app.layoutSettings.paragraphFormat.note')}
                     </p>
                     <div className="paragraph-matrix">
                       <div className="paragraph-matrix-corner" aria-hidden="true" />
                       {[1, 2, 3, 4, 5].map((run) => (
-                        <div key={`col-${run}`} className="paragraph-matrix-colhead">
+                        <div key={`col-${run}`} className="paragraph-matrix-colhead" aria-hidden="true">
                           {run}
                         </div>
                       ))}
                       {[1, 2, 3, 4, 5].map((first) => (
                         <Fragment key={`row-${first}`}>
-                          <div className="paragraph-matrix-rowhead">{t('app.layoutSettings.paragraphFormat.rowHead', { n: first })}</div>
+                          <div className="paragraph-matrix-rowhead" aria-hidden="true">{t('app.layoutSettings.paragraphFormat.rowHead', { n: first })}</div>
                           {[1, 2, 3, 4, 5].map((run) => {
                             const active =
                               pageSettings.paragraphFirstLineStartCell === first &&
@@ -2193,8 +2223,8 @@ export default function App() {
                     {t('app.layoutSettings.sizeHint')}
                   </p>
 
-                  <div className="viewplus-layout-block" role="group" aria-label={t('app.layoutSettings.embosserPadding.ariaLabel')}>
-                    <div className="viewplus-layout-heading">{t('app.layoutSettings.embosserPadding.heading')}</div>
+                  <div className="viewplus-layout-block" role="group" aria-labelledby="embosser-padding-heading">
+                    <h4 id="embosser-padding-heading" className="viewplus-layout-heading">{t('app.layoutSettings.embosserPadding.heading')}</h4>
                     <p className="viewplus-layout-note">
                       {t('app.layoutSettings.embosserPadding.note')}
                     </p>
@@ -2245,8 +2275,8 @@ export default function App() {
                     </label>
                   </div>
 
-                  <div className="display-settings-block" role="group" aria-label={t('app.layoutSettings.brailleDisplay.ariaLabel')}>
-                    <div className="display-settings-heading">{t('app.layoutSettings.brailleDisplay.heading')}</div>
+                  <div className="display-settings-block" role="group" aria-labelledby="braille-display-heading">
+                    <h4 id="braille-display-heading" className="display-settings-heading">{t('app.layoutSettings.brailleDisplay.heading')}</h4>
                     <label className="settings-field">
                       <span>{t('app.layoutSettings.brailleDisplay.displaySize.label')}</span>
                       <input
@@ -2392,7 +2422,7 @@ export default function App() {
             </section>
           )}
 
-        </aside>
+        </div>
       </main>
 
       {/* ── Status bar ───────────────────────────────────────────────────── */}

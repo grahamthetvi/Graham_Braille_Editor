@@ -166,6 +166,18 @@ export function GraphicGeneratorModal({
   const [fontLoading, setFontLoading] = useState(false);
   const [fontError, setFontError] = useState<string | null>(null);
 
+  // ESC closes the dialog (ignored while a nested dialog such as the chart
+  // wizard is on top, so ESC only closes the innermost one).
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelectorAll('[role="dialog"][aria-modal="true"]').length > 1) return;
+      onClose();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
   useEffect(() => {
     if (graphicType === 'raisedPrintText' && !printFont && !fontLoading) {
       setFontLoading(true);
@@ -362,6 +374,9 @@ export function GraphicGeneratorModal({
     <div className="welcome-overlay" onClick={onClose} style={fullPage ? { padding: 0 } : undefined}>
       <div
         className="welcome-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="graphic-gen-title"
         onClick={e => e.stopPropagation()}
         style={{
           maxWidth: fullPage ? 'none' : '1000px',
@@ -378,7 +393,7 @@ export function GraphicGeneratorModal({
           className="welcome-header"
           style={{ flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
         >
-          <h2 style={{ margin: 0, flex: '1 1 auto' }}>Tactile Graphics Generator</h2>
+          <h2 id="graphic-gen-title" style={{ margin: 0, flex: '1 1 auto' }}>Tactile Graphics Generator</h2>
           <label style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '360px' }}>
             <span className="visually-hidden">Search graphics</span>
             <input
@@ -398,7 +413,7 @@ export function GraphicGeneratorModal({
               }}
             />
           </label>
-          <button className="welcome-close" onClick={onClose}>✕</button>
+          <button type="button" className="welcome-close" onClick={onClose} aria-label="Close Tactile Graphics Generator">✕</button>
           {searchQuery.trim() && (
             <div
               role="listbox"
