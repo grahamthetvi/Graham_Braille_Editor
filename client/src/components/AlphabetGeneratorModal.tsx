@@ -52,6 +52,17 @@ export function AlphabetGeneratorModal({ onInsert, onClose }: AlphabetGeneratorM
     primaryBtnRef.current?.focus();
   }, []);
 
+  // ESC closes the dialog (ignored while a nested dialog is on top).
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelectorAll('[role="dialog"][aria-modal="true"]').length > 1) return;
+      onClose();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
   const generatedText = useMemo(() => {
     const wordsMap = listType === 'cvc' ? CVC_WORDS : listType === 'standard' ? STANDARD_WORDS : ANIMAL_WORDS;
     const sepStr = SEPARATORS[separator];
@@ -101,13 +112,16 @@ export function AlphabetGeneratorModal({ onInsert, onClose }: AlphabetGeneratorM
 
   return (
     <div className="welcome-overlay" onClick={onClose} aria-label={t('alphabetGenerator.ariaLabel')}>
-      <div 
-        className="welcome-modal alphabet-gen-modal" 
-        onClick={e => e.stopPropagation()} 
+      <div
+        className="welcome-modal alphabet-gen-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alphabet-gen-title"
+        onClick={e => e.stopPropagation()}
         style={{ maxWidth: '800px', width: '100%', display: 'flex', flexDirection: 'column' }}
       >
         <header className="welcome-header">
-          <h2>{t('alphabetGenerator.title')}</h2>
+          <h2 id="alphabet-gen-title">{t('alphabetGenerator.title')}</h2>
           <button className="welcome-close" onClick={onClose} aria-label={t('alphabetGenerator.close')}>✕</button>
         </header>
 

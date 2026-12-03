@@ -19,6 +19,15 @@ export function RestoreModal({ sessions, onRestore, onDiscardItem, onDiscardAll,
     primaryBtnRef.current?.focus();
   }, []);
 
+  // ESC closes the drafts dialog.
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
   return (
     <div
       className="welcome-overlay"

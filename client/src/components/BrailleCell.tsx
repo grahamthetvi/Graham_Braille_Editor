@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import i18n from '../i18n';
 import { extractDots, unicodeBrailleToAscii } from '../utils/braille';
 
 export type BrailleCellVariant = 'unicode' | 'dots';
@@ -16,16 +17,19 @@ export interface BrailleCellProps {
 }
 
 function buildTooltip(char: string, isSpace: boolean, dots: boolean[]): string {
-  if (isSpace) return 'Space';
+  // i18n.t (not the hook): this cell renders thousands of times per page.
+  if (isSpace) return i18n.t('app.brailleCell.space');
   const isEightDot = dots[6] || dots[7];
   const activeDots: number[] = [];
   for (let i = 0; i < (isEightDot ? 8 : 6); i++) {
     if (dots[i]) activeDots.push(i + 1);
   }
+  if (activeDots.length === 0) return i18n.t('app.brailleCell.emptyCell');
   const ascii = unicodeBrailleToAscii(char);
-  const dotsStr = activeDots.length > 0 ? `Dots ${activeDots.join(',')}` : 'Empty Cell';
-  const asciiChar = ascii && ascii !== char ? ` '${ascii}'` : '';
-  return `Braille${asciiChar} (${dotsStr})`;
+  const dotsStr = activeDots.join(',');
+  return ascii && ascii !== char
+    ? i18n.t('app.brailleCell.withChar', { char: ascii, dots: dotsStr })
+    : i18n.t('app.brailleCell.dotsOnly', { dots: dotsStr });
 }
 
 function BrailleCellComponent({

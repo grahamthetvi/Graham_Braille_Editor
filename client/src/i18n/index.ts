@@ -2,10 +2,10 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import {
   applyDocumentLocale,
-  DEFAULT_UI_LOCALE,
-  isUiLocaleId,
+  readStoredUiLocale,
   type UiLocaleId,
 } from './locales';
+import { loadMonacoMessages } from './monacoNls';
 import en from './locales/en.json';
 import ar from './locales/ar.json';
 import fr from './locales/fr.json';
@@ -28,18 +28,7 @@ const resources = {
   ur: { translation: ur },
 } as const;
 
-function initialLocale(): UiLocaleId {
-  if (typeof localStorage === 'undefined') return DEFAULT_UI_LOCALE;
-  try {
-    const v = localStorage.getItem('graham-braille-ui-locale');
-    if (v && isUiLocaleId(v)) return v;
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_UI_LOCALE;
-}
-
-const startLocale = initialLocale();
+const startLocale = readStoredUiLocale();
 
 void i18n.use(initReactI18next).init({
   resources,
@@ -54,6 +43,9 @@ applyDocumentLocale(startLocale);
 export async function changeUiLocale(id: UiLocaleId): Promise<void> {
   await i18n.changeLanguage(id);
   applyDocumentLocale(id);
+  // Editor messages built on demand (e.g. find results) switch now; labels
+  // Monaco built at startup switch on the next page load.
+  await loadMonacoMessages(id);
 }
 
 export default i18n;

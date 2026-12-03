@@ -51,7 +51,14 @@ export interface AuditIssue {
   /** 1-based measure number when known; null for file-level issues. */
   measure: number | null;
   issueType: AuditIssueType;
+  /** English description; also used in the AI payload. */
   description: string;
+  /**
+   * Translation key (under musicAudit.issues) for showing the description in the
+   * UI language. Params ending in "Key" are themselves translation keys.
+   */
+  messageKey?: string;
+  messageParams?: Record<string, string | number>;
   severity: AuditSeverity;
   charIndex?: number;
   /** Optional local auto-fix hint (not always applied). */
@@ -225,6 +232,8 @@ export function findMissingOctaveIssues(
       severity: 'critical',
       charIndex: cur.charIndex,
       description: `Pitch leap of ${leap} semitones (MIDI ${a}→${b}) without an intervening octave mark. BANA requires an octave mark for intervals larger than a fourth.`,
+      messageKey: 'musicAudit.issues.missingOctave',
+      messageParams: { leap, from: a, to: b },
       suggestion:
         'Insert the appropriate octave cell (e.g. . " _ ^) before the destination note.',
     });
@@ -252,6 +261,12 @@ export function findMeasureImbalanceIssues(
         issueType: 'measure_imbalance',
         severity: 'warning',
         description: `Measure appears overfull by ${(-u.shortfallBeats).toFixed(2)} quarter-note beats (used ${u.usedBeats.toFixed(2)} / capacity ${u.capacityBeats.toFixed(2)}).`,
+        messageKey: 'musicAudit.issues.overfull',
+        messageParams: {
+          beats: (-u.shortfallBeats).toFixed(2),
+          used: u.usedBeats.toFixed(2),
+          capacity: u.capacityBeats.toFixed(2),
+        },
       });
       continue;
     }
@@ -268,6 +283,8 @@ export function findMeasureImbalanceIssues(
         issueType: 'measure_imbalance',
         severity: 'info',
         description: `Opening pickup uses ${u.usedBeats.toFixed(2)} of ${u.capacityBeats.toFixed(2)} beats (expected for anacrusis).`,
+        messageKey: 'musicAudit.issues.pickup',
+        messageParams: { used: u.usedBeats.toFixed(2), capacity: u.capacityBeats.toFixed(2) },
       });
       continue;
     }
@@ -281,6 +298,12 @@ export function findMeasureImbalanceIssues(
       description: missingEighth
         ? `Measure is short by one eighth rest (used ${u.usedBeats.toFixed(2)} / capacity ${u.capacityBeats.toFixed(2)}). Consider inserting \`x\`.`
         : `Measure is short by ${u.shortfallBeats.toFixed(2)} quarter-note beats (used ${u.usedBeats.toFixed(2)} / capacity ${u.capacityBeats.toFixed(2)}).`,
+      messageKey: missingEighth ? 'musicAudit.issues.shortEighth' : 'musicAudit.issues.short',
+      messageParams: {
+        beats: u.shortfallBeats.toFixed(2),
+        used: u.usedBeats.toFixed(2),
+        capacity: u.capacityBeats.toFixed(2),
+      },
       suggestion: missingEighth ? 'Insert eighth rest cell `x`.' : undefined,
     });
   }
@@ -295,27 +318,31 @@ export function findCorruptionIssues(asciiBrf: string): AuditIssue[] {
   const issues: AuditIssue[] = [];
   let n = 0;
 
-  const patterns: Array<{ re: RegExp; label: string }> = [
+  const patterns: Array<{ re: RegExp; label: string; key: string }> = [
     {
       // e.g. 5"="5 from failed automated translation
       re: /[0-9]"="[0-9]/g,
       label: 'digit-quote-equals sandwich',
+      key: 'digitQuoteEquals',
     },
     {
       re: /[0-9]="[0-9]/g,
       label: 'digit-equals-quote sandwich',
+      key: 'digitEqualsQuote',
     },
     {
       re: /[0-9][!"'=?]{2,}[a-zA-Z]/g,
       label: 'digit + punctuation clump',
+      key: 'digitPunctuation',
     },
     {
       re: /[!]{2,}|[?]{2,}|[=]{2,}/g,
       label: 'repeated punctuation artifact',
+      key: 'repeatedPunctuation',
     },
   ];
 
-  for (const { re, label } of patterns) {
+  for (const { re, label, key } of patterns) {
     re.lastIndex = 0;
     let match: RegExpExecArray | null;
     while ((match = re.exec(asciiBrf)) !== null) {
@@ -327,6 +354,8 @@ export function findCorruptionIssues(asciiBrf: string): AuditIssue[] {
         severity: 'critical',
         charIndex: match.index,
         description: `Possible garbled ASCII artifact (${label}): \`${match[0]}\` at offset ${match.index}.`,
+        messageKey: 'musicAudit.issues.garbled',
+        messageParams: { patternKey: `musicAudit.patterns.${key}`, text: match[0], offset: match.index },
         suggestion: 'Strip or replace with valid music cells after specialist review.',
       });
     }
@@ -344,6 +373,8 @@ export function findCorruptionIssues(asciiBrf: string): AuditIssue[] {
         severity: 'warning',
         charIndex: runStart,
         description: `Unexpected non-music character run \`${run}\` at offset ${runStart}.`,
+        messageKey: 'musicAudit.issues.nonMusicRun',
+        messageParams: { text: run, offset: runStart },
       });
     }
     run = '';
@@ -380,6 +411,7 @@ export function findHandAlignmentIssues(asciiBrf: string): AuditIssue[] {
         severity: 'info',
         description:
           'No piano hand signs detected (>/l, >#l, .>, _>). Sequential single-staff parsing will be used.',
+        messageKey: 'musicAudit.issues.noHandSigns',
       },
     ];
   }
@@ -395,6 +427,8 @@ export function findHandAlignmentIssues(asciiBrf: string): AuditIssue[] {
         issueType: 'hand_alignment',
         severity: 'critical',
         description: `Piano system ${sysIdx + 1}: RH has ${sys.rh.length} measure chunk(s) but LH has ${sys.lh.length}. Bar-over-bar alignment may be skewed.`,
+        messageKey: 'musicAudit.issues.handMismatch',
+        messageParams: { system: sysIdx + 1, rh: sys.rh.length, lh: sys.lh.length },
         suggestion:
           'Ensure each parallel block has matching Right Hand (>/l or .>) and Left Hand (>#l or _>) measure chunks.',
       });
@@ -408,6 +442,8 @@ export function findHandAlignmentIssues(asciiBrf: string): AuditIssue[] {
       issueType: 'hand_alignment',
       severity: 'info',
       description: `Detected ${systems.length} piano system(s) with matching RH/LH chunk counts.`,
+      messageKey: 'musicAudit.issues.handsMatched',
+      messageParams: { systems: systems.length },
     });
   }
   return issues;
@@ -454,6 +490,8 @@ export function findAccidentalScopeIssues(
       severity: 'info',
       charIndex: idx,
       description: `Oscillating pattern uses a single ${accName} (\`${match[0]}\`) then repeats pitch cell \`${cell}\`. Within a measure this is valid BANA persistence — confirm no missing natural was intended.`,
+      messageKey: 'musicAudit.issues.oscillating',
+      messageParams: { accidentalKey: `musicAudit.accidentals.${accName}`, text: match[0], cell },
     });
   }
   return issues;

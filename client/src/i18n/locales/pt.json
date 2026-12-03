@@ -3,7 +3,8 @@
     "brand": {
       "title": "Graham Braille Editor",
       "subtitle": "Suite de Edição e Impressão em Braille",
-      "skipLink": "Ir para o conteúdo principal"
+      "skipLink": "Ir para o conteúdo principal",
+      "skipToPreview": "Ir para a pré-visualização em braille"
     },
     "tabs": {
       "file": "Arquivo",
@@ -11,7 +12,8 @@
       "languagesCodes": "Idiomas e Códigos",
       "graphics": "Gráficos",
       "tools": "Ferramentas de Ensino",
-      "help": "Ajuda e Suporte"
+      "help": "Ajuda e Suporte",
+      "listLabel": "Barra de ferramentas"
     },
     "file": {
       "import": {
@@ -25,8 +27,14 @@
           "encrypted": "Este arquivo Word está protegido por senha. Remova a senha no Word, salve como .docx e importe novamente.",
           "empty": "Este documento Word não tem texto legível para importar.",
           "legacyDoc": "Arquivos .doc antigos não são compatíveis. No Word, escolha Arquivo → Salvar como → .docx e importe esse arquivo.",
-          "generic": "Não foi possível importar este arquivo Word."
-        }
+          "generic": "Não foi possível importar este arquivo Word.",
+          "bbzTooLarge": "Este arquivo do BrailleBlaster tem mais de {{limitMb}} MB, que é o limite de importação.",
+          "notBbz": "Este arquivo não é um arquivo .bbz válido do BrailleBlaster (falta bbx_location ou o documento BBX).",
+          "invalidBbx": "Este arquivo do BrailleBlaster contém um documento BBX ilegível.",
+          "bbzEmpty": "Este documento do BrailleBlaster não tem texto legível para importar.",
+          "bbzGeneric": "Não foi possível importar este arquivo do BrailleBlaster."
+        },
+        "bbzSuccess": "Documento do BrailleBlaster importado como texto do editor."
       },
       "drafts": {
         "label": "Rascunhos",
@@ -156,18 +164,48 @@
         "label": "Copiar Prompt de IA",
         "title": "Copiar prompt para a IA formatar matemática",
         "ariaLabel": "Copiar prompt para a IA formatar matemática",
-        "promptText": "Extraia o texto bruto para fins de tradução em braille. Por favor, reformate meu texto para que toda expressão matemática, equação e operação aritmética seja envolvida em notação LaTeX: \\(...\\) para matemática em linha e $$...$$ para equações em destaque. Deixe toda a prosa não matemática inalterada."
+        "promptText": "Extraia o texto bruto para fins de tradução em braille. Por favor, reformate meu texto para que toda expressão matemática, equação e operação aritmética seja envolvida em notação LaTeX: \\(...\\) para matemática em linha e $$...$$ para equações em destaque. Deixe toda a prosa não matemática inalterada.",
+        "copiedAnnouncement": "Instrução para IA copiada para a área de transferência."
       },
       "copied": "Copiado!",
       "auditBrf": {
-        "label": "Audit BRF with AI",
-        "title": "Run a Music Braille structural audit (measure math, octave marks, corruption, hand alignment) and build an AI review payload",
-        "ariaLabel": "Open Audit BRF with AI linter"
+        "label": "Auditar BRF musical",
+        "title": "Executa uma auditoria estrutural de musicografia braille (contagem de compassos, sinais de oitava, corrupção, alinhamento das mãos) e cria um pacote de revisão para IA. Disponível quando o Modo leitor de música está ativo e o editor tem conteúdo.",
+        "ariaLabel": "Abrir o verificador Auditar BRF musical"
       },
       "table": {
-        "label": "Table",
-        "title": "Insert a Braille Formats table (Simple, Listed, Stairstep, or Linear), with optional CSV import",
-        "ariaLabel": "Open Table Editor"
+        "label": "Tabela",
+        "title": "Inserir uma tabela nos formatos braille (simples, em lista, em escada ou linear), com importação CSV opcional",
+        "ariaLabel": "Abrir o editor de tabelas"
+      },
+      "musicMode": {
+        "label": "Modo leitor de música",
+        "title": "Trata o conteúdo atual do editor como BRF de musicografia braille (ASCII ou Unicode). Com este modo ativo, as importações ignoram a retrotradução literária; as celas são exibidas e as notas tocadas com Web Audio.",
+        "ariaLabel": "Ativar ou desativar o modo leitor de musicografia braille"
+      },
+      "graphicsMath": {
+        "label": "Matemática",
+        "title": "Abrir gráficos táteis de matemática (relógio, fração, reta numérica, gráficos, diagramas)",
+        "ariaLabel": "Abrir gráficos táteis de matemática"
+      },
+      "graphicsShapes": {
+        "label": "Formas",
+        "title": "Abrir o inventário de formas e os polígonos personalizados",
+        "ariaLabel": "Abrir gráficos táteis de formas"
+      },
+      "graphicsDrawing": {
+        "label": "Desenho",
+        "title": "Abrir as ferramentas de desenho Sobreposição de foto e Texto em relevo",
+        "ariaLabel": "Abrir gráficos táteis de desenho"
+      },
+      "wordDoc": {
+        "label": "Word a partir de Python",
+        "title": "Gerar um .docx do Word a partir de Python (python-docx), inclusive um script escrito pelo Gemini",
+        "ariaLabel": "Abrir documento do Word a partir de Python"
+      },
+      "musicGuide": {
+        "label": "Guia de musicografia braille",
+        "title": "Fluxo de trabalho recomendado para musicografia braille com MuseScore e Sao Mai Braille"
       }
     },
     "help": {
@@ -190,7 +228,12 @@
     },
     "panes": {
       "textInput": {
-        "title": "Entrada de Texto"
+        "title": "Entrada de Texto",
+        "brailleEditHint": "Editando braille importado com entrada de 6 teclas (F D S = pontos 1–3, J K L = pontos 4–6). Recomenda-se um display braille se você é cego ou tem deficiência visual.",
+        "importedLockedHint": "O braille importado está protegido à direita. Tente editar para escolher edição em tinta ou em braille.",
+        "printUnlockedHint": "Edição em tinta desbloqueada — as alterações geram novamente a pré-visualização em braille.",
+        "editorAriaLabel": "Editor de entrada de texto. Digite ou cole texto em tinta para transcrever. Pressione Control+M para alternar se a tecla Tab tira o foco do editor, ou Alt+F1 para a ajuda de acessibilidade.",
+        "editorAriaLabelBraille": "Editor de entrada braille, digitação com 6 teclas: F D S são os pontos 1 a 3, J K L são os pontos 4 a 6. Pressione Control+M para alternar se a tecla Tab tira o foco do editor."
       },
       "brfPreview": {
         "title": "Pré-visualização BRF",
@@ -215,7 +258,8 @@
         "title": "Ir para a próxima página",
         "ariaLabel": "Próxima página"
       },
-      "pageOf": "Página {{current}} de {{total}}"
+      "pageOf": "Página {{current}} de {{total}}",
+      "groupLabel": "Navegação entre páginas em braille"
     },
     "layoutSettings": {
       "presets": {
@@ -230,7 +274,8 @@
         "custom": {
           "label": "Personalizado",
           "title": "Dimensões personalizadas (defina células e linhas abaixo)"
-        }
+        },
+        "groupLabel": "Tamanho do papel"
       },
       "cellsPerRow": {
         "label": "Células / linha",
@@ -254,7 +299,11 @@
         "matrixCellAriaLabel": "Célula da primeira linha {{first}}, célula de continuação {{run}}",
         "quickLabel": "Rápido:",
         "quickFlush": "1–1 (alinhado)",
-        "quickLiterary": "3–5 (literário)"
+        "quickLiterary": "3–5 (literário)",
+        "applyToSelection": "Aplicar à seleção",
+        "applyToSelectionTitle": "Aplica as celas de primeira linha / continuação escolhidas somente à seleção atual em tinta (insere marcadores {p:F-R}). Não altera o padrão global do layout.",
+        "applyToSelectionAria": "Aplicar recuo de parágrafo ao texto em tinta selecionado",
+        "selectionNote": "Aplicar à seleção recua apenas os parágrafos selecionados por meio de marcadores {p:F-R}; a grade acima continua definindo o padrão do documento."
       },
       "embosserPadding": {
         "ariaLabel": "Preenchimento da borda da impressora braille",
@@ -282,7 +331,8 @@
         "displaySize": {
           "label": "Tamanho de exibição",
           "ariaLabel": "Controle deslizante do tamanho da célula da linha braille",
-          "valueSuffix": "{{px}}px"
+          "valueSuffix": "{{px}}px",
+          "fittedHint": "Reduzido para {{px}}px para que uma linha inteira caiba nesta tela. O seu tamanho de {{preferred}}px volta numa janela mais larga."
         },
         "showEmptyDots": {
           "label": "Mostrar pontos vazios",
@@ -292,6 +342,10 @@
           "label": "Tamanho do ponto vazio",
           "ariaLabel": "Controle deslizante do tamanho do ponto vazio da linha braille",
           "value": "{{px}}px"
+        },
+        "cellStyle": {
+          "label": "Celas com pontos em relevo",
+          "ariaLabel": "Usar celas braille detalhadas com pontos em relevo em vez de glifos Unicode"
         }
       },
       "placeholders": {
@@ -308,6 +362,105 @@
       "emptyCell": "Célula Vazia",
       "withChar": "Braille '{{char}}' (Pontos {{dots}})",
       "dotsOnly": "Braille (Pontos {{dots}})"
+    },
+    "compact": {
+      "paneSwitchLabel": "Escolha quanto da tela o editor e a pré-visualização ocupam",
+      "text": "Texto",
+      "both": "Ambos",
+      "preview": "Pré-visualização"
+    },
+    "musicPlayer": {
+      "ariaLabel": "Controles de reprodução de musicografia braille",
+      "previewTitle": "Pré-visualização de musicografia braille",
+      "previewAriaLabel": "Pré-visualização de musicografia braille com destaque da reprodução",
+      "previewPageLabel": "Partitura em musicografia braille",
+      "placeholder": "Digite ou cole musicografia braille como BRF ASCII ou celas Unicode. Exemplo ASCII: \"?:$]\\[w  — ou Unicode: ⠐⠹⠱⠫⠻⠳⠪⠺",
+      "play": {
+        "label": "Tocar",
+        "title": "Tocar musicografia braille",
+        "ariaLabel": "Tocar musicografia braille",
+        "titleCursor": "Tocar musicografia braille a partir do cursor",
+        "ariaLabelCursor": "Tocar musicografia braille a partir do cursor",
+        "titleDocument": "Tocar musicografia braille desde o início do documento",
+        "ariaLabelDocument": "Tocar musicografia braille desde o início do documento"
+      },
+      "resume": {
+        "label": "Retomar"
+      },
+      "pause": {
+        "label": "Pausar",
+        "title": "Pausar a reprodução",
+        "ariaLabel": "Pausar a reprodução de musicografia braille"
+      },
+      "stop": {
+        "label": "Parar",
+        "title": "Parar e voltar ao início",
+        "ariaLabel": "Parar a reprodução de musicografia braille"
+      },
+      "stepPrev": {
+        "label": "Nota anterior",
+        "title": "Ir para a nota anterior e anunciar o nome",
+        "ariaLabel": "Nota anterior, anunciar termo musical"
+      },
+      "stepNext": {
+        "label": "Próxima nota",
+        "title": "Ir para a próxima nota e anunciar o nome",
+        "ariaLabel": "Próxima nota, anunciar termo musical"
+      },
+      "musicStart": {
+        "label": "Início da música",
+        "title": "Tocar a partir das primeiras notas detectadas (ignora o texto literário do título)",
+        "ariaLabel": "Tocar a partir do início da música"
+      },
+      "fromCursor": {
+        "label": "Do cursor",
+        "title": "Quando ativado, Tocar começa no cursor do editor (padrão)",
+        "ariaLabel": "Ativar ou desativar tocar a partir do cursor"
+      },
+      "tempo": {
+        "label": "Andamento {{bpm}} BPM",
+        "ariaLabel": "Andamento da reprodução em batidas por minuto",
+        "fromScore": "Andamento {{bpm}} BPM ({{label}})",
+        "fromUser": "Andamento {{bpm}} BPM (definido por você)",
+        "fromDefault": "Andamento {{bpm}} BPM (não encontrado na partitura)",
+        "missingNotice": {
+          "title": "Nenhuma indicação de andamento encontrada",
+          "body": "Não encontramos marcação metronômica nem palavra de andamento nesta partitura em braille. A reprodução começa em {{bpm}} BPM — escolha um ritmo abaixo ou use o controle deslizante de andamento.",
+          "slowExpressive": "Lento / expressivo · {{bpm}} BPM",
+          "slowExpressiveAria": "Definir o andamento em {{bpm}} BPM para peças lentas ou expressivas",
+          "moderateUpbeat": "Moderado / animado · {{bpm}} BPM",
+          "moderateUpbeatAria": "Definir o andamento em {{bpm}} BPM para peças moderadas ou animadas",
+          "setMyself": "Vou ajustar eu mesmo",
+          "setMyselfAria": "Manter {{bpm}} BPM e fechar; ajuste você mesmo o controle deslizante de andamento"
+        }
+      },
+      "restClicks": {
+        "label": "Cliques nas pausas",
+        "titleOn": "Cliques nas pausas ativados — cliques suaves soam nas pausas",
+        "titleOff": "Cliques nas pausas desativados — as pausas ficam em silêncio",
+        "ariaLabel": "Ativar ou desativar cliques suaves nas pausas durante a reprodução"
+      },
+      "measure": "Compasso {{current}} / {{total}}",
+      "timeSignature": "{{beats}}/{{unit}}",
+      "keySignature": {
+        "none": "Dó maior / Lá menor",
+        "sharps": "Sustenidos: {{count}}",
+        "flats": "Bemóis: {{count}}"
+      },
+      "noteTerm": "{{term}} (cela {{index}})",
+      "noteCell": "Cela {{index}}",
+      "noteIdle": "Pronto",
+      "stepOf": "Nota {{current}} / {{total}}",
+      "events": "Notas: {{count}}",
+      "musicStartCell": "Música na cela {{index}}",
+      "pianoHands": {
+        "yes": "Mãos do piano: {{count}}",
+        "no": "Mãos do piano: nenhuma"
+      },
+      "errors": {
+        "webAudioUnavailable": "A reprodução de música precisa de Web Audio, que este navegador não suporta.",
+        "playbackFailed": "Não foi possível iniciar a reprodução de música. Tente novamente ou use outro navegador."
+      }
     }
   },
   "tts": {
@@ -418,6 +571,10 @@
         "customElements": "Elementos Personalizados: Inclui detalhes como um Pincel, flores de Margarida (sempre renderizadas com centros preenchidos para contraste) e Presas de Vampiro.",
         "dotPatternPreview": "Pré-visualização do Padrão de Pontos: O editor exibe as formas da tela como grades de pontos braille físicos em tempo real.",
         "stlNote": "Além disso, clique em Placa de Porta (STL) na aba Gráficos para exportar seu layout de braille paginado como um arquivo STL imprimível em 3D com espaçamento padrão de pontos BANA."
+      },
+      "music": {
+        "heading": "Musicografia braille",
+        "body": "O Graham ainda não converte partituras em musicografia braille automaticamente. Para musicografia braille, ative o Modo leitor de música em Ferramentas de Ensino antes de colar ou importar um BRF musical, ou abra o Guia de musicografia braille em Ajuda e Suporte. Recomendamos criar ou exportar MusicXML no MuseScore, convertê-lo com o Sao Mai Braille (SMB desktop ou on-line) e depois importar o .brf aqui com o Modo leitor de música ativado para visualizar ou imprimir em relevo. Também pode usar Adicionar à página de transcrição para que as próprias instruções sejam impressas em braille."
       }
     },
     "footer": {
@@ -426,8 +583,12 @@
     },
     "buttons": {
       "getStarted": "Começar",
-      "closeGuide": "Fechar Guia"
-    }
+      "closeGuide": "Fechar Guia",
+      "previous": "Anterior",
+      "next": "Próximo"
+    },
+    "stepIndicator": "Slide {{current}} de {{total}}",
+    "goToSlide": "Ir para o slide {{n}}"
   },
   "privacy": {
     "ariaLabel": "Fechar política de privacidade",
@@ -443,7 +604,8 @@
       "embosserBridge": "Bridge da embossadora: se usar a nossa aplicação Bridge local, os ficheiros são transmitidos diretamente à embossadora no seu computador/rede, não pela Internet. O modo Partilhar opcional aceita trabalhos de outras Graham Bridges na LAN que conheçam o código — sem relay na nuvem.",
       "emailBrf": "E-mail BRF: se usar E-mail BRF, o Graham descarrega o .brf para o seu computador e abre o Gmail no navegador. O Graham não envia o e-mail, não anexa o ficheiro nem carrega o documento. Você anexa e envia a partir da sua própria conta Gmail.",
       "inboxFolder": "Pasta da caixa de entrada: a impressão opcional da Bridge lê ficheiros .brf numa pasta no computador da embossadora (muitas vezes preenchida pelo rclone ou Drive for desktop). O Graham não acede ao Google Drive; a conta e as ferramentas da escola fazem-no.",
-      "noTracking": "Sem Rastreamento: não usamos análises, rastreadores ou cookies de publicidade. O que você faz no editor é inteiramente da sua conta."
+      "noTracking": "Sem Rastreamento: não usamos análises, rastreadores ou cookies de publicidade. O que você faz no editor é inteiramente da sua conta.",
+      "wordFromPython": "Word a partir de Python: opcional. O primeiro uso baixa um mecanismo Python e a biblioteca python-docx. O script que você cola e o arquivo do Word criado ficam no seu navegador e não são enviados."
     },
     "readFullPolicy": "Ler a Política de Privacidade Completa",
     "effectiveDate": "Data de Vigência: maio de 2026",
@@ -491,16 +653,17 @@
       "section8": {
         "heading": "8. Informações de Contato",
         "body": "Se você tiver dúvidas ou preocupações sobre esta Política de Privacidade ou sobre como seus dados são tratados, entre em contato conosco pelo e-mail: grahamthetvi@icloud.com"
-      }
+      },
+      "wordFromPython": "O Word a partir de Python executa no seu navegador o script que você cola. A primeira execução baixa o Pyodide e o python-docx de uma rede pública de conteúdo para que a biblioteca possa criar o arquivo. O Graham não recebe o script nem o documento do Word."
     },
     "closingLine": "Sua privacidade é nossa prioridade.",
     "closeButton": "Fechar"
   },
   "errorBoundary": {
-    "heading": "🚨 O Aplicativo Falhou",
+    "heading": "O Aplicativo Falhou",
     "message": "Lamentamos muito, mas o Editor de Braille encontrou um erro inesperado. Não se preocupe, seu trabalho pode estar seguro.",
     "reload": "Recarregar Aplicativo",
-    "reportButton": "📧 Reportar ao Desenvolvedor",
+    "reportButton": "Reportar ao Desenvolvedor",
     "mailto": {
       "subject": "Falha no Graham Braille Editor",
       "bodyTemplate": "Descreva o que você estava fazendo antes da falha:\n\n\n--- Detalhes da falha ---\nErro: {{error}}\n\nRastreamento da Pilha:\n{{stack}}"
@@ -706,7 +869,8 @@
       "enterPrinterName": "Por favor, insira um nome de impressora.",
       "noContent": "Nenhum conteúdo Braille para imprimir. Digite algo primeiro.",
       "invalidRange": "Intervalo de páginas personalizado inválido ou nenhuma página corresponde.",
-      "unknown": "Erro desconhecido"
+      "unknown": "Erro desconhecido",
+      "usbAccessDenied": "Acesso USB negado: o ChromeOS tomou a ViewPlus Max como impressora do sistema. Sondar e Esquecer não conseguem recuperar a porta USB. Mantenha esta aba aberta, desconecte a Max, remova-a em Configurações → Imprimir → Impressoras enquanto estiver desconectada e conecte-a novamente para que o Graham possa assumir e manter a porta. Depois que funcionar, não a desconecte nem feche esta aba."
     },
     "viewPlusNotice": {
       "body": "A alimentação de folha única e as margens do driver variam conforme o modelo. Se você ajustar o layout para o seu papel e quiser compartilhar o que funciona, envie um e-mail para grahamthetvi@icloud.com.",
@@ -732,7 +896,8 @@
       },
       "debug": {
         "title": "Abrir Painel de Depuração do Bridge",
-        "label": "Depurar"
+        "label": "Depurar",
+        "usbTitle": "Abrir a depuração WebUSB do site (ChromeOS, sem Bridge)"
       },
       "sent": "✓ Enviado",
       "settings": {
@@ -761,7 +926,8 @@
       "errorPrefix": "Erro: {{error}}",
       "sharedHint": "As embossadoras partilhadas aparecem depois de emparelhar nas definições da Bridge — botão Definições abaixo ou ícone na bandeja.",
       "bridgeSettings": "Definições da Bridge",
-      "bridgeSettingsTitle": "Abrir definições da Bridge (Partilhar / Ligar)"
+      "bridgeSettingsTitle": "Abrir definições da Bridge (Partilhar / Ligar)",
+      "usbDebugDashboard": "Depuração USB"
     }
   },
   "statusBar": {
@@ -991,7 +1157,8 @@
           "vBarThickness": "Espessura da Barra Vertical (pontos):",
           "hBarThickness": "Espessura da Barra Horizontal (pontos):",
           "crossbarRatio": "Proporção da Altura da Barra Transversal (0,1 - 0,9):"
-        }
+        },
+        "includeDescription": "Incluir texto descritivo"
       },
       "custom": {
         "sizeRadius": "Tamanho (raio em pontos):",
@@ -1026,6 +1193,417 @@
       "raisedPrintFilled": "Texto impresso em relevo \"{{text}}\" (tamanho da fonte {{size}}, {{fillState}})",
       "fillStateFilled": "preenchido",
       "fillStateOutline": "contorno"
+    },
+    "tactile": {
+      "photo": "Foto:",
+      "opacity": "Opacidade",
+      "tool": "Ferramenta",
+      "brush": "Pincel",
+      "stampSize": "Tamanho do carimbo",
+      "fill": "Preenchimento",
+      "labelText": "Rótulo em braille:",
+      "labelPlaceholder": "ex.: caule, pétala, raiz",
+      "translate": "Transcrever",
+      "labelEmpty": "Digite o texto do rótulo para transcrever.",
+      "labelWaiting": "Aguardando o mecanismo braille…",
+      "labelTranslating": "Transcrevendo…",
+      "labelReady": "Clique na área de desenho para posicionar o rótulo.",
+      "labelError": "A transcrição falhou. Tente novamente.",
+      "labelNeedText": "Transcreva primeiro um rótulo e depois clique para posicioná-lo.",
+      "fontSize": "Tamanho",
+      "grid": "Grade:",
+      "hideGrid": "Ocultar grade",
+      "showGrid": "Mostrar grade",
+      "clear": "Limpar",
+      "invert": "Inverter",
+      "tracePhoto": "Decalcar foto",
+      "clearDraft": "Limpar rascunho",
+      "threshold": "Limiar de decalque",
+      "hint": "Ponteiro move rótulos/carimbos; Rótulo em braille coloca braille literário; Linha de chamada desenha linhas de indicação.",
+      "defaultLayout": "Tamanho padrão do layout: {{cells}} celas × {{lines}} linhas",
+      "guidePhoto": "Foto guia",
+      "rotateLeft": "Girar para a esquerda",
+      "rotateRight": "Girar para a direita",
+      "rotationStatus": "Girada {{deg}}°",
+      "sectionTool": "Ferramenta de desenho",
+      "sectionColors": "Cores",
+      "sectionPage": "Página",
+      "gridWidth": "Largura em celas braille",
+      "gridHeight": "Altura em linhas braille",
+      "lineColor": "Cor da linha",
+      "textColor": "Cor do texto",
+      "colorsHint": "As cores são só para a tela (por exemplo, para destacar sobre uma foto). O braille em relevo não é afetado.",
+      "colorsSelectedHint": "Mudar uma cor também muda a cor do item selecionado.",
+      "colors": {
+        "blue": "Azul",
+        "green": "Verde",
+        "yellow": "Amarelo",
+        "orange": "Laranja",
+        "red": "Vermelho",
+        "pink": "Rosa",
+        "purple": "Roxo",
+        "white": "Branco",
+        "black": "Preto",
+        "custom": "Personalizada"
+      },
+      "showPreview": "Mostrar pré-visualização em braille",
+      "hidePreview": "Ocultar pré-visualização em braille",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "undoTitle": "Desfazer a última alteração (Ctrl+Z, ou ⌘Z no Mac)",
+      "redoTitle": "Refazer a alteração desfeita (Ctrl+Y, ou ⌘⇧Z no Mac)",
+      "preview": "Pré-visualização em braille",
+      "dots": "pontos",
+      "clearConfirm": "Limpar o desenho e todos os rótulos/carimbos?",
+      "pdfError": "Não foi possível abrir o PDF.",
+      "traceNeedPhoto": "Envie primeiro uma foto para decalcá-la.",
+      "tools": {
+        "pointer": "Ponteiro",
+        "pencil": "Lápis",
+        "eraser": "Borracha",
+        "line": "Linha",
+        "leader": "Linha de chamada",
+        "stamp": "Inventário de formas",
+        "label": "Rótulo em braille",
+        "raisedStamp": "Carimbo de texto em relevo"
+      },
+      "inventoryHeading": "Inventário de formas",
+      "inventoryHint": "Escolha uma forma, ajuste tamanho e preenchimento e clique na área de desenho para posicioná-la. Use o Ponteiro para mover ou excluir formas posicionadas.",
+      "sizeRadius": "Tamanho (raio em pontos)",
+      "filledSolid": "Preenchida (sólida)",
+      "selectedShape": "Selecionada: {{label}}",
+      "crossParams": "Parâmetros da cruz",
+      "crossHLen": "Comprimento da barra horizontal",
+      "crossVThick": "Espessura da barra vertical",
+      "crossHThick": "Espessura da barra horizontal",
+      "crossRatio": "Proporção de altura da travessa",
+      "editSelectedStamp": "Editando o carimbo selecionado — as alterações são aplicadas imediatamente.",
+      "summary": "Design tátil ({{cells}} celas × {{lines}} linhas)"
+    },
+    "frame": {
+      "closeAriaLabel": "Fechar o Gerador de Gráficos Táteis",
+      "searchLabel": "Pesquisar gráficos",
+      "searchPlaceholder": "Pesquisar ferramentas e formas…",
+      "searchResults": "Resultados da pesquisa",
+      "noMatches": "Nenhum resultado",
+      "showMenu": "Mostrar menu de gráficos",
+      "hideMenu": "Ocultar menu",
+      "hideMenuTitle": "Ocultar este menu para aumentar a página de desenho",
+      "sectionMath": "Matemática",
+      "sectionShapes": "Formas",
+      "sectionDrawing": "Desenho",
+      "quickShapes": "Formas rápidas",
+      "customPolygon": "Polígono personalizado",
+      "tools": {
+        "clock": "Relógio",
+        "fraction": "Fração",
+        "numberLine": "Reta numérica",
+        "base10": "Base 10",
+        "manipulatives": "Material manipulável",
+        "multiplicationChart": "Tabuada",
+        "graph": "Gráficos de funções",
+        "chart": "Gráficos (dados)",
+        "photo": "Design tátil",
+        "raisedPrintText": "Texto em relevo"
+      },
+      "categories": {
+        "basics": "Básicas",
+        "science": "Ciências",
+        "history": "História",
+        "everyday": "Dia a dia",
+        "math": "Matemática"
+      }
+    },
+    "catalog": {
+      "circle": {
+        "label": "Círculo",
+        "short": "Círculo"
+      },
+      "heart": {
+        "label": "Coração",
+        "short": "Coração"
+      },
+      "star": {
+        "label": "Estrela (5 pontas)",
+        "short": "Estrela"
+      },
+      "cross": {
+        "label": "Cruz",
+        "short": "Cruz"
+      },
+      "moon": {
+        "label": "Lua crescente",
+        "short": "Lua"
+      },
+      "cloud": {
+        "label": "Nuvem",
+        "short": "Nuvem"
+      },
+      "cloudLightning": {
+        "label": "Nuvem com raio",
+        "short": "Nuvem+raio"
+      },
+      "lightning": {
+        "label": "Raio",
+        "short": "Raio"
+      },
+      "atom": {
+        "label": "Átomo",
+        "short": "Átomo"
+      },
+      "dna": {
+        "label": "Hélice de DNA",
+        "short": "DNA"
+      },
+      "leaf": {
+        "label": "Folha",
+        "short": "Folha"
+      },
+      "fish": {
+        "label": "Peixe",
+        "short": "Peixe"
+      },
+      "butterfly": {
+        "label": "Borboleta",
+        "short": "Borboleta"
+      },
+      "earth": {
+        "label": "Terra / globo",
+        "short": "Terra"
+      },
+      "sun": {
+        "label": "Sol",
+        "short": "Sol"
+      },
+      "volcano": {
+        "label": "Vulcão",
+        "short": "Vulcão"
+      },
+      "magnet": {
+        "label": "Ímã de ferradura",
+        "short": "Ímã"
+      },
+      "thermometer": {
+        "label": "Termômetro",
+        "short": "Termôm."
+      },
+      "beaker": {
+        "label": "Béquer",
+        "short": "Béquer"
+      },
+      "microscope": {
+        "label": "Microscópio",
+        "short": "Micros."
+      },
+      "interphase": {
+        "label": "Intérfase (mitose)",
+        "short": "Intérfase",
+        "description": "Preparação para a divisão: os cromossomos fazem uma cópia de si mesmos."
+      },
+      "prophase": {
+        "label": "Prófase (mitose)",
+        "short": "Prófase",
+        "description": "Os cromossomos ficam visíveis porque a membrana nuclear desaparece e as fibras do fuso se estendem pela célula."
+      },
+      "metaphase": {
+        "label": "Metáfase (mitose)",
+        "short": "Metáfase",
+        "description": "Os cromossomos se alinham no meio da célula e se prendem às fibras do fuso."
+      },
+      "anaphase": {
+        "label": "Anáfase (mitose)",
+        "short": "Anáfase",
+        "description": "As fibras do fuso puxam os pares de cromossomos para cada extremidade da célula."
+      },
+      "telophase": {
+        "label": "Telófase (mitose)",
+        "short": "Telófase",
+        "description": "A membrana nuclear reaparece em volta dos cromossomos e a célula se estrangula no meio."
+      },
+      "cytokinesis": {
+        "label": "Citocinese (mitose)",
+        "short": "Citocin.",
+        "description": "O fim do processo de divisão celular, quando há duas novas células-filhas."
+      },
+      "pyramid": {
+        "label": "Pirâmide",
+        "short": "Pirâmide"
+      },
+      "greekColumn": {
+        "label": "Coluna grega",
+        "short": "Coluna"
+      },
+      "castle": {
+        "label": "Castelo",
+        "short": "Castelo"
+      },
+      "shipSail": {
+        "label": "Navio a vela",
+        "short": "Navio"
+      },
+      "compassRose": {
+        "label": "Rosa dos ventos",
+        "short": "Rosa ventos"
+      },
+      "scroll": {
+        "label": "Pergaminho",
+        "short": "Pergaminho"
+      },
+      "libertyBell": {
+        "label": "Sino da Liberdade",
+        "short": "Sino"
+      },
+      "flag": {
+        "label": "Bandeira",
+        "short": "Bandeira"
+      },
+      "timeline": {
+        "label": "Linha do tempo",
+        "short": "Linha tempo"
+      },
+      "triangle": {
+        "label": "Triângulo",
+        "short": "Triângulo"
+      },
+      "square": {
+        "label": "Quadrado",
+        "short": "Quadrado"
+      },
+      "hexagon": {
+        "label": "Hexágono",
+        "short": "Hexágono"
+      },
+      "cube": {
+        "label": "Cubo",
+        "short": "Cubo"
+      },
+      "cone": {
+        "label": "Cone",
+        "short": "Cone"
+      },
+      "cylinder": {
+        "label": "Cilindro",
+        "short": "Cilindro"
+      },
+      "rightTriangle": {
+        "label": "Triângulo retângulo",
+        "short": "Tri. ret."
+      },
+      "angle": {
+        "label": "Ângulo",
+        "short": "Ângulo"
+      },
+      "coordinateAxes": {
+        "label": "Eixos de coordenadas",
+        "short": "Eixos"
+      },
+      "pieChart": {
+        "label": "Setor circular (forma)",
+        "short": "Setor"
+      },
+      "actingMask": {
+        "label": "Máscara de teatro",
+        "short": "Máscara"
+      },
+      "apple": {
+        "label": "Maçã",
+        "short": "Maçã"
+      },
+      "beach": {
+        "label": "Praia",
+        "short": "Praia"
+      },
+      "bed": {
+        "label": "Cama",
+        "short": "Cama"
+      },
+      "birdHouse": {
+        "label": "Casa de passarinho",
+        "short": "Casinha"
+      },
+      "bowling": {
+        "label": "Boliche",
+        "short": "Boliche"
+      },
+      "candle": {
+        "label": "Vela",
+        "short": "Vela"
+      },
+      "cat": {
+        "label": "Gato",
+        "short": "Gato"
+      },
+      "dog": {
+        "label": "Cachorro",
+        "short": "Cachorro"
+      },
+      "flower": {
+        "label": "Flor",
+        "short": "Flor"
+      },
+      "hiking": {
+        "label": "Trilha",
+        "short": "Trilha"
+      },
+      "house": {
+        "label": "Casa",
+        "short": "Casa"
+      },
+      "iceSkates": {
+        "label": "Patins de gelo",
+        "short": "Patins"
+      },
+      "movieProjector": {
+        "label": "Projetor de cinema",
+        "short": "Projetor"
+      },
+      "mustache": {
+        "label": "Bigode",
+        "short": "Bigode"
+      },
+      "paintbrush": {
+        "label": "Pincel",
+        "short": "Pincel"
+      },
+      "vampireFangs": {
+        "label": "Presas de vampiro",
+        "short": "Presas"
+      }
+    },
+    "catalogChips": {
+      "mathTool": "Matemática · Ferramenta",
+      "mathQuickShape": "Matemática · Forma rápida",
+      "shape": "Formas · {{category}}",
+      "customShape": "Formas · Personalizada",
+      "mathQuickShapesHeading": "Matemática · Formas rápidas",
+      "mathQuickShapesList": "Formas rápidas de matemática",
+      "categoryShapesList": "Formas: {{category}}"
+    },
+    "multiplicationChart": {
+      "from": "De:",
+      "through": "Até:",
+      "mathCode": "Código matemático",
+      "mathCodeHint": "Os números da tabela usam este código. A escolha é salva com o documento.",
+      "nemeth": "Nemeth (dígitos na parte inferior da cela)",
+      "ueb": "UEB (dígitos na parte superior da cela)",
+      "howToUse": "Siga um fator de linha para a direita e um fator de coluna para baixo. Uma tabela larga é dividida em faixas que cabem no comprimento de linha atual, e cada faixa repete os fatores de linha.",
+      "errors": {
+        "wholeNumbers": "Digite fatores que sejam números inteiros.",
+        "range": "Os fatores devem estar entre {{min}} e {{max}}.",
+        "order": "O primeiro fator deve ser menor ou igual ao último."
+      },
+      "summary": {
+        "title": "Tabuada de multiplicação de {{from}} até {{to}} ({{code}}).",
+        "howToRead": "A coluna da esquerda é o fator de linha e a linha de cima é o fator de coluna. A cela onde eles se encontram é o produto.",
+        "numberLayout": "Cada número começa com um sinal de número. Os números mais curtos ficam à direita para alinhar as unidades, e uma cela em branco separa cada número da próxima linha vertical.",
+        "ruleDots": "As linhas horizontais usam os pontos 2 e 5. As linhas verticais usam os pontos 1, 2 e 3.",
+        "stacked": "A tabela está empilhada em {{strips}} faixas para que cada uma caiba em {{cells}} celas. Os fatores de linha se repetem em cada faixa.",
+        "strip": "Faixa {{number}}: colunas {{columns}}.",
+        "columnRange": "{{first}} até {{last}}",
+        "size": "Tamanho: {{width}} celas de largura por {{lines}} linhas.",
+        "embossWidth": "Imprima cada faixa em uma linha de pelo menos {{width}} celas.",
+        "continues": "A tabela continua além de uma página de {{lines}} linhas."
+      }
     }
   },
   "chart": {
@@ -1151,53 +1729,240 @@
     }
   },
   "tableEditor": {
-    "ariaLabel": "Table Editor",
-    "title": "Table Editor",
-    "close": "Close",
-    "rows": "Rows",
-    "columns": "Columns",
+    "ariaLabel": "Editor de tabelas",
+    "title": "Editor de tabelas",
+    "close": "Fechar",
+    "rows": "Linhas",
+    "columns": "Colunas",
     "format": {
-      "label": "Table type",
-      "auto": "Auto",
-      "simple": "Simple",
-      "listed": "Listed",
-      "stairstep": "Stairstep",
+      "label": "Tipo de tabela",
+      "auto": "Automático",
+      "simple": "Simples",
+      "listed": "Em lista",
+      "stairstep": "Em escada",
       "linear": "Linear"
     },
-    "tableTitle": "Table title (optional)",
-    "firstRowHeadings": "First row is column headings",
-    "columnGap": "Column gap (Simple)",
-    "gap1": "1 cell",
-    "gap2": "2 cells",
-    "guideDots": "Guide dots",
-    "transcriberNote": "Transcriber's note",
-    "tnAutoHint": "Filled automatically for Auto when an alternate format is chosen",
-    "blankCellNote": "Blank-cell note",
-    "cellAria": "Row {{row}}, column {{col}}",
+    "tableTitle": "Título da tabela (opcional)",
+    "firstRowHeadings": "A primeira linha contém os cabeçalhos das colunas",
+    "columnGap": "Espaço entre colunas (simples)",
+    "gap1": "1 cela",
+    "gap2": "2 celas",
+    "guideDots": "Pontos-guia",
+    "transcriberNote": "Nota do transcritor",
+    "tnAutoHint": "Preenchida automaticamente em Automático quando um formato alternativo é escolhido",
+    "blankCellNote": "Nota de célula vazia",
+    "cellAria": "Linha {{row}}, coluna {{col}}",
     "csv": {
-      "pasteHint": "Paste CSV (comma, semicolon, or tab), or load a Word .docx table",
-      "pastePlaceholder": "Animal,Size\ncat,small\ndog,large",
-      "loadFromPaste": "Load from pasted text",
-      "loadFile": "Load CSV or Word…",
-      "readError": "Could not read that file.",
-      "noTables": "That Word file has no tables to import.",
-      "legacyDoc": "Legacy .doc files are not supported. In Word, choose File → Save As → .docx, then load that file.",
-      "tooLarge": "This Word file is larger than the import limit.",
-      "encrypted": "This Word file is password-protected. Remove the password in Word, save as .docx, and try again.",
-      "notDocx": "This file is not a valid Word .docx document.",
-      "tooManyColumns": "Too many columns (maximum {{max}}).",
-      "tooManyRows": "Too many rows (maximum {{max}})."
+      "pasteHint": "Cole CSV (vírgula, ponto e vírgula ou tabulação) ou carregue uma tabela de um .docx do Word",
+      "pastePlaceholder": "Animal,Tamanho\ngato,pequeno\ncão,grande",
+      "loadFromPaste": "Carregar do texto colado",
+      "loadFile": "Carregar CSV ou Word…",
+      "readError": "Não foi possível ler esse arquivo.",
+      "noTables": "Esse arquivo do Word não tem tabelas para importar.",
+      "legacyDoc": "Arquivos .doc antigos não são suportados. No Word, escolha Arquivo → Salvar como → .docx e depois carregue esse arquivo.",
+      "tooLarge": "Este arquivo do Word excede o limite de importação.",
+      "encrypted": "Este arquivo do Word está protegido por senha. Remova a senha no Word, salve como .docx e tente novamente.",
+      "notDocx": "Este arquivo não é um documento .docx do Word válido.",
+      "tooManyColumns": "Colunas demais (máximo {{max}}).",
+      "tooManyRows": "Linhas demais (máximo {{max}})."
     },
-    "preview": "Braille preview",
-    "previewEmpty": "Enter cell text to preview the table.",
-    "updating": "Updating…",
-    "cancel": "Cancel",
-    "insert": "Insert table",
+    "preview": "Pré-visualização em braille",
+    "previewEmpty": "Digite texto nas células para pré-visualizar a tabela.",
+    "updating": "Atualizando…",
+    "cancel": "Cancelar",
+    "insert": "Inserir tabela",
     "errors": {
-      "invalid": "Table is not valid.",
-      "workerNotReady": "Braille engine is still loading. Try again in a moment.",
-      "previewFailed": "Could not build the table preview.",
-      "noPreview": "Nothing to insert yet."
+      "invalid": "A tabela não é válida.",
+      "workerNotReady": "O mecanismo braille ainda está carregando. Tente novamente em instantes.",
+      "previewFailed": "Não foi possível criar a pré-visualização da tabela.",
+      "noPreview": "Ainda não há nada para inserir."
     }
+  },
+  "backTranslatedEdit": {
+    "ariaLabel": "Opções de edição do documento retrotraduzido",
+    "title": "Editar um documento braille retrotraduzido",
+    "closeAriaLabel": "Manter o braille importado protegido",
+    "body": "Este documento foi retrotraduzido a partir de braille importado ou colado. O lado direito ainda mostra o braille original. Editar a tinta (à esquerda) pode alterar ou substituir esse original quando a transcrição for executada.",
+    "refreshableNote": "Se você é cego ou tem deficiência visual, geralmente é preferível editar o braille diretamente com um display braille.",
+    "sixKeyHint": "A edição em braille também aceita entrada de 6 teclas: F D S = pontos 1–3, J K L = pontos 4–6 (estilo Braille Blaster). Espaço insere uma cela vazia.",
+    "cancel": "Cancelar",
+    "editPrint": "Editar tinta (retrotradução)",
+    "editBraille": "Editar braille (6 teclas)"
+  },
+  "wordDocGenerator": {
+    "ariaLabel": "Documento do Word a partir de Python",
+    "title": "Documento do Word a partir de Python",
+    "close": "Fechar",
+    "intro": "O Gemini pode escrever Python para um arquivo do Word, mas o chat não consegue anexar o .docx. Cole esse Python aqui. O Graham o executa no seu navegador com python-docx e baixa o documento do Word.",
+    "privacyNote": "A primeira execução baixa o mecanismo Python e o python-docx. Seu script e o documento ficam neste dispositivo e não são enviados. O script não pode usar a rede.",
+    "codeLabel": "Script Python",
+    "example": "Carregar exemplo",
+    "copyPrompt": "Copiar instrução para o Gemini",
+    "copied": "Copiado",
+    "generate": "Gerar documento do Word",
+    "generating": "Gerando…",
+    "downloadAgain": "Baixar {{name}}",
+    "openInEditor": "Abrir o texto no editor",
+    "openInEditorHint": "A formatação fica no arquivo do Word. O editor recebe o texto legível para que você possa transcrevê-lo para braille.",
+    "outputLabel": "Saída do script",
+    "status": {
+      "loadingRuntime": "Baixando o mecanismo Python (só na primeira vez)…",
+      "installingLibrary": "Instalando python-docx…",
+      "running": "Executando seu script…",
+      "success": "{{name}} salvo.",
+      "successMany": "{{count}} documentos do Word salvos."
+    },
+    "errors": {
+      "empty": "Cole primeiro um script Python.",
+      "tooLong": "Esse script tem mais de {{limit}} caracteres.",
+      "noDocx": "O script terminou sem salvar um arquivo .docx. Termine-o com doc.save(\"document.docx\").",
+      "outputTooLarge": "O arquivo do Word tem mais de {{limitMb}} MB.",
+      "timeout": "O script demorou demais e foi interrompido.",
+      "loadFailed": "Não foi possível baixar o mecanismo Python. Verifique sua conexão e tente novamente.",
+      "generic": "Não foi possível criar o documento do Word.",
+      "script": "O script gerou um erro.",
+      "importEmpty": "O arquivo do Word foi criado, mas não tem texto para colocar no editor. Baixe o .docx em vez disso.",
+      "importFailed": "O arquivo do Word foi criado, mas o texto não pôde ser aberto no editor. Baixe o .docx em vez disso."
+    },
+    "geminiPrompt": "Escreva um único script Python que crie um documento do Microsoft Word com a biblioteca python-docx.\n\nRequisitos:\n- Use `from docx import Document` e crie o arquivo com `doc = Document()`.\n- Use títulos, parágrafos, tabelas e formatação conforme necessário.\n- Salve o arquivo com doc.save(\"document.docx\").\n- Responda apenas com o código-fonte Python. Sem explicações e sem blocos de código markdown.\n- Não use a rede e não leia nem grave nenhum arquivo além desse .docx.\n\nDocumento a criar:\n[descreva o documento aqui]"
+  },
+  "musicGuide": {
+    "title": "Recomendação de musicografia braille",
+    "closeAriaLabel": "Fechar o guia de musicografia braille",
+    "introHeading": "Use o MuseScore e o Sao Mai Braille",
+    "introText": "O Graham Braille Editor transcreve texto literário e matemática para braille. Ele ainda <strong>não</strong> converte partituras em musicografia braille automaticamente. Para musicografia braille, recomendamos este fluxo de trabalho gratuito:",
+    "insertIntro": "O Graham Braille Editor transcreve texto literário e matemática para braille. Para tocar musicografia braille, ative o Modo leitor de música em Ferramentas de Ensino e depois digite ou importe musicografia braille (BRF). O modo música não é ativado sozinho: você escolhe. Enquanto o modo música estiver ativo, a musicografia braille nunca é retrotraduzida pelo liblouis. O leitor integrado destaca cada cela enquanto ela soa. Use Próxima nota / Nota anterior para avançar um evento por vez; cada passo toca a altura e anuncia o nome e a duração da nota (por exemplo, \"C 4, semínima\").",
+    "workflowLead": "Para criar musicografia braille a partir de partituras, recomendamos este fluxo de trabalho gratuito:",
+    "workflow": {
+      "museScore": "<strong>MuseScore</strong>: crie ou abra sua partitura e exporte em <strong>MusicXML</strong>.",
+      "smb": "<strong>Sao Mai Braille (SMB)</strong>: converta esse MusicXML em musicografia braille (<code>.brf</code>).",
+      "graham": "<strong>Opcional:</strong> ative o <strong>Modo leitor de música</strong> e abra o BRF aqui para visualizar, ouvir ou imprimir em braille."
+    },
+    "screenReaderTip": "Usuários cegos ou com baixa visão: escolham <strong>Adicionar à página de transcrição</strong> abaixo para colocar estas instruções no editor e depois baixá-las ou imprimi-las em braille.",
+    "stepByStep": "Passo a passo",
+    "museScore": {
+      "heading": "A. Prepare a partitura no MuseScore",
+      "install": "Instale ou abra o MuseScore: <a>musescore.org</a>",
+      "create": "Crie sua partitura ou abra um arquivo MuseScore / MusicXML existente.",
+      "check": "Confira se as notas, as partes, a armadura de clave e a fórmula de compasso estão corretas.",
+      "export": "Exporte em MusicXML: <strong>Arquivo → Exportar</strong> e escolha MusicXML (o mais fácil é <code>.musicxml</code> ou <code>.xml</code> sem compactação)."
+    },
+    "smb": {
+      "heading": "B. Converta com o Sao Mai Braille",
+      "desktop": {
+        "label": "Computador (Windows):",
+        "link": "Baixar o Sao Mai Braille",
+        "newDocument": "Crie um novo documento.",
+        "insert": "Insira o arquivo MusicXML (<kbd>Alt+F11</kbd>, ou Inserir → Partitura).",
+        "translate": "Transcreva para braille (<kbd>Ctrl+T</kbd>, ou Ferramentas → Transcrever).",
+        "review": "Revise o braille e depois salve ou exporte um arquivo BRF."
+      },
+      "online": {
+        "label": "On-line (sem instalação):",
+        "link": "Conversor on-line de musicografia braille SMB",
+        "select": "Selecione seu arquivo MusicXML.",
+        "parts": "Escolha as partes a converter, se for solicitado.",
+        "download": "Transcreva e depois baixe o BRF."
+      }
+    },
+    "emboss": {
+      "heading": "C. Imprima ou revise no Graham (opcional)",
+      "import": "Ative o <strong>Modo leitor de música</strong> em Ferramentas de Ensino, depois use <strong>Importar arquivo</strong> e escolha o <code>.brf</code>.",
+      "preview": "Visualize à direita e depois imprima em tinta ou em braille como de costume."
+    },
+    "tips": {
+      "heading": "Dicas",
+      "review": "Sempre revise a musicografia braille automática. Partituras complexas de piano, coral e orquestra podem exigir um especialista em musicografia braille.",
+      "clean": "Um MusicXML limpo gera um braille melhor. Corrija as notas erradas e remova no MuseScore os objetos ocultos usados só na reprodução antes de exportar.",
+      "bana": "Na América do Norte, segue-se o <strong>BANA Music Braille Code, 2015</strong>. Manual: <a>brailleauthority.org/music-braille-code</a>"
+    },
+    "support": "Suporte:",
+    "addToPage": "Adicionar à página de transcrição",
+    "addToPageTitle": "Inserir estas instruções no editor para transcrevê-las e imprimi-las em braille",
+    "print": "Imprimir instruções",
+    "printTitle": "Imprimir estas instruções em uma impressora comum",
+    "close": "Fechar"
+  },
+  "musicAudit": {
+    "title": "Auditar BRF musical",
+    "closeAriaLabel": "Fechar a auditoria do BRF musical",
+    "progress": {
+      "label": "Progresso da auditoria",
+      "starting": "Iniciando a auditoria…",
+      "math": "Conferindo a duração dos compassos com a fórmula de compasso…",
+      "octave": "Conferindo os sinais de oitava em saltos de quarta ou maiores…",
+      "corruption": "Procurando caracteres ASCII corrompidos…",
+      "hands": "Verificando o alinhamento compasso a compasso entre mão direita e mão esquerda…",
+      "done": "Auditoria local concluída. Revise os resultados ou envie os dados para IA para uma revisão especializada."
+    },
+    "errors": {
+      "generic": "Erro na auditoria",
+      "noBrf": "Nenhum BRF de musicografia braille está carregado no editor.",
+      "failed": "A auditoria falhou.",
+      "noBrfInPaste": "Não foi encontrado um bloco BRF corrigido na resposta colada. Use os delimitadores --- BEGIN BRF --- ou um bloco de código ```brf."
+    },
+    "summary": "<strong>{{critical}}</strong> críticos · <strong>{{warning}}</strong> avisos · {{measures}} compassos · fórmula {{meter}}",
+    "copyPayload": "Copiar dados de auditoria para IA",
+    "copied": "Dados para IA copiados",
+    "copyFailed": "Falha ao copiar",
+    "apply": "Aplicar correções",
+    "applied": "Aplicado",
+    "findingsHeading": "Resultados compasso a compasso",
+    "noIssues": "O verificador local não encontrou problemas estruturais críticos. Copie os dados para IA para uma revisão especializada mais profunda.",
+    "jumpHint": "Clique em um resultado com posição conhecida para ir até essa cela no editor.",
+    "columns": {
+      "measure": "Compasso",
+      "type": "Tipo de erro",
+      "severity": "Gravidade",
+      "description": "Descrição"
+    },
+    "jumpAriaLabel": "Ir para {{type}} no compasso {{measure}}: {{description}}",
+    "unknownMeasure": "desconhecido",
+    "issueTypes": {
+      "measure_imbalance": "Duração do compasso",
+      "missing_octave": "Falta sinal de oitava",
+      "corruption": "Dados corrompidos",
+      "hand_alignment": "Alinhamento das mãos",
+      "accidental_scope": "Alcance do acidente",
+      "info": "Informação"
+    },
+    "severity": {
+      "critical": "crítico",
+      "warning": "aviso",
+      "info": "informação"
+    },
+    "issues": {
+      "missingOctave": "Salto de {{leap}} semitons (MIDI {{from}}→{{to}}) sem sinal de oitava intermediário. A BANA exige um sinal de oitava para intervalos maiores que uma quarta.",
+      "overfull": "O compasso parece exceder em {{beats}} tempos de semínima (usados {{used}} / capacidade {{capacity}}).",
+      "pickup": "A anacruse inicial usa {{used}} de {{capacity}} tempos (esperado em uma anacruse).",
+      "shortEighth": "Falta uma pausa de colcheia no compasso (usados {{used}} / capacidade {{capacity}}). Considere inserir `x`.",
+      "short": "Faltam {{beats}} tempos de semínima no compasso (usados {{used}} / capacidade {{capacity}}).",
+      "garbled": "Possível caractere ASCII corrompido ({{pattern}}): `{{text}}` na posição {{offset}}.",
+      "nonMusicRun": "Sequência inesperada de caracteres não musicais `{{text}}` na posição {{offset}}.",
+      "noHandSigns": "Nenhum sinal de mão de piano encontrado (>/l, >#l, .>, _>). A análise será feita como uma única pauta sequencial.",
+      "handMismatch": "Sistema de piano {{system}}: a MD tem {{rh}} trecho(s) de compasso, mas a ME tem {{lh}}. O alinhamento compasso a compasso pode estar desajustado.",
+      "handsMatched": "{{systems}} sistema(s) de piano encontrado(s) com o mesmo número de trechos de MD e ME.",
+      "oscillating": "Um padrão alternado usa um único acidente ({{accidental}}, `{{text}}`) e depois repete a cela de altura `{{cell}}`. Dentro de um compasso, isso é persistência válida segundo a BANA; confirme que não falta um bequadro."
+    },
+    "patterns": {
+      "digitQuoteEquals": "sequência dígito-aspas-igual",
+      "digitEqualsQuote": "sequência dígito-igual-aspas",
+      "digitPunctuation": "dígito + grupo de pontuação",
+      "repeatedPunctuation": "pontuação repetida"
+    },
+    "accidentals": {
+      "sharp": "sustenido",
+      "flat": "bemol",
+      "natural": "bequadro"
+    },
+    "pasteHeading": "Colar a resposta da IA",
+    "pasteHint": "Depois de usar os dados copiados em um chat de IA externo, cole a resposta aqui. O BRF corrigido deve estar entre delimitadores <code>--- BEGIN BRF ---</code> ou em um bloco <code>```brf</code>.",
+    "pasteAriaLabel": "Colar a resposta de auditoria da IA",
+    "pastePlaceholder": "Cole a resposta do auditor de IA…",
+    "loadFromPaste": "Carregar o BRF corrigido do texto colado",
+    "diffHeading": "Correções de BRF propostas",
+    "noDiff": "Ainda não há correções automáticas locais. Cole uma resposta de IA abaixo para visualizar as diferenças do BRF corrigido.",
+    "diffAriaLabel": "Comparação visual do BRF",
+    "close": "Fechar"
   }
 }

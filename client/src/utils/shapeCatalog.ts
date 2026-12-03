@@ -1,4 +1,5 @@
 import type { InventoryShapeKind } from './graphicBraille';
+import i18n from '../i18n';
 
 export type ShapeCatalogCategory = 'basics' | 'science' | 'history' | 'math' | 'everyday';
 
@@ -116,8 +117,37 @@ export function shapesInCategory(category: ShapeCatalogCategory): ShapeCatalogEn
 
 /** Append the shape's teaching description to a graphic summary when requested and available. */
 export function summaryWithDescription(summary: string, kind: InventoryShapeKind, include: boolean): string {
-  const description = include ? getShapeEntry(kind)?.description : undefined;
+  const description = include ? shapeDescription(kind) : undefined;
   return description ? `${summary}\n${description}` : summary;
+}
+
+/** Shape name in the current UI language (English catalog label as fallback). */
+export function shapeLabel(kind: InventoryShapeKind, fallback?: string): string {
+  const english = getShapeEntry(kind)?.label ?? fallback ?? kind;
+  return i18n.t(`graphics.catalog.${kind}.label`, { defaultValue: english });
+}
+
+/** Short button label for a shape in the current UI language. */
+export function shapeShortLabel(kind: InventoryShapeKind): string {
+  const english = getShapeEntry(kind)?.shortLabel ?? kind;
+  return i18n.t(`graphics.catalog.${kind}.short`, { defaultValue: english });
+}
+
+/** Teaching description for a shape in the current UI language, if the shape has one. */
+export function shapeDescription(kind: InventoryShapeKind): string | undefined {
+  const english = getShapeEntry(kind)?.description;
+  if (!english) return undefined;
+  return i18n.t(`graphics.catalog.${kind}.description`, { defaultValue: english });
+}
+
+/** Category name (Basics, Science, …) in the current UI language. */
+export function shapeCategoryLabel(category: ShapeCatalogCategory): string {
+  return i18n.t(`graphics.frame.categories.${category}`, { defaultValue: SHAPE_CATEGORY_LABELS[category] });
+}
+
+/** Math or drawing tool name in the current UI language. */
+export function graphicsToolLabel(tool: MathToolEntry | DrawingToolEntry): string {
+  return i18n.t(`graphics.frame.tools.${tool.id}`, { defaultValue: tool.label });
 }
 
 export function getShapeEntry(kind: InventoryShapeKind): ShapeCatalogEntry | undefined {
@@ -163,8 +193,16 @@ function tokenize(text: string): string[] {
   return text
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
+}
+
+/**
+ * Searchable text for an entry: English names and keywords plus the names in the
+ * current UI language, so a Spanish user can type "corazón" and an English user "heart".
+ */
+function searchBlob(parts: Array<string | undefined>): string {
+  return parts.filter(Boolean).join(' ');
 }
 
 /** Token-aware match so short queries like "axe" do not hit "coordinateAxes". */
@@ -178,6 +216,10 @@ function matchesQuery(haystack: string, query: string): boolean {
   if (q.includes(' ') && norm.includes(q)) return true;
   // Prefix match for longer queries ("volc" → volcano, "tri" skipped at <4)
   if (q.length >= 4 && tokens.some(t => t.startsWith(q))) return true;
+  // Scripts without spaces between words (e.g. Chinese) or non-Latin queries:
+  // match anywhere once the query is at least two characters.
+  const nonAscii = [...q].some((ch) => ch.charCodeAt(0) > 0x7f);
+  if (nonAscii && q.length >= 2 && haystack.toLowerCase().includes(q)) return true;
   return false;
 }
 
@@ -188,26 +230,32 @@ export function searchGraphicsCatalog(rawQuery: string): SearchHit[] {
   const hits: SearchHit[] = [];
 
   for (const tool of MATH_TOOLS) {
-    const blob = [tool.label, tool.id, ...(tool.keywords ?? [])].join(' ');
+    const blob = searchBlob([tool.label, graphicsToolLabel(tool), tool.id, ...(tool.keywords ?? [])]);
     if (matchesQuery(blob, q)) hits.push({ kind: 'mathTool', tool });
   }
 
   for (const shape of shapesInCategory('math')) {
-    const blob = [shape.label, shape.shortLabel, shape.kind, shape.category, ...(shape.keywords ?? [])].join(' ');
+    const blob = searchBlob([
+      shape.label, shape.shortLabel, shapeLabel(shape.kind), shapeShortLabel(shape.kind),
+      shape.kind, shape.category, ...(shape.keywords ?? []),
+    ]);
     if (matchesQuery(blob, q)) hits.push({ kind: 'mathQuickShape', shape });
   }
 
   for (const shape of SHAPE_CATALOG.filter(s => s.category !== 'math')) {
-    const blob = [shape.label, shape.shortLabel, shape.kind, shape.category, ...(shape.keywords ?? [])].join(' ');
+    const blob = searchBlob([
+      shape.label, shape.shortLabel, shapeLabel(shape.kind), shapeShortLabel(shape.kind),
+      shape.kind, shape.category, shapeCategoryLabel(shape.category), ...(shape.keywords ?? []),
+    ]);
     if (matchesQuery(blob, q)) hits.push({ kind: 'shape', shape });
   }
 
-  if (matchesQuery('custom shapes polygon sides rotation', q)) {
+  if (matchesQuery(searchBlob(['custom shapes polygon sides rotation', i18n.t('graphics.frame.customPolygon')]), q)) {
     hits.push({ kind: 'customShape' });
   }
 
   for (const tool of DRAWING_TOOLS) {
-    const blob = [tool.label, tool.id, ...(tool.keywords ?? [])].join(' ');
+    const blob = searchBlob([tool.label, graphicsToolLabel(tool), tool.id, ...(tool.keywords ?? [])]);
     if (matchesQuery(blob, q)) hits.push({ kind: 'drawing', tool });
   }
 
@@ -217,29 +265,29 @@ export function searchGraphicsCatalog(rawQuery: string): SearchHit[] {
 export function searchHitLabel(hit: SearchHit): string {
   switch (hit.kind) {
     case 'mathTool':
-      return hit.tool.label;
+      return graphicsToolLabel(hit.tool);
     case 'mathQuickShape':
-      return hit.shape.label;
+      return shapeLabel(hit.shape.kind);
     case 'shape':
-      return hit.shape.label;
+      return shapeLabel(hit.shape.kind);
     case 'customShape':
-      return 'Custom Polygon';
+      return i18n.t('graphics.frame.customPolygon');
     case 'drawing':
-      return hit.tool.label;
+      return graphicsToolLabel(hit.tool);
   }
 }
 
 export function searchHitChip(hit: SearchHit): string {
   switch (hit.kind) {
     case 'mathTool':
-      return 'Math · Tool';
+      return i18n.t('graphics.catalogChips.mathTool');
     case 'mathQuickShape':
-      return 'Math · Quick shape';
+      return i18n.t('graphics.catalogChips.mathQuickShape');
     case 'shape':
-      return `Shapes · ${SHAPE_CATEGORY_LABELS[hit.shape.category]}`;
+      return i18n.t('graphics.catalogChips.shape', { category: shapeCategoryLabel(hit.shape.category) });
     case 'customShape':
-      return 'Shapes · Custom';
+      return i18n.t('graphics.catalogChips.customShape');
     case 'drawing':
-      return 'Drawing';
+      return i18n.t('graphics.frame.sectionDrawing');
   }
 }

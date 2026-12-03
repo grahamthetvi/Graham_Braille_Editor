@@ -1,6 +1,13 @@
 import { GridCanvas } from './chartBraille';
 import type { Font } from 'opentype.js';
 import { getCenterlineStrokes } from './centerlineFont';
+import i18n from '../i18n';
+import { shapeLabel } from './shapeCatalog';
+
+/** Localized "filled" / "outline" word used in graphic summaries. */
+function fillStateWord(filled: boolean): string {
+  return i18n.t(filled ? 'graphics.summaries.fillStateFilled' : 'graphics.summaries.fillStateOutline');
+}
 
 /** Standard even-odd test: horizontal ray from (x,y) toward +∞ crosses polygon boundary. */
 function pointInPolygonEvenOdd(x: number, y: number, verts: { x: number; y: number }[]): boolean {
@@ -3312,7 +3319,7 @@ export function generateClock(radius: number, hours: number, minutes: number): G
   
   return {
     brf: canvas.renderToBRF(),
-    summary: `Clock showing ${hours}:${minutes.toString().padStart(2, '0')}`
+    summary: i18n.t('graphics.summaries.clock', { hours, minutes: minutes.toString().padStart(2, '0') })
   };
 }
 
@@ -3324,7 +3331,7 @@ export function generateFraction(radius: number, numerator: number, denominator:
   
   return {
     brf: canvas.renderToBRF(),
-    summary: `Fraction circle showing ${numerator} out of ${denominator}`
+    summary: i18n.t('graphics.summaries.fraction', { numerator, denominator })
   };
 }
 
@@ -3343,7 +3350,7 @@ export function generateNumberLine(length: number, start: number, end: number, s
   
   return {
     brf: canvas.renderToBRF(),
-    summary: `Number line from ${start} to ${end} with steps of ${step}`
+    summary: i18n.t('graphics.summaries.numberLine', { start, end, step })
   };
 }
 
@@ -3357,7 +3364,7 @@ export function generateBase10(hundreds: number, tens: number, ones: number): Gr
   
   return {
     brf: canvas.renderToBRF(),
-    summary: `Base-10 blocks showing ${hundreds} hundreds, ${tens} tens, and ${ones} ones`
+    summary: i18n.t('graphics.summaries.base10', { hundreds, tens, ones })
   };
 }
 
@@ -3371,7 +3378,7 @@ export function generateManipulatives(rows: number, cols: number, spacing: numbe
   
   return {
     brf: canvas.renderToBRF(),
-    summary: `Array of manipulatives with ${rows} rows and ${cols} columns`
+    summary: i18n.t('graphics.summaries.manipulatives', { rows, columns: cols })
   };
 }
 
@@ -3840,13 +3847,21 @@ export function generateInventoryShape(
   const cx = cellsW;
   const cy = cellsH * 1.5;
 
-  const label = paintInventoryShape(canvas, kind, cx, cy, r, filled, crossParams);
+  const paintedLabel = paintInventoryShape(canvas, kind, cx, cy, r, filled, crossParams);
+  const label = shapeLabel(kind, paintedLabel);
 
-
-  const fillNote = filled ? ', filled' : ', outline';
-  let summary = `${label} (size ${r}${fillNote})`;
+  let summary = i18n.t(filled ? 'graphics.summaries.shapeFilled' : 'graphics.summaries.shapeOutline', {
+    label,
+    radius: r,
+  });
   if (kind === 'cross' && crossParams) {
-    summary = `Cross (height ${r * 2}, width ${crossParams.lengthHorizontal}, vertical thickness ${crossParams.thicknessVertical}, horizontal thickness ${crossParams.thicknessHorizontal}${fillNote})`;
+    summary = i18n.t('graphics.summaries.cross', {
+      height: r * 2,
+      width: crossParams.lengthHorizontal,
+      vThick: crossParams.thicknessVertical,
+      hThick: crossParams.thicknessHorizontal,
+      fillState: fillStateWord(filled),
+    });
   }
 
   return {
@@ -3863,10 +3878,9 @@ export function generateCustomShape(radius: number, sides: number, angle: number
   const canvas = new GraphicCanvas(cellsW, cellsH);
   canvas.drawPolygon(cellsW, cellsH * 1.5, r, n, angle, filled);
 
-  const fillNote = filled ? ', filled' : ', outline';
   return {
     brf: canvas.renderToBRF(),
-    summary: `Polygon with ${n} sides (size ${r}${fillNote})`,
+    summary: i18n.t('graphics.summaries.polygon', { sides: n, radius: r, fillState: fillStateWord(filled) }),
   };
 }
 
@@ -3894,7 +3908,7 @@ export function generateRaisedPrintTextGraphic(
 
     return {
       brf: canvas.renderToBRF(),
-      summary: `Raised print text "${text}" (font size ${fSize}, thin letters)`,
+      summary: i18n.t('graphics.summaries.raisedPrintThin', { text, size: fSize }),
     };
   }
 
@@ -3913,9 +3927,8 @@ export function generateRaisedPrintTextGraphic(
   const canvas = new GraphicCanvas(cellsW, cellsH);
   canvas.drawVectorPrintTextToDots(font, text, startX, startY, fSize, filled);
 
-  const fillNote = filled ? ', filled' : ', outline';
   return {
     brf: canvas.renderToBRF(),
-    summary: `Raised print text "${text}" (font size ${fSize}${fillNote})`,
+    summary: i18n.t('graphics.summaries.raisedPrintFilled', { text, size: fSize, fillState: fillStateWord(filled) }),
   };
 }

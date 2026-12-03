@@ -10,6 +10,7 @@
 import { create, all, type MathJsInstance, type EvalFunction } from 'mathjs';
 import { GridCanvas } from './chartBraille';
 import type { GraphicResult } from './graphicBraille';
+import i18n from '../i18n';
 
 // ── math.js instance (create once, reuse) ───────────────────────────
 const math: MathJsInstance = create(all, { number: 'number' });
@@ -127,14 +128,14 @@ export interface CompiledEquation {
  */
 export function compileEquation(raw: string): CompiledEquation {
   const normalized = normalizeEquation(raw);
-  if (!normalized) throw 'Please enter an equation.';
+  if (!normalized) throw i18n.t('graphics.graphs.errors.enterEquation');
 
   let compiled: EvalFunction;
   try {
     compiled = math.compile(normalized);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw `Could not parse equation: ${msg}`;
+    throw i18n.t('graphics.graphs.errors.parseError', { message: msg });
   }
 
   return {
@@ -250,7 +251,7 @@ export function generateEquationGraph(opts: EquationGraphOptions): GraphicResult
   } = opts;
 
   if (xMin >= xMax) {
-    return { brf: '', summary: '', error: 'X min must be less than X max.' };
+    return { brf: '', summary: '', error: i18n.t('graphics.graphs.errors.xMinMax') };
   }
 
   // ── Sample ──────────────────────────────────────────────────────
@@ -265,7 +266,7 @@ export function generateEquationGraph(opts: EquationGraphOptions): GraphicResult
   // ── Y range (auto-fit or manual) ───────────────────────────────
   const finiteYs = samples.map(s => s.y).filter(Number.isFinite);
   if (finiteYs.length === 0) {
-    return { brf: '', summary: '', error: 'Equation produced no finite values in this X range.' };
+    return { brf: '', summary: '', error: i18n.t('graphics.graphs.errors.noFiniteValues') };
   }
 
   let yMin = opts.yMin ?? Math.min(...finiteYs);
@@ -355,13 +356,13 @@ export function generateEquationGraph(opts: EquationGraphOptions): GraphicResult
   // ── Summary ─────────────────────────────────────────────────────
   const titleText = opts.title?.trim() || `y = ${eq.normalized}`;
   const summaryLines = [
-    `Graph: ${titleText}`,
-    `Domain: x from ${xMin} to ${xMax}`,
-    `Range: y from ${Number(yMin.toFixed(4))} to ${Number(yMax.toFixed(4))}`,
-    `Grid: ${cw} cells wide by ${ch} lines tall`,
-    `X tick spacing: ${xTick}`,
-    `Y tick spacing: ${yTick}`,
-    `Sample points: ${n}`,
+    i18n.t('graphics.graphs.summary.graph', { title: titleText }),
+    i18n.t('graphics.graphs.summary.domain', { min: xMin, max: xMax }),
+    i18n.t('graphics.graphs.summary.range', { ymin: Number(yMin.toFixed(4)), ymax: Number(yMax.toFixed(4)) }),
+    i18n.t('graphics.graphs.summary.grid', { width: cw, height: ch }),
+    i18n.t('graphics.graphs.summary.xTickSpacing', { value: xTick }),
+    i18n.t('graphics.graphs.summary.yTickSpacing', { value: yTick }),
+    i18n.t('graphics.graphs.summary.samplePoints', { value: n }),
   ];
 
   return {

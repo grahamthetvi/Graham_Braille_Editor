@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, createRef, type ErrorInfo, type ReactNode } from 'react';
 import i18n from '../i18n';
 
 interface Props {
@@ -14,6 +14,8 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
+  private headingRef = createRef<HTMLHeadingElement>();
+
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null, errorInfo: null, langTick: 0 };
@@ -34,6 +36,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidMount() {
     i18n.on('languageChanged', this.handleLanguageChanged);
+  }
+
+  componentDidUpdate(_prevProps: Props, prevState: State) {
+    // Move focus to the heading so screen readers announce the crash screen
+    // instead of staying silent on an element that no longer exists.
+    if (this.state.hasError && !prevState.hasError) {
+      this.headingRef.current?.focus();
+    }
   }
 
   componentWillUnmount() {
@@ -59,7 +69,10 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="error-boundary-overlay" style={{ padding: '2rem', background: '#2c0b0e', color: '#ffb3b3', minHeight: '100vh', fontFamily: 'system-ui, sans-serif' }}>
           <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-            <h1 style={{ color: '#ff4d4d' }}>{i18n.t('errorBoundary.heading')}</h1>
+            <h1 ref={this.headingRef} tabIndex={-1} style={{ color: '#ff4d4d', outline: 'none' }}>
+              <span aria-hidden="true">🚨 </span>
+              {i18n.t('errorBoundary.heading')}
+            </h1>
             <p>{i18n.t('errorBoundary.message')}</p>
             
             <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
@@ -73,16 +86,19 @@ export class ErrorBoundary extends Component<Props, State> {
                 href={mailtoLink}
                 style={{ padding: '0.8rem 1.5rem', background: 'transparent', color: '#ffb3b3', border: '1px solid #ff4d4d', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold' }}
               >
+                <span aria-hidden="true">📧 </span>
                 {i18n.t('errorBoundary.reportButton')}
               </a>
             </div>
 
             {rawText.trim() && (
                <div style={{ marginTop: '2.5rem' }}>
-                 <h2 style={{ fontSize: '1.2rem' }}>{i18n.t('errorBoundary.rescueHeading')}</h2>
-                 <p style={{ fontSize: '0.9rem', opacity: 0.8 }}>{i18n.t('errorBoundary.rescueHint')}</p>
+                 <h2 id="error-rescue-heading" style={{ fontSize: '1.2rem' }}>{i18n.t('errorBoundary.rescueHeading')}</h2>
+                 <p id="error-rescue-hint" style={{ fontSize: '0.9rem', opacity: 0.8 }}>{i18n.t('errorBoundary.rescueHint')}</p>
                  <textarea 
                    readOnly 
+                   aria-labelledby="error-rescue-heading"
+                   aria-describedby="error-rescue-hint"
                    value={rawText} 
                    style={{ 
                      width: '100%', 

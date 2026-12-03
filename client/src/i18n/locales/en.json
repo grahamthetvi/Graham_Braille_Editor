@@ -3,7 +3,8 @@
     "brand": {
       "title": "Graham Braille Editor",
       "subtitle": "Braille Editing & Embossing Suite",
-      "skipLink": "Skip to main content"
+      "skipLink": "Skip to main content",
+      "skipToPreview": "Skip to braille preview"
     },
     "compact": {
       "paneSwitchLabel": "Choose how much of the screen the editor and preview use",
@@ -17,7 +18,8 @@
       "languagesCodes": "Languages & Codes",
       "graphics": "Graphics",
       "tools": "Teaching Tools",
-      "help": "Help & Support"
+      "help": "Help & Support",
+      "listLabel": "Toolbar"
     },
     "file": {
       "import": {
@@ -203,9 +205,14 @@
         "label": "Copy AI Prompt",
         "title": "Copy prompt for AI to format math",
         "ariaLabel": "Copy prompt for AI to format math",
-        "promptText": "Extract raw text for the purpose of braille translation. Please reformat my text so that every mathematical expression, equation, and arithmetic operation is wrapped in LaTeX notation: \\(...\\) for inline math and $$...$$ for display equations. Leave all non-math prose unchanged."
+        "promptText": "Extract raw text for the purpose of braille translation. Please reformat my text so that every mathematical expression, equation, and arithmetic operation is wrapped in LaTeX notation: \\(...\\) for inline math and $$...$$ for display equations. Leave all non-math prose unchanged.",
+        "copiedAnnouncement": "AI prompt copied to clipboard."
       },
-      "copied": "Copied!"
+      "copied": "Copied!",
+      "musicGuide": {
+        "label": "Music Braille Guide",
+        "title": "Recommended workflow for Music Braille using MuseScore and Sao Mai Braille"
+      }
     },
     "help": {
       "userGuide": {
@@ -230,7 +237,9 @@
         "title": "Text Input",
         "brailleEditHint": "Editing imported braille with 6-key input (F D S = dots 1–3, J K L = dots 4–6). A refreshable braille display is recommended if you are blind or visually impaired.",
         "importedLockedHint": "Imported braille is protected on the right. Try editing to choose print or braille editing.",
-        "printUnlockedHint": "Print editing unlocked — changes regenerate the braille preview."
+        "printUnlockedHint": "Print editing unlocked — changes regenerate the braille preview.",
+        "editorAriaLabel": "Text input editor. Type or paste print text to translate. Press Control+M to switch whether the Tab key moves focus out of the editor, or Alt+F1 for accessibility help.",
+        "editorAriaLabelBraille": "Braille input editor, 6-key entry: F D S are dots 1 to 3, J K L are dots 4 to 6. Press Control+M to switch whether the Tab key moves focus out of the editor."
       },
       "brfPreview": {
         "title": "BRF Preview",
@@ -314,10 +323,10 @@
       "timeSignature": "{{beats}}/{{unit}}",
       "keySignature": {
         "none": "C major / A minor",
-        "sharps": "{{count}} sharp",
-        "sharps_plural": "{{count}} sharps",
-        "flats": "{{count}} flat",
-        "flats_plural": "{{count}} flats"
+        "sharps_one": "{{count}} sharp",
+        "sharps_other": "{{count}} sharps",
+        "flats_one": "{{count}} flat",
+        "flats_other": "{{count}} flats"
       },
       "noteTerm": "{{term}} (cell {{index}})",
       "noteCell": "Cell {{index}}",
@@ -350,7 +359,8 @@
         "title": "Jump to next page",
         "ariaLabel": "Next page"
       },
-      "pageOf": "Page {{current}} of {{total}}"
+      "pageOf": "Page {{current}} of {{total}}",
+      "groupLabel": "Braille page navigation"
     },
     "layoutSettings": {
       "presets": {
@@ -365,7 +375,8 @@
         "custom": {
           "label": "Custom",
           "title": "Custom dimensions (set cells and lines below)"
-        }
+        },
+        "groupLabel": "Paper size"
       },
       "cellsPerRow": {
         "label": "Cells / row",
@@ -689,10 +700,10 @@
   },
 
   "errorBoundary": {
-    "heading": "🚨 Application Crashed",
+    "heading": "Application Crashed",
     "message": "We are very sorry, but the Braille Editor encountered an unexpected error. Don't worry, your work may be safe.",
     "reload": "Reload Application",
-    "reportButton": "📧 Report To Developer",
+    "reportButton": "Report To Developer",
     "mailto": {
       "subject": "Graham Braille Editor Crash",
       "bodyTemplate": "Describe what you were doing before the crash:\n\n\n--- Crash details ---\nError: {{error}}\n\nStack Trace:\n{{stack}}"
@@ -1169,7 +1180,8 @@
       "crossVThick": "Vertical bar thickness",
       "crossHThick": "Horizontal bar thickness",
       "crossRatio": "Crossbar height ratio",
-      "editSelectedStamp": "Editing selected stamp — changes apply immediately."
+      "editSelectedStamp": "Editing selected stamp — changes apply immediately.",
+      "summary": "Tactile Design ({{cells}} cells × {{lines}} lines)"
     },
     "cancel": "Cancel",
     "insert": "Insert Graphic",
@@ -1342,7 +1354,8 @@
           "vBarThickness": "Vertical Bar Thickness (dots):",
           "hBarThickness": "Horizontal Bar Thickness (dots):",
           "crossbarRatio": "Crossbar Height Ratio (0.1 - 0.9):"
-        }
+        },
+        "includeDescription": "Include description text"
       },
       "custom": {
         "sizeRadius": "Size (radius in dots):",
@@ -1377,6 +1390,331 @@
       "raisedPrintFilled": "Raised print text \"{{text}}\" (font size {{size}}, {{fillState}})",
       "fillStateFilled": "filled",
       "fillStateOutline": "outline"
+    },
+    "frame": {
+      "closeAriaLabel": "Close Tactile Graphics Generator",
+      "searchLabel": "Search graphics",
+      "searchPlaceholder": "Search tools and shapes…",
+      "searchResults": "Search results",
+      "noMatches": "No matches",
+      "showMenu": "Show graphics menu",
+      "hideMenu": "Hide menu",
+      "hideMenuTitle": "Hide this menu to make the drawing page bigger",
+      "sectionMath": "Math",
+      "sectionShapes": "Shapes",
+      "sectionDrawing": "Drawing",
+      "quickShapes": "Quick shapes",
+      "customPolygon": "Custom polygon",
+      "tools": {
+        "clock": "Clock",
+        "fraction": "Fraction",
+        "numberLine": "Number Line",
+        "base10": "Base-10",
+        "manipulatives": "Manipulatives",
+        "multiplicationChart": "Multiplication chart",
+        "graph": "Graphs",
+        "chart": "Charts (data)",
+        "photo": "Tactile Design",
+        "raisedPrintText": "Raised Print Text"
+      },
+      "categories": {
+        "basics": "Basics",
+        "science": "Science",
+        "history": "History",
+        "everyday": "Everyday",
+        "math": "Math"
+      }
+    },
+    "catalog": {
+      "circle": {
+        "label": "Circle",
+        "short": "Circle"
+      },
+      "heart": {
+        "label": "Heart",
+        "short": "Heart"
+      },
+      "star": {
+        "label": "Star (5-Pointed)",
+        "short": "Star"
+      },
+      "cross": {
+        "label": "Cross",
+        "short": "Cross"
+      },
+      "moon": {
+        "label": "Crescent Moon",
+        "short": "Moon"
+      },
+      "cloud": {
+        "label": "Cloud",
+        "short": "Cloud"
+      },
+      "cloudLightning": {
+        "label": "Cloud with Lightning Bolt",
+        "short": "Cloud+Lt"
+      },
+      "lightning": {
+        "label": "Lightning Bolt",
+        "short": "Lightning"
+      },
+      "atom": {
+        "label": "Atom",
+        "short": "Atom"
+      },
+      "dna": {
+        "label": "DNA Helix",
+        "short": "DNA"
+      },
+      "leaf": {
+        "label": "Leaf",
+        "short": "Leaf"
+      },
+      "fish": {
+        "label": "Fish",
+        "short": "Fish"
+      },
+      "butterfly": {
+        "label": "Butterfly",
+        "short": "Butterfly"
+      },
+      "earth": {
+        "label": "Earth / Globe",
+        "short": "Earth"
+      },
+      "sun": {
+        "label": "Sun",
+        "short": "Sun"
+      },
+      "volcano": {
+        "label": "Volcano",
+        "short": "Volcano"
+      },
+      "magnet": {
+        "label": "Horseshoe Magnet",
+        "short": "Magnet"
+      },
+      "thermometer": {
+        "label": "Thermometer",
+        "short": "Therm."
+      },
+      "beaker": {
+        "label": "Lab Beaker",
+        "short": "Beaker"
+      },
+      "microscope": {
+        "label": "Microscope",
+        "short": "Micro."
+      },
+      "interphase": {
+        "label": "Interphase (Mitosis)",
+        "short": "Interph.",
+        "description": "Preparation for division - chromosomes make a copy of themselves."
+      },
+      "prophase": {
+        "label": "Prophase (Mitosis)",
+        "short": "Prophase",
+        "description": "Chromosomes become visible because the nuclear membrane disappears and the spindle fibers stretch across the cell."
+      },
+      "metaphase": {
+        "label": "Metaphase (Mitosis)",
+        "short": "Metaph.",
+        "description": "Chromosomes line up in the middle of the cell and attach to the spindle fibers."
+      },
+      "anaphase": {
+        "label": "Anaphase (Mitosis)",
+        "short": "Anaph.",
+        "description": "Spindle fibers pull chromosome pairs apart towards each end of the cell."
+      },
+      "telophase": {
+        "label": "Telophase (Mitosis)",
+        "short": "Teloph.",
+        "description": "Nuclear membrane reappears around chromosomes and the cell pinches apart in the middle."
+      },
+      "cytokinesis": {
+        "label": "Cytokinesis (Mitosis)",
+        "short": "Cytokin.",
+        "description": "The end of the process of cell division where two new daughter cells are present."
+      },
+      "pyramid": {
+        "label": "Pyramid",
+        "short": "Pyramid"
+      },
+      "greekColumn": {
+        "label": "Greek Column",
+        "short": "Column"
+      },
+      "castle": {
+        "label": "Castle",
+        "short": "Castle"
+      },
+      "shipSail": {
+        "label": "Sailing Ship",
+        "short": "Ship"
+      },
+      "compassRose": {
+        "label": "Compass Rose",
+        "short": "Compass"
+      },
+      "scroll": {
+        "label": "Scroll",
+        "short": "Scroll"
+      },
+      "libertyBell": {
+        "label": "Liberty Bell",
+        "short": "Bell"
+      },
+      "flag": {
+        "label": "Flag",
+        "short": "Flag"
+      },
+      "timeline": {
+        "label": "Timeline",
+        "short": "Timeline"
+      },
+      "triangle": {
+        "label": "Triangle",
+        "short": "Triangle"
+      },
+      "square": {
+        "label": "Square",
+        "short": "Square"
+      },
+      "hexagon": {
+        "label": "Hexagon",
+        "short": "Hexagon"
+      },
+      "cube": {
+        "label": "Cube",
+        "short": "Cube"
+      },
+      "cone": {
+        "label": "Cone",
+        "short": "Cone"
+      },
+      "cylinder": {
+        "label": "Cylinder",
+        "short": "Cylinder"
+      },
+      "rightTriangle": {
+        "label": "Right Triangle",
+        "short": "Rt Tri"
+      },
+      "angle": {
+        "label": "Angle",
+        "short": "Angle"
+      },
+      "coordinateAxes": {
+        "label": "Coordinate Axes",
+        "short": "Axes"
+      },
+      "pieChart": {
+        "label": "Pie (shape)",
+        "short": "Pie"
+      },
+      "actingMask": {
+        "label": "Acting Mask",
+        "short": "Mask"
+      },
+      "apple": {
+        "label": "Apple",
+        "short": "Apple"
+      },
+      "beach": {
+        "label": "Beach",
+        "short": "Beach"
+      },
+      "bed": {
+        "label": "Bed",
+        "short": "Bed"
+      },
+      "birdHouse": {
+        "label": "Bird House",
+        "short": "Bird H."
+      },
+      "bowling": {
+        "label": "Bowling",
+        "short": "Bowling"
+      },
+      "candle": {
+        "label": "Candle",
+        "short": "Candle"
+      },
+      "cat": {
+        "label": "Cat",
+        "short": "Cat"
+      },
+      "dog": {
+        "label": "Dog",
+        "short": "Dog"
+      },
+      "flower": {
+        "label": "Flower",
+        "short": "Flower"
+      },
+      "hiking": {
+        "label": "Hiking",
+        "short": "Hiking"
+      },
+      "house": {
+        "label": "House",
+        "short": "House"
+      },
+      "iceSkates": {
+        "label": "Ice Skating Skates",
+        "short": "Skates"
+      },
+      "movieProjector": {
+        "label": "Movie Projector",
+        "short": "Proj."
+      },
+      "mustache": {
+        "label": "Mustache",
+        "short": "Mustache"
+      },
+      "paintbrush": {
+        "label": "Paintbrush",
+        "short": "Brush"
+      },
+      "vampireFangs": {
+        "label": "Vampire Fangs",
+        "short": "Fangs"
+      }
+    },
+    "catalogChips": {
+      "mathTool": "Math · Tool",
+      "mathQuickShape": "Math · Quick shape",
+      "shape": "Shapes · {{category}}",
+      "customShape": "Shapes · Custom",
+      "mathQuickShapesHeading": "Math · Quick shapes",
+      "mathQuickShapesList": "Math quick shapes",
+      "categoryShapesList": "{{category}} shapes"
+    },
+    "multiplicationChart": {
+      "from": "From:",
+      "through": "Through:",
+      "mathCode": "Math code",
+      "mathCodeHint": "Numbers in the chart use this code. The choice is saved with the document.",
+      "nemeth": "Nemeth (lower-cell digits)",
+      "ueb": "UEB (upper-cell digits)",
+      "howToUse": "Follow a row factor across and a column factor down. A wide chart stacks into strips that fit the current line length, and each strip repeats the row factors.",
+      "errors": {
+        "wholeNumbers": "Enter whole-number factors.",
+        "range": "Factors must be from {{min}} through {{max}}.",
+        "order": "The first factor must be less than or equal to the last factor."
+      },
+      "summary": {
+        "title": "Multiplication chart from {{from}} through {{to}} ({{code}}).",
+        "howToRead": "The left column is the row factor and the top row is the column factor. The cell where they meet is the product.",
+        "numberLayout": "Each number begins with a numeric indicator. Shorter numbers sit to the right so the ones place lines up, and a blank cell separates each number from the next vertical line.",
+        "ruleDots": "Horizontal lines use dots 2 and 5. Vertical lines use dots 1, 2, and 3.",
+        "stacked": "The chart is stacked in {{strips}} strips so each strip fits in {{cells}} cells. Row factors repeat on every strip.",
+        "strip": "Strip {{number}}: columns {{columns}}.",
+        "columnRange": "{{first}} through {{last}}",
+        "size": "Size: {{width}} cells wide by {{lines}} lines.",
+        "embossWidth": "Emboss each strip on a line of at least {{width}} cells.",
+        "continues": "The chart continues past one {{lines}}-line page."
+      }
     }
   },
 
@@ -1505,5 +1843,144 @@
       "importFailed": "The Word file was created, but its text could not be opened in the editor. Download the .docx instead."
     },
     "geminiPrompt": "Write a single Python script that creates a Microsoft Word document with the python-docx library.\n\nRequirements:\n- Use `from docx import Document` and create the file with `doc = Document()`.\n- Use headings, paragraphs, tables, and formatting as needed.\n- Save the file with doc.save(\"document.docx\").\n- Reply with only the Python source. No explanation and no markdown code fences.\n- Do not use the network, and do not read or write any file except that .docx.\n\nDocument to create:\n[describe the document here]"
+  },
+  "musicGuide": {
+    "title": "Music Braille Recommendation",
+    "closeAriaLabel": "Close Music Braille guide",
+    "introHeading": "Use MuseScore and Sao Mai Braille",
+    "introText": "Graham Braille Editor translates literary text and math into braille. It does <strong>not</strong> yet convert sheet music into Music Braille automatically. For Music Braille, we recommend this free workflow:",
+    "insertIntro": "Graham Braille Editor translates literary text and math into braille. For Music Braille playback, turn on Music Player Mode under Teaching Tools, then type or import Music Braille (BRF). Music mode does not turn on by itself — you choose it. While Music mode is on, Music Braille is never back-translated through liblouis. The built-in player highlights each cell as it sounds. Use Next note / Prev note to step one event at a time; each step plays the pitch and announces the note name and duration (for example, \"C 4, quarter note\").",
+    "workflowLead": "To create Music Braille from sheet music, we recommend this free workflow:",
+    "workflow": {
+      "museScore": "<strong>MuseScore</strong> — create or open your score, then export <strong>MusicXML</strong>.",
+      "smb": "<strong>Sao Mai Braille (SMB)</strong> — convert that MusicXML into Music Braille (<code>.brf</code>).",
+      "graham": "<strong>Optional:</strong> turn on <strong>Music Player Mode</strong>, then open the BRF here to preview, hear, or emboss."
+    },
+    "screenReaderTip": "Blind or low-vision users: choose <strong>Add to translation page</strong> below to put these instructions in the editor, then download or emboss them as braille.",
+    "stepByStep": "Step-by-step",
+    "museScore": {
+      "heading": "A. Prepare the score in MuseScore",
+      "install": "Install or open MuseScore: <a>musescore.org</a>",
+      "create": "Create your score, or open an existing MuseScore / MusicXML file.",
+      "check": "Check that notes, parts, key, and time look correct.",
+      "export": "Export MusicXML: <strong>File → Export</strong>, then choose MusicXML (uncompressed <code>.musicxml</code> or <code>.xml</code> is easiest)."
+    },
+    "smb": {
+      "heading": "B. Convert with Sao Mai Braille",
+      "desktop": {
+        "label": "Desktop (Windows):",
+        "link": "Download Sao Mai Braille",
+        "newDocument": "Create a new document.",
+        "insert": "Insert the MusicXML file (<kbd>Alt+F11</kbd>, or Insert → Music score).",
+        "translate": "Translate to braille (<kbd>Ctrl+T</kbd>, or Tools → Translate).",
+        "review": "Review the braille, then save or export a BRF file."
+      },
+      "online": {
+        "label": "Online (no install):",
+        "link": "SMB Online Music Braille Converter",
+        "select": "Select your MusicXML file.",
+        "parts": "Choose the part(s) to convert if asked.",
+        "download": "Translate, then download the BRF."
+      }
+    },
+    "emboss": {
+      "heading": "C. Emboss or review in Graham (optional)",
+      "import": "Turn on <strong>Music Player Mode</strong> under Teaching Tools, then use <strong>Import file</strong> and choose the <code>.brf</code>.",
+      "preview": "Preview on the right, then Print or emboss as usual."
+    },
+    "tips": {
+      "heading": "Tips",
+      "review": "Always review automatic Music Braille. Complex piano, choir, and orchestra scores may need a music braille specialist.",
+      "clean": "Clean MusicXML gives better braille. Fix wrong notes and remove hidden playback-only objects in MuseScore before exporting.",
+      "bana": "North American practice follows <strong>BANA Music Braille Code, 2015</strong>. Codebook: <a>brailleauthority.org/music-braille-code</a>"
+    },
+    "support": "Support:",
+    "addToPage": "Add to translation page",
+    "addToPageTitle": "Insert these instructions into the editor so you can translate and emboss them as braille",
+    "print": "Print instructions",
+    "printTitle": "Print these instructions on a regular printer",
+    "close": "Close"
+  },
+  "musicAudit": {
+    "title": "Audit Music BRF",
+    "closeAriaLabel": "Close Music BRF audit",
+    "progress": {
+      "label": "Audit progress",
+      "starting": "Starting audit…",
+      "math": "Checking measure math against time signature…",
+      "octave": "Checking octave marks on leaps of a fourth or larger…",
+      "corruption": "Scanning for garbled ASCII artifacts…",
+      "hands": "Verifying Right Hand / Left Hand bar-over-bar alignment…",
+      "done": "Local audit complete. Review findings or send the AI payload for a specialist pass."
+    },
+    "errors": {
+      "generic": "Audit error",
+      "noBrf": "No Music Braille BRF is loaded in the editor.",
+      "failed": "Audit failed.",
+      "noBrfInPaste": "Could not find a corrected BRF block in the pasted response. Use --- BEGIN BRF --- fences or a ```brf code block."
+    },
+    "summary": "<strong>{{critical}}</strong> critical · <strong>{{warning}}</strong> warning · {{measures}} measures · meter {{meter}}",
+    "copyPayload": "Copy AI audit payload",
+    "copied": "Copied AI payload",
+    "copyFailed": "Copy failed",
+    "apply": "Apply Fixes",
+    "applied": "Applied",
+    "findingsHeading": "Measure-by-measure findings",
+    "noIssues": "No critical structural issues detected by the local linter. Copy the AI payload for a deeper specialist review.",
+    "jumpHint": "Click a finding with a known location to jump to that cell in the editor.",
+    "columns": {
+      "measure": "Measure",
+      "type": "Error type",
+      "severity": "Severity",
+      "description": "Description"
+    },
+    "jumpAriaLabel": "Jump to {{type}} in measure {{measure}}: {{description}}",
+    "unknownMeasure": "unknown",
+    "issueTypes": {
+      "measure_imbalance": "Measure math",
+      "missing_octave": "Missing octave",
+      "corruption": "Corruption",
+      "hand_alignment": "Hand alignment",
+      "accidental_scope": "Accidental scope",
+      "info": "Info"
+    },
+    "severity": {
+      "critical": "critical",
+      "warning": "warning",
+      "info": "info"
+    },
+    "issues": {
+      "missingOctave": "Pitch leap of {{leap}} semitones (MIDI {{from}}→{{to}}) without an intervening octave mark. BANA requires an octave mark for intervals larger than a fourth.",
+      "overfull": "Measure appears overfull by {{beats}} quarter-note beats (used {{used}} / capacity {{capacity}}).",
+      "pickup": "Opening pickup uses {{used}} of {{capacity}} beats (expected for anacrusis).",
+      "shortEighth": "Measure is short by one eighth rest (used {{used}} / capacity {{capacity}}). Consider inserting `x`.",
+      "short": "Measure is short by {{beats}} quarter-note beats (used {{used}} / capacity {{capacity}}).",
+      "garbled": "Possible garbled ASCII artifact ({{pattern}}): `{{text}}` at offset {{offset}}.",
+      "nonMusicRun": "Unexpected non-music character run `{{text}}` at offset {{offset}}.",
+      "noHandSigns": "No piano hand signs detected (>/l, >#l, .>, _>). Sequential single-staff parsing will be used.",
+      "handMismatch": "Piano system {{system}}: RH has {{rh}} measure chunk(s) but LH has {{lh}}. Bar-over-bar alignment may be skewed.",
+      "handsMatched": "Detected {{systems}} piano system(s) with matching RH/LH chunk counts.",
+      "oscillating": "Oscillating pattern uses a single {{accidental}} (`{{text}}`) then repeats pitch cell `{{cell}}`. Within a measure this is valid BANA persistence — confirm no missing natural was intended."
+    },
+    "patterns": {
+      "digitQuoteEquals": "digit-quote-equals sandwich",
+      "digitEqualsQuote": "digit-equals-quote sandwich",
+      "digitPunctuation": "digit + punctuation clump",
+      "repeatedPunctuation": "repeated punctuation artifact"
+    },
+    "accidentals": {
+      "sharp": "sharp",
+      "flat": "flat",
+      "natural": "natural"
+    },
+    "pasteHeading": "Paste AI response",
+    "pasteHint": "After running the copied payload in an external AI chat, paste the reply here. Corrected BRF should be inside <code>--- BEGIN BRF ---</code> fences or a <code>```brf</code> block.",
+    "pasteAriaLabel": "Paste AI audit response",
+    "pastePlaceholder": "Paste the AI auditor response…",
+    "loadFromPaste": "Load corrected BRF from paste",
+    "diffHeading": "Proposed BRF corrections",
+    "noDiff": "No local auto-fixes available yet. Paste an AI response below to preview a corrected BRF diff.",
+    "diffAriaLabel": "BRF visual diff",
+    "close": "Close"
   }
 }

@@ -4,6 +4,7 @@ import {
   type GraphicResult,
   type InventoryShapeKind,
 } from './graphicBraille';
+import i18n from '../i18n';
 
 /**
  * On-screen colors for the drawing canvas. These only affect what the teacher
@@ -117,7 +118,7 @@ export function compositeDesignScene(
 
   return {
     brf: canvas.renderToBRF(),
-    summary: `Tactile Design (${widthCells} cells × ${heightCells} lines)`,
+    summary: i18n.t('graphics.tactile.summary', { cells: widthCells, lines: heightCells }),
   };
 }
 

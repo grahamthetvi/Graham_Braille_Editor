@@ -17,6 +17,8 @@ interface EditorProps {
   cellsPerRow?: number;
   /** Glyph size. Narrow viewports pass a smaller size so one row fits. */
   fontSize?: number;
+  /** Accessible name announced by screen readers when the editor gets focus. */
+  ariaLabel?: string;
   /** Callback fired when the editor is scrolled by the user, passing the percentage [0, 1] */
   onScrollPercentageChange?: (percentage: number) => void;
   /** Externally controlled scroll percentage, [0, 1] */
@@ -97,6 +99,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(({
   value,
   cellsPerRow = 40,
   fontSize = 16,
+  ariaLabel,
   onScrollPercentageChange,
   scrollPercentage,
   onSelectionChange,
@@ -305,6 +308,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(({
       automaticLayout: true,
       renderControlCharacters: true,
       readOnly,
+      ...(ariaLabel ? { ariaLabel } : {}),
     });
 
     editorRef.current.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
@@ -448,6 +452,11 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(({
     });
     editor.setScrollLeft(0);
   }, [cellsPerRow, fontSize]);
+
+  // Keep the accessible name in sync (e.g. after a UI language change)
+  useEffect(() => {
+    if (ariaLabel) editorRef.current?.updateOptions({ ariaLabel });
+  }, [ariaLabel]);
 
   // Toggle read-only without recreating the editor
   useEffect(() => {

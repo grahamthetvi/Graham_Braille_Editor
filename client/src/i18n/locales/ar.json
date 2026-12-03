@@ -3,7 +3,8 @@
     "brand": {
       "title": "Graham Braille Editor",
       "subtitle": "مجموعة أدوات تحرير وطباعة برايل",
-      "skipLink": "الانتقال إلى المحتوى الرئيسي"
+      "skipLink": "الانتقال إلى المحتوى الرئيسي",
+      "skipToPreview": "الانتقال إلى معاينة برايل"
     },
     "tabs": {
       "file": "ملف",
@@ -11,7 +12,8 @@
       "languagesCodes": "اللغات والرموز",
       "graphics": "الرسومات",
       "tools": "أدوات التدريس",
-      "help": "المساعدة والدعم"
+      "help": "المساعدة والدعم",
+      "listLabel": "شريط الأدوات"
     },
     "file": {
       "import": {
@@ -25,8 +27,14 @@
           "encrypted": "ملف Word هذا محمي بكلمة مرور. أزل كلمة المرور في Word واحفظه بصيغة ‎.docx ثم استورده مرة أخرى.",
           "empty": "لا يحتوي مستند Word هذا على نص قابل للقراءة للاستيراد.",
           "legacyDoc": "ملفات ‎.doc القديمة غير مدعومة. في Word اختر ملف → حفظ باسم → ‎.docx ثم استورد ذلك الملف.",
-          "generic": "تعذر استيراد ملف Word هذا."
-        }
+          "generic": "تعذر استيراد ملف Word هذا.",
+          "bbzTooLarge": "حجم ملف BrailleBlaster هذا أكبر من {{limitMb}} ميغابايت، وهو حد الاستيراد.",
+          "notBbz": "هذا الملف ليس أرشيف BrailleBlaster ‎.bbz صالحًا (ينقصه bbx_location أو مستند BBX).",
+          "invalidBbx": "يحتوي أرشيف BrailleBlaster هذا على مستند BBX غير قابل للقراءة.",
+          "bbzEmpty": "لا يحتوي مستند BrailleBlaster هذا على نص قابل للقراءة لاستيراده.",
+          "bbzGeneric": "تعذّر استيراد ملف BrailleBlaster هذا."
+        },
+        "bbzSuccess": "تم استيراد مستند BrailleBlaster كنص في المحرر."
       },
       "drafts": {
         "label": "المسودات",
@@ -156,18 +164,48 @@
         "label": "نسخ موجّه الذكاء الاصطناعي",
         "title": "نسخ الموجّه ليقوم الذكاء الاصطناعي بتنسيق الرياضيات",
         "ariaLabel": "نسخ الموجّه ليقوم الذكاء الاصطناعي بتنسيق الرياضيات",
-        "promptText": "استخرج النص الخام لغرض ترجمته إلى برايل. يُرجى إعادة تنسيق النص بحيث يُحاط كل تعبير رياضي ومعادلة وعملية حسابية بترميز LaTeX: \\(...\\) للرياضيات المضمّنة في السطر و $$...$$ للمعادلات المعروضة. اترك بقية النص غير الرياضي كما هو دون تغيير."
+        "promptText": "استخرج النص الخام لغرض ترجمته إلى برايل. يُرجى إعادة تنسيق النص بحيث يُحاط كل تعبير رياضي ومعادلة وعملية حسابية بترميز LaTeX: \\(...\\) للرياضيات المضمّنة في السطر و $$...$$ للمعادلات المعروضة. اترك بقية النص غير الرياضي كما هو دون تغيير.",
+        "copiedAnnouncement": "تم نسخ تعليمات الذكاء الاصطناعي إلى الحافظة."
       },
       "copied": "تم النسخ!",
       "auditBrf": {
-        "label": "Audit BRF with AI",
-        "title": "Run a Music Braille structural audit (measure math, octave marks, corruption, hand alignment) and build an AI review payload",
-        "ariaLabel": "Open Audit BRF with AI linter"
+        "label": "تدقيق BRF الموسيقي",
+        "title": "إجراء تدقيق بنيوي لبرايل الموسيقى (حساب المازورات، علامات الأوكتاف، التلف، محاذاة اليدين) وإعداد حزمة مراجعة للذكاء الاصطناعي. متاح عند تشغيل وضع مشغّل الموسيقى ووجود محتوى في المحرر.",
+        "ariaLabel": "فتح أداة تدقيق BRF الموسيقي"
       },
       "table": {
-        "label": "Table",
-        "title": "Insert a Braille Formats table (Simple, Listed, Stairstep, or Linear), with optional CSV import",
-        "ariaLabel": "Open Table Editor"
+        "label": "جدول",
+        "title": "إدراج جدول بتنسيقات برايل (بسيط أو قائمة أو متدرّج أو خطي)، مع استيراد CSV اختياري",
+        "ariaLabel": "فتح محرر الجداول"
+      },
+      "musicMode": {
+        "label": "وضع مشغّل الموسيقى",
+        "title": "يعامل محتوى المحرر الحالي كملف BRF لبرايل الموسيقى (ASCII أو Unicode). عند تشغيل هذا الوضع، يتخطى الاستيراد الترجمة العكسية الأدبية؛ وتُعرض الخلايا وتُعزف النغمات باستخدام Web Audio.",
+        "ariaLabel": "تشغيل أو إيقاف وضع مشغّل برايل الموسيقى"
+      },
+      "graphicsMath": {
+        "label": "الرياضيات",
+        "title": "فتح الرسومات الملموسة للرياضيات (ساعة، كسر، خط الأعداد، رسوم الدوال، مخططات)",
+        "ariaLabel": "فتح الرسومات الملموسة للرياضيات"
+      },
+      "graphicsShapes": {
+        "label": "الأشكال",
+        "title": "فتح مخزون الأشكال والمضلعات المخصصة",
+        "ariaLabel": "فتح الرسومات الملموسة للأشكال"
+      },
+      "graphicsDrawing": {
+        "label": "الرسم",
+        "title": "فتح أدوات الرسم: تراكب الصورة والنص المطبوع البارز",
+        "ariaLabel": "فتح الرسومات الملموسة للرسم"
+      },
+      "wordDoc": {
+        "label": "Word من Python",
+        "title": "إنشاء ملف Word ‏.docx من Python ‏(python-docx)، بما في ذلك نص برمجي كتبه Gemini",
+        "ariaLabel": "فتح مستند Word من Python"
+      },
+      "musicGuide": {
+        "label": "دليل برايل الموسيقي",
+        "title": "سير العمل الموصى به لبرايل الموسيقي باستخدام MuseScore وSao Mai Braille"
       }
     },
     "help": {
@@ -190,7 +228,12 @@
     },
     "panes": {
       "textInput": {
-        "title": "إدخال النص"
+        "title": "إدخال النص",
+        "brailleEditHint": "تحرير برايل المستورد بالإدخال بست مفاتيح (F D S = النقاط 1–3، J K L = النقاط 4–6). يُنصح باستخدام سطر برايل إذا كنت كفيفًا أو ضعيف البصر.",
+        "importedLockedHint": "برايل المستورد محمي على اليمين. جرّب التحرير لتختار بين تحرير النص المطبوع أو برايل.",
+        "printUnlockedHint": "تم فتح تحرير النص المطبوع — التغييرات تعيد إنشاء معاينة برايل.",
+        "editorAriaLabel": "محرر إدخال النص. اكتب أو الصق نصًا مطبوعًا لترجمته. اضغط Control+M لتحديد ما إذا كان مفتاح Tab ينقل التركيز خارج المحرر، أو Alt+F1 لمساعدة إمكانية الوصول.",
+        "editorAriaLabelBraille": "محرر إدخال برايل، إدخال بست مفاتيح: F D S هي النقاط 1 إلى 3، وJ K L هي النقاط 4 إلى 6. اضغط Control+M لتحديد ما إذا كان مفتاح Tab ينقل التركيز خارج المحرر."
       },
       "brfPreview": {
         "title": "معاينة BRF",
@@ -215,7 +258,8 @@
         "title": "الانتقال إلى الصفحة التالية",
         "ariaLabel": "الصفحة التالية"
       },
-      "pageOf": "الصفحة {{current}} من {{total}}"
+      "pageOf": "الصفحة {{current}} من {{total}}",
+      "groupLabel": "التنقل بين صفحات برايل"
     },
     "layoutSettings": {
       "presets": {
@@ -230,7 +274,8 @@
         "custom": {
           "label": "مخصص",
           "title": "أبعاد مخصصة (حدد عدد الخلايا والأسطر أدناه)"
-        }
+        },
+        "groupLabel": "حجم الورق"
       },
       "cellsPerRow": {
         "label": "الخلايا / السطر",
@@ -254,7 +299,11 @@
         "matrixCellAriaLabel": "خلية السطر الأول {{first}}، خلية سطر المتابعة {{run}}",
         "quickLabel": "سريع:",
         "quickFlush": "1–1 (محاذاة كاملة)",
-        "quickLiterary": "3–5 (أدبي)"
+        "quickLiterary": "3–5 (أدبي)",
+        "applyToSelection": "تطبيق على التحديد",
+        "applyToSelectionTitle": "تطبيق خلايا السطر الأول / الأسطر التالية المختارة على تحديد النص المطبوع الحالي فقط (يُدرج علامات {p:F-R}). لا يغيّر الإعداد الافتراضي العام للتخطيط.",
+        "applyToSelectionAria": "تطبيق مسافة بادئة للفقرة على النص المطبوع المحدد",
+        "selectionNote": "«تطبيق على التحديد» يضيف مسافة بادئة للفقرات المحددة فقط عبر علامات {p:F-R}؛ ولا تزال الشبكة أعلاه تحدد الإعداد الافتراضي للمستند."
       },
       "embosserPadding": {
         "ariaLabel": "حشو حافة جهاز طباعة برايل",
@@ -282,7 +331,8 @@
         "displaySize": {
           "label": "حجم العرض",
           "ariaLabel": "شريط تمرير حجم خلية شاشة برايل",
-          "valueSuffix": "{{px}}px"
+          "valueSuffix": "{{px}}px",
+          "fittedHint": "تم التصغير إلى {{px}}px ليتسع سطر كامل في هذه الشاشة. يعود حجمك البالغ {{preferred}}px في نافذة أعرض."
         },
         "showEmptyDots": {
           "label": "إظهار النقاط الفارغة",
@@ -292,6 +342,10 @@
           "label": "حجم النقاط الفارغة",
           "ariaLabel": "شريط تمرير حجم النقاط الفارغة في شاشة برايل",
           "value": "{{px}}px"
+        },
+        "cellStyle": {
+          "label": "خلايا بنقاط بارزة",
+          "ariaLabel": "استخدام خلايا برايل مفصّلة بنقاط بارزة بدلًا من رموز Unicode"
         }
       },
       "placeholders": {
@@ -308,6 +362,105 @@
       "emptyCell": "خلية فارغة",
       "withChar": "برايل «{{char}}» (النقاط {{dots}})",
       "dotsOnly": "برايل (النقاط {{dots}})"
+    },
+    "compact": {
+      "paneSwitchLabel": "اختر مقدار الشاشة الذي يشغله المحرر والمعاينة",
+      "text": "النص",
+      "both": "كلاهما",
+      "preview": "المعاينة"
+    },
+    "musicPlayer": {
+      "ariaLabel": "عناصر التحكم في تشغيل برايل الموسيقى",
+      "previewTitle": "معاينة برايل الموسيقى",
+      "previewAriaLabel": "معاينة برايل الموسيقى مع تمييز موضع التشغيل",
+      "previewPageLabel": "مدونة برايل الموسيقية",
+      "placeholder": "اكتب أو الصق برايل الموسيقى بصيغة ASCII BRF أو خلايا Unicode. مثال ASCII: \"?:$]\\[w  — أو Unicode: ⠐⠹⠱⠫⠻⠳⠪⠺",
+      "play": {
+        "label": "تشغيل",
+        "title": "تشغيل برايل الموسيقى",
+        "ariaLabel": "تشغيل برايل الموسيقى",
+        "titleCursor": "تشغيل برايل الموسيقى من موضع المؤشر",
+        "ariaLabelCursor": "تشغيل برايل الموسيقى من موضع المؤشر",
+        "titleDocument": "تشغيل برايل الموسيقى من بداية المستند",
+        "ariaLabelDocument": "تشغيل برايل الموسيقى من بداية المستند"
+      },
+      "resume": {
+        "label": "استئناف"
+      },
+      "pause": {
+        "label": "إيقاف مؤقت",
+        "title": "إيقاف التشغيل مؤقتًا",
+        "ariaLabel": "إيقاف تشغيل برايل الموسيقى مؤقتًا"
+      },
+      "stop": {
+        "label": "إيقاف",
+        "title": "الإيقاف والعودة إلى البداية",
+        "ariaLabel": "إيقاف تشغيل برايل الموسيقى"
+      },
+      "stepPrev": {
+        "label": "النغمة السابقة",
+        "title": "الانتقال إلى النغمة السابقة ونطق اسمها",
+        "ariaLabel": "النغمة السابقة، نطق المصطلح الموسيقي"
+      },
+      "stepNext": {
+        "label": "النغمة التالية",
+        "title": "الانتقال إلى النغمة التالية ونطق اسمها",
+        "ariaLabel": "النغمة التالية، نطق المصطلح الموسيقي"
+      },
+      "musicStart": {
+        "label": "بداية الموسيقى",
+        "title": "التشغيل من أول النغمات المكتشفة (يتخطى نص العنوان الأدبي)",
+        "ariaLabel": "التشغيل من بداية الموسيقى"
+      },
+      "fromCursor": {
+        "label": "من المؤشر",
+        "title": "عند التفعيل، يبدأ التشغيل من مؤشر المحرر (الافتراضي)",
+        "ariaLabel": "تفعيل أو إلغاء التشغيل من المؤشر"
+      },
+      "tempo": {
+        "label": "السرعة {{bpm}} نبضة/دقيقة",
+        "ariaLabel": "سرعة التشغيل بالنبضات في الدقيقة",
+        "fromScore": "السرعة {{bpm}} نبضة/دقيقة ({{label}})",
+        "fromUser": "السرعة {{bpm}} نبضة/دقيقة (من ضبطك)",
+        "fromDefault": "السرعة {{bpm}} نبضة/دقيقة (غير موجودة في المدونة)",
+        "missingNotice": {
+          "title": "لم يُعثر على علامة سرعة",
+          "body": "لم نجد علامة مترونوم أو كلمة سرعة في مدونة برايل هذه. يبدأ التشغيل بسرعة {{bpm}} نبضة/دقيقة — اختر سرعة أدناه أو استخدم شريط تمرير السرعة.",
+          "slowExpressive": "بطيء / تعبيري · {{bpm}} نبضة/دقيقة",
+          "slowExpressiveAria": "ضبط السرعة على {{bpm}} نبضة/دقيقة للمقطوعات البطيئة أو التعبيرية",
+          "moderateUpbeat": "معتدل / حيوي · {{bpm}} نبضة/دقيقة",
+          "moderateUpbeatAria": "ضبط السرعة على {{bpm}} نبضة/دقيقة للمقطوعات المعتدلة أو الحيوية",
+          "setMyself": "سأضبطها بنفسي",
+          "setMyselfAria": "الإبقاء على {{bpm}} نبضة/دقيقة والإغلاق؛ اضبط شريط تمرير السرعة بنفسك"
+        }
+      },
+      "restClicks": {
+        "label": "نقرات السكتات",
+        "titleOn": "نقرات السكتات مفعّلة — تُسمع نقرات خفيفة عند السكتات",
+        "titleOff": "نقرات السكتات متوقفة — السكتات صامتة",
+        "ariaLabel": "تفعيل أو إيقاف النقرات الخفيفة عند السكتات أثناء التشغيل"
+      },
+      "measure": "المازورة {{current}} / {{total}}",
+      "timeSignature": "{{beats}}/{{unit}}",
+      "keySignature": {
+        "none": "دو الكبير / لا الصغير",
+        "sharps": "الدييزات: {{count}}",
+        "flats": "البيمولات: {{count}}"
+      },
+      "noteTerm": "{{term}} (الخلية {{index}})",
+      "noteCell": "الخلية {{index}}",
+      "noteIdle": "جاهز",
+      "stepOf": "النغمة {{current}} / {{total}}",
+      "events": "عدد النغمات: {{count}}",
+      "musicStartCell": "الموسيقى عند الخلية {{index}}",
+      "pianoHands": {
+        "yes": "يدا البيانو: {{count}}",
+        "no": "يدا البيانو: لا يوجد"
+      },
+      "errors": {
+        "webAudioUnavailable": "يتطلب تشغيل الموسيقى Web Audio، وهو غير مدعوم في هذا المتصفح.",
+        "playbackFailed": "تعذّر بدء تشغيل الموسيقى. حاول مرة أخرى أو استخدم متصفحًا آخر."
+      }
     }
   },
   "tts": {
@@ -418,6 +571,10 @@
         "customElements": "العناصر المخصصة: تشمل تفاصيل مثل فرشاة الرسم، وأزهار/زهور الأقحوان (تُعرض دائمًا بمراكز مملوءة لزيادة التباين)، وأنياب مصاص الدماء.",
         "dotPatternPreview": "معاينة نمط النقاط: يعرض المحرر أشكال اللوحة القماشية كشبكات نقاط برايل فعلية في الوقت الفعلي.",
         "stlNote": "بالإضافة إلى ذلك، انقر على لافتة الباب (STL) ضمن علامة التبويب الرسومات لتصدير تخطيط برايل المقسم إلى صفحات كملف STL قابل للطباعة ثلاثية الأبعاد بمسافات نقاط BANA القياسية."
+      },
+      "music": {
+        "heading": "برايل الموسيقى",
+        "body": "لا يحوّل Graham النوتات الموسيقية إلى برايل الموسيقى تلقائيًا حتى الآن. لبرايل الموسيقى، فعّل «وضع مشغّل الموسيقى» من «أدوات التدريس» قبل لصق ملف BRF موسيقي أو استيراده، أو افتح «دليل برايل الموسيقى» من «المساعدة والدعم». نوصي بإنشاء MusicXML أو تصديره في MuseScore، ثم تحويله باستخدام Sao Mai Braille (نسخة SMB المكتبية أو عبر الإنترنت)، ثم استيراد ملف ‎.brf هنا مع تفعيل وضع مشغّل الموسيقى لمعاينته أو طباعته بالبرايل. يمكنك أيضًا استخدام «إضافة إلى صفحة الترجمة» لطباعة التعليمات نفسها بالبرايل."
       }
     },
     "footer": {
@@ -426,8 +583,12 @@
     },
     "buttons": {
       "getStarted": "ابدأ الآن",
-      "closeGuide": "إغلاق الدليل"
-    }
+      "closeGuide": "إغلاق الدليل",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "stepIndicator": "الشريحة {{current}} من {{total}}",
+    "goToSlide": "الانتقال إلى الشريحة {{n}}"
   },
   "privacy": {
     "ariaLabel": "إغلاق سياسة الخصوصية",
@@ -443,7 +604,8 @@
       "embosserBridge": "جسر جهاز طباعة برايل: إذا استخدمت تطبيق الجسر المحلي، تُرسل ملفاتك مباشرة إلى جهازك عبر حاسوبك/شبكتك، وليس عبر الإنترنت. يقبل وضع المشاركة الاختياري مهام من جسور Graham أخرى على شبكتك المحلية تعرف رمز المشاركة — دون أي وسيط سحابي.",
       "emailBrf": "إرسال BRF بالبريد: إذا استخدمت إرسال BRF، يُنزّل Graham ملف .brf إلى حاسوبك ويفتح Gmail في المتصفح. لا يرسل Graham الرسالة ولا يرفق الملف ولا يرفع المستند. أنت ترفق وترسل من حساب Gmail الخاص بك.",
       "inboxFolder": "مجلد الصندوق: طباعة الصندوق الاختيارية في Bridge تقرأ ملفات .brf من مجلد على حاسوب جهاز طباعة برايل (غالبًا يملأه rclone أو Drive for desktop). لا يصل Graham إلى Google Drive؛ حساب المدرسة وأدواتها يفعلان ذلك.",
-      "noTracking": "لا تتبّع: لا نستخدم أدوات تحليل أو متتبعات أو ملفات تعريف ارتباط إعلانية. ما تفعله في المحرر هو شأنك الخاص تمامًا."
+      "noTracking": "لا تتبّع: لا نستخدم أدوات تحليل أو متتبعات أو ملفات تعريف ارتباط إعلانية. ما تفعله في المحرر هو شأنك الخاص تمامًا.",
+      "wordFromPython": "Word من Python: اختياري. أول استخدام يُنزّل محرك Python ومكتبة python-docx. يبقى النص البرمجي الذي تلصقه وملف Word الناتج في متصفحك ولا يُرفعان."
     },
     "readFullPolicy": "قراءة سياسة الخصوصية الكاملة",
     "effectiveDate": "تاريخ السريان: مايو 2026",
@@ -491,16 +653,17 @@
       "section8": {
         "heading": "8. معلومات الاتصال",
         "body": "إذا كانت لديك أي أسئلة أو مخاوف بشأن سياسة الخصوصية هذه أو كيفية التعامل مع بياناتك، يُرجى التواصل معنا على: grahamthetvi@icloud.com"
-      }
+      },
+      "wordFromPython": "تشغّل ميزة Word من Python النص البرمجي الذي تلصقه داخل متصفحك. أول تشغيل يُنزّل Pyodide وpython-docx من شبكة توزيع محتوى عامة لكي تتمكن المكتبة من إنشاء الملف. لا يتلقى Graham النص البرمجي ولا مستند Word."
     },
     "closingLine": "خصوصيتك هي أولويتنا.",
     "closeButton": "إغلاق"
   },
   "errorBoundary": {
-    "heading": "🚨 تعطّل التطبيق",
+    "heading": "تعطّل التطبيق",
     "message": "نأسف بشدة، لكن محرر برايل واجه خطأً غير متوقع. لا تقلق، قد يكون عملك آمنًا.",
     "reload": "إعادة تحميل التطبيق",
-    "reportButton": "📧 الإبلاغ إلى المطوّر",
+    "reportButton": "الإبلاغ إلى المطوّر",
     "mailto": {
       "subject": "تعطّل Graham Braille Editor",
       "bodyTemplate": "صف ما كنت تفعله قبل حدوث العطل:\n\n\n--- تفاصيل العطل ---\nالخطأ: {{error}}\n\nتتبع المكدس (Stack Trace):\n{{stack}}"
@@ -706,7 +869,8 @@
       "enterPrinterName": "يُرجى إدخال اسم الطابعة.",
       "noContent": "لا يوجد محتوى برايل للطباعة. اكتب شيئًا أولًا.",
       "invalidRange": "نطاق صفحات مخصص غير صالح أو لا توجد صفحات مطابقة.",
-      "unknown": "خطأ غير معروف"
+      "unknown": "خطأ غير معروف",
+      "usbAccessDenied": "تم رفض الوصول عبر USB: استحوذ ChromeOS على ViewPlus Max كطابعة للنظام. لا يستطيع «فحص» و«نسيان» استعادة منفذ USB. أبقِ علامة التبويب هذه مفتوحة، وافصل Max، وأزلها من الإعدادات ← الطباعة ← الطابعات وهي مفصولة، ثم أعد توصيلها ليتمكن Graham من الاستحواذ على المنفذ والاحتفاظ به. بعد أن يعمل، لا تفصلها ولا تغلق علامة التبويب هذه."
     },
     "viewPlusNotice": {
       "body": "تختلف تغذية الورقة الواحدة وهوامش برنامج التشغيل حسب الطراز. إذا ضبطت التخطيط ليناسب ورقك وأردت مشاركة ما ينجح، أرسل بريدًا إلكترونيًا إلى grahamthetvi@icloud.com.",
@@ -732,7 +896,8 @@
       },
       "debug": {
         "title": "فتح لوحة تصحيح أخطاء الجسر (Bridge)",
-        "label": "تصحيح الأخطاء"
+        "label": "تصحيح الأخطاء",
+        "usbTitle": "فتح تصحيح WebUSB للموقع (ChromeOS، بدون Bridge)"
       },
       "sent": "✓ تم الإرسال",
       "settings": {
@@ -761,7 +926,8 @@
       "errorPrefix": "خطأ: {{error}}",
       "sharedHint": "تظهر أجهزة طباعة برايل المشتركة بعد الاقتران في إعدادات Bridge — استخدم زر الإعدادات أدناه أو أيقونة شريط النظام.",
       "bridgeSettings": "إعدادات Bridge",
-      "bridgeSettingsTitle": "فتح إعدادات Bridge (مشاركة / اتصال)"
+      "bridgeSettingsTitle": "فتح إعدادات Bridge (مشاركة / اتصال)",
+      "usbDebugDashboard": "تصحيح USB"
     }
   },
   "statusBar": {
@@ -991,7 +1157,8 @@
           "vBarThickness": "سُمك القضيب الرأسي (نقاط):",
           "hBarThickness": "سُمك القضيب الأفقي (نقاط):",
           "crossbarRatio": "نسبة ارتفاع العارضة (0.1 - 0.9):"
-        }
+        },
+        "includeDescription": "تضمين نص الوصف"
       },
       "custom": {
         "sizeRadius": "الحجم (نصف القطر بالنقاط):",
@@ -1026,6 +1193,417 @@
       "raisedPrintFilled": "نص طباعة بارز «{{text}}» (حجم الخط {{size}}، {{fillState}})",
       "fillStateFilled": "مملوء",
       "fillStateOutline": "مخطط تفصيلي"
+    },
+    "tactile": {
+      "photo": "الصورة:",
+      "opacity": "العتامة",
+      "tool": "الأداة",
+      "brush": "الفرشاة",
+      "stampSize": "حجم الختم",
+      "fill": "التعبئة",
+      "labelText": "تسمية برايل:",
+      "labelPlaceholder": "مثلًا: ساق، بتلة، جذر",
+      "translate": "ترجمة",
+      "labelEmpty": "أدخل نص التسمية لترجمته.",
+      "labelWaiting": "بانتظار محرك برايل…",
+      "labelTranslating": "جارٍ الترجمة…",
+      "labelReady": "انقر على لوحة الرسم لوضع التسمية.",
+      "labelError": "فشلت الترجمة. حاول مرة أخرى.",
+      "labelNeedText": "ترجم تسمية أولًا، ثم انقر لوضعها.",
+      "fontSize": "الحجم",
+      "grid": "الشبكة:",
+      "hideGrid": "إخفاء الشبكة",
+      "showGrid": "إظهار الشبكة",
+      "clear": "مسح",
+      "invert": "عكس",
+      "tracePhoto": "تتبّع الصورة",
+      "clearDraft": "مسح المسودة",
+      "threshold": "عتبة التتبّع",
+      "hint": "«المؤشر» ينقل التسميات/الأختام؛ «تسمية برايل» تضع برايل أدبيًا؛ «خط الإشارة» يرسم خطوط التوضيح.",
+      "defaultLayout": "حجم التخطيط الافتراضي: {{cells}} خلية × {{lines}} سطر",
+      "guidePhoto": "صورة إرشادية",
+      "rotateLeft": "تدوير لليسار",
+      "rotateRight": "تدوير لليمين",
+      "rotationStatus": "تم التدوير {{deg}}°",
+      "sectionTool": "أداة الرسم",
+      "sectionColors": "الألوان",
+      "sectionPage": "الصفحة",
+      "gridWidth": "العرض بخلايا برايل",
+      "gridHeight": "الارتفاع بأسطر برايل",
+      "lineColor": "لون الخط",
+      "textColor": "لون النص",
+      "colorsHint": "الألوان للشاشة فقط (مثلًا لتبرز فوق صورة). لا تتأثر طباعة برايل البارزة.",
+      "colorsSelectedHint": "تغيير اللون يعيد تلوين العنصر المحدد أيضًا.",
+      "colors": {
+        "blue": "أزرق",
+        "green": "أخضر",
+        "yellow": "أصفر",
+        "orange": "برتقالي",
+        "red": "أحمر",
+        "pink": "وردي",
+        "purple": "بنفسجي",
+        "white": "أبيض",
+        "black": "أسود",
+        "custom": "مخصص"
+      },
+      "showPreview": "إظهار معاينة برايل",
+      "hidePreview": "إخفاء معاينة برايل",
+      "undo": "تراجع",
+      "redo": "إعادة",
+      "undoTitle": "التراجع عن آخر تغيير (Ctrl+Z، أو ⌘Z على Mac)",
+      "redoTitle": "إعادة التغيير الذي تراجعت عنه (Ctrl+Y، أو ⌘⇧Z على Mac)",
+      "preview": "معاينة برايل",
+      "dots": "نقاط",
+      "clearConfirm": "مسح الرسم وجميع التسميات/الأختام؟",
+      "pdfError": "تعذّر فتح ملف PDF.",
+      "traceNeedPhoto": "ارفع صورة أولًا لتتبّعها.",
+      "tools": {
+        "pointer": "المؤشر",
+        "pencil": "قلم رصاص",
+        "eraser": "ممحاة",
+        "line": "خط",
+        "leader": "خط الإشارة",
+        "stamp": "مخزون الأشكال",
+        "label": "تسمية برايل",
+        "raisedStamp": "ختم نص مطبوع بارز"
+      },
+      "inventoryHeading": "مخزون الأشكال",
+      "inventoryHint": "اختر شكلًا، واضبط الحجم والتعبئة، ثم انقر على لوحة الرسم لوضعه. استخدم «المؤشر» لنقل الأشكال الموضوعة أو حذفها.",
+      "sizeRadius": "الحجم (نصف القطر بالنقاط)",
+      "filledSolid": "معبّأ (مصمت)",
+      "selectedShape": "المحدد: {{label}}",
+      "crossParams": "معلمات الصليب",
+      "crossHLen": "طول الذراع الأفقية",
+      "crossVThick": "سُمك الذراع الرأسية",
+      "crossHThick": "سُمك الذراع الأفقية",
+      "crossRatio": "نسبة ارتفاع الذراع العرضية",
+      "editSelectedStamp": "يجري تحرير الختم المحدد — تُطبَّق التغييرات فورًا.",
+      "summary": "تصميم لمسي ({{cells}} خلية × {{lines}} سطرًا)"
+    },
+    "frame": {
+      "closeAriaLabel": "إغلاق مولّد الرسومات الملموسة",
+      "searchLabel": "البحث في الرسومات",
+      "searchPlaceholder": "ابحث عن الأدوات والأشكال…",
+      "searchResults": "نتائج البحث",
+      "noMatches": "لا توجد نتائج",
+      "showMenu": "إظهار قائمة الرسومات",
+      "hideMenu": "إخفاء القائمة",
+      "hideMenuTitle": "إخفاء هذه القائمة لتكبير صفحة الرسم",
+      "sectionMath": "الرياضيات",
+      "sectionShapes": "الأشكال",
+      "sectionDrawing": "الرسم",
+      "quickShapes": "أشكال سريعة",
+      "customPolygon": "مضلع مخصص",
+      "tools": {
+        "clock": "ساعة",
+        "fraction": "كسر",
+        "numberLine": "خط الأعداد",
+        "base10": "مكعبات العشرات",
+        "manipulatives": "وسائل تعليمية محسوسة",
+        "multiplicationChart": "جدول الضرب",
+        "graph": "رسوم الدوال",
+        "chart": "المخططات (بيانات)",
+        "photo": "تصميم ملموس",
+        "raisedPrintText": "نص مطبوع بارز"
+      },
+      "categories": {
+        "basics": "أساسيات",
+        "science": "العلوم",
+        "history": "التاريخ",
+        "everyday": "الحياة اليومية",
+        "math": "رياضيات"
+      }
+    },
+    "catalog": {
+      "circle": {
+        "label": "دائرة",
+        "short": "دائرة"
+      },
+      "heart": {
+        "label": "قلب",
+        "short": "قلب"
+      },
+      "star": {
+        "label": "نجمة (5 رؤوس)",
+        "short": "نجمة"
+      },
+      "cross": {
+        "label": "صليب",
+        "short": "صليب"
+      },
+      "moon": {
+        "label": "هلال",
+        "short": "هلال"
+      },
+      "cloud": {
+        "label": "سحابة",
+        "short": "سحابة"
+      },
+      "cloudLightning": {
+        "label": "سحابة مع برق",
+        "short": "سحابة+برق"
+      },
+      "lightning": {
+        "label": "برق",
+        "short": "برق"
+      },
+      "atom": {
+        "label": "ذرة",
+        "short": "ذرة"
+      },
+      "dna": {
+        "label": "حلزون الحمض النووي",
+        "short": "DNA"
+      },
+      "leaf": {
+        "label": "ورقة نبات",
+        "short": "ورقة"
+      },
+      "fish": {
+        "label": "سمكة",
+        "short": "سمكة"
+      },
+      "butterfly": {
+        "label": "فراشة",
+        "short": "فراشة"
+      },
+      "earth": {
+        "label": "الأرض / الكرة الأرضية",
+        "short": "الأرض"
+      },
+      "sun": {
+        "label": "شمس",
+        "short": "شمس"
+      },
+      "volcano": {
+        "label": "بركان",
+        "short": "بركان"
+      },
+      "magnet": {
+        "label": "مغناطيس على شكل حدوة",
+        "short": "مغناطيس"
+      },
+      "thermometer": {
+        "label": "ميزان حرارة",
+        "short": "ميزان حرارة"
+      },
+      "beaker": {
+        "label": "كأس مختبر",
+        "short": "كأس"
+      },
+      "microscope": {
+        "label": "مجهر",
+        "short": "مجهر"
+      },
+      "interphase": {
+        "label": "الطور البيني (الانقسام المتساوي)",
+        "short": "البيني",
+        "description": "التحضير للانقسام: تصنع الكروموسومات نسخة من نفسها."
+      },
+      "prophase": {
+        "label": "الطور التمهيدي (الانقسام المتساوي)",
+        "short": "التمهيدي",
+        "description": "تصبح الكروموسومات مرئية لأن الغشاء النووي يختفي وتمتد خيوط المغزل عبر الخلية."
+      },
+      "metaphase": {
+        "label": "الطور الاستوائي (الانقسام المتساوي)",
+        "short": "الاستوائي",
+        "description": "تصطف الكروموسومات في وسط الخلية وترتبط بخيوط المغزل."
+      },
+      "anaphase": {
+        "label": "الطور الانفصالي (الانقسام المتساوي)",
+        "short": "الانفصالي",
+        "description": "تسحب خيوط المغزل أزواج الكروموسومات بعيدًا نحو طرفي الخلية."
+      },
+      "telophase": {
+        "label": "الطور النهائي (الانقسام المتساوي)",
+        "short": "النهائي",
+        "description": "يظهر الغشاء النووي من جديد حول الكروموسومات وتنقبض الخلية من المنتصف."
+      },
+      "cytokinesis": {
+        "label": "انقسام السيتوبلازم (الانقسام المتساوي)",
+        "short": "السيتوبلازم",
+        "description": "نهاية عملية انقسام الخلية حيث توجد خليتان بنتان جديدتان."
+      },
+      "pyramid": {
+        "label": "هرم",
+        "short": "هرم"
+      },
+      "greekColumn": {
+        "label": "عمود إغريقي",
+        "short": "عمود"
+      },
+      "castle": {
+        "label": "قلعة",
+        "short": "قلعة"
+      },
+      "shipSail": {
+        "label": "سفينة شراعية",
+        "short": "سفينة"
+      },
+      "compassRose": {
+        "label": "وردة الرياح",
+        "short": "وردة الرياح"
+      },
+      "scroll": {
+        "label": "لفافة",
+        "short": "لفافة"
+      },
+      "libertyBell": {
+        "label": "جرس الحرية",
+        "short": "جرس"
+      },
+      "flag": {
+        "label": "علم",
+        "short": "علم"
+      },
+      "timeline": {
+        "label": "خط زمني",
+        "short": "خط زمني"
+      },
+      "triangle": {
+        "label": "مثلث",
+        "short": "مثلث"
+      },
+      "square": {
+        "label": "مربع",
+        "short": "مربع"
+      },
+      "hexagon": {
+        "label": "سداسي",
+        "short": "سداسي"
+      },
+      "cube": {
+        "label": "مكعب",
+        "short": "مكعب"
+      },
+      "cone": {
+        "label": "مخروط",
+        "short": "مخروط"
+      },
+      "cylinder": {
+        "label": "أسطوانة",
+        "short": "أسطوانة"
+      },
+      "rightTriangle": {
+        "label": "مثلث قائم الزاوية",
+        "short": "مثلث قائم"
+      },
+      "angle": {
+        "label": "زاوية",
+        "short": "زاوية"
+      },
+      "coordinateAxes": {
+        "label": "محاور الإحداثيات",
+        "short": "محاور"
+      },
+      "pieChart": {
+        "label": "قطاع دائري (شكل)",
+        "short": "قطاع"
+      },
+      "actingMask": {
+        "label": "قناع مسرحي",
+        "short": "قناع"
+      },
+      "apple": {
+        "label": "تفاحة",
+        "short": "تفاحة"
+      },
+      "beach": {
+        "label": "شاطئ",
+        "short": "شاطئ"
+      },
+      "bed": {
+        "label": "سرير",
+        "short": "سرير"
+      },
+      "birdHouse": {
+        "label": "بيت طيور",
+        "short": "بيت طيور"
+      },
+      "bowling": {
+        "label": "بولينغ",
+        "short": "بولينغ"
+      },
+      "candle": {
+        "label": "شمعة",
+        "short": "شمعة"
+      },
+      "cat": {
+        "label": "قطة",
+        "short": "قطة"
+      },
+      "dog": {
+        "label": "كلب",
+        "short": "كلب"
+      },
+      "flower": {
+        "label": "زهرة",
+        "short": "زهرة"
+      },
+      "hiking": {
+        "label": "رحلة مشي",
+        "short": "مشي"
+      },
+      "house": {
+        "label": "منزل",
+        "short": "منزل"
+      },
+      "iceSkates": {
+        "label": "زلاجات جليد",
+        "short": "زلاجات"
+      },
+      "movieProjector": {
+        "label": "جهاز عرض سينمائي",
+        "short": "جهاز عرض"
+      },
+      "mustache": {
+        "label": "شارب",
+        "short": "شارب"
+      },
+      "paintbrush": {
+        "label": "فرشاة رسم",
+        "short": "فرشاة"
+      },
+      "vampireFangs": {
+        "label": "أنياب مصاص دماء",
+        "short": "أنياب"
+      }
+    },
+    "catalogChips": {
+      "mathTool": "رياضيات · أداة",
+      "mathQuickShape": "رياضيات · شكل سريع",
+      "shape": "أشكال · {{category}}",
+      "customShape": "أشكال · مخصص",
+      "mathQuickShapesHeading": "رياضيات · أشكال سريعة",
+      "mathQuickShapesList": "أشكال الرياضيات السريعة",
+      "categoryShapesList": "أشكال: {{category}}"
+    },
+    "multiplicationChart": {
+      "from": "من:",
+      "through": "إلى:",
+      "mathCode": "رموز الرياضيات",
+      "mathCodeHint": "تستخدم الأرقام في الجدول هذه الرموز. يُحفظ الاختيار مع المستند.",
+      "nemeth": "نيميث (الأرقام في أسفل الخلية)",
+      "ueb": "UEB (الأرقام في أعلى الخلية)",
+      "howToUse": "تتبّع عامل الصف أفقيًا وعامل العمود عموديًا. يُقسَّم الجدول العريض إلى شرائط تناسب طول السطر الحالي، ويكرر كل شريط عوامل الصفوف.",
+      "errors": {
+        "wholeNumbers": "أدخل عوامل من الأعداد الصحيحة.",
+        "range": "يجب أن تكون العوامل من {{min}} إلى {{max}}.",
+        "order": "يجب أن يكون العامل الأول أصغر من العامل الأخير أو مساويًا له."
+      },
+      "summary": {
+        "title": "جدول الضرب من {{from}} إلى {{to}} ({{code}}).",
+        "howToRead": "العمود الأيسر هو عامل الصف، والصف العلوي هو عامل العمود. الخلية التي يلتقيان عندها هي حاصل الضرب.",
+        "numberLayout": "يبدأ كل عدد بعلامة العدد. تُحاذى الأعداد الأقصر إلى اليمين لتتطابق خانات الآحاد، وتفصل خلية فارغة كل عدد عن الخط العمودي التالي.",
+        "ruleDots": "تستخدم الخطوط الأفقية النقطتين 2 و5. وتستخدم الخطوط العمودية النقاط 1 و2 و3.",
+        "stacked": "الجدول مقسّم إلى {{strips}} شرائط مكدسة بحيث يتسع كل شريط في {{cells}} خلية. تتكرر عوامل الصفوف في كل شريط.",
+        "strip": "الشريط {{number}}: الأعمدة {{columns}}.",
+        "columnRange": "{{first}} إلى {{last}}",
+        "size": "الحجم: {{width}} خلية عرضًا و{{lines}} سطرًا.",
+        "embossWidth": "اطبع كل شريط على سطر لا يقل عن {{width}} خلية.",
+        "continues": "يتجاوز الجدول صفحة واحدة من {{lines}} سطرًا."
+      }
     }
   },
   "chart": {
@@ -1151,53 +1729,240 @@
     }
   },
   "tableEditor": {
-    "ariaLabel": "Table Editor",
-    "title": "Table Editor",
-    "close": "Close",
-    "rows": "Rows",
-    "columns": "Columns",
+    "ariaLabel": "محرر الجداول",
+    "title": "محرر الجداول",
+    "close": "إغلاق",
+    "rows": "الصفوف",
+    "columns": "الأعمدة",
     "format": {
-      "label": "Table type",
-      "auto": "Auto",
-      "simple": "Simple",
-      "listed": "Listed",
-      "stairstep": "Stairstep",
-      "linear": "Linear"
+      "label": "نوع الجدول",
+      "auto": "تلقائي",
+      "simple": "بسيط",
+      "listed": "قائمة",
+      "stairstep": "متدرّج",
+      "linear": "خطي"
     },
-    "tableTitle": "Table title (optional)",
-    "firstRowHeadings": "First row is column headings",
-    "columnGap": "Column gap (Simple)",
-    "gap1": "1 cell",
-    "gap2": "2 cells",
-    "guideDots": "Guide dots",
-    "transcriberNote": "Transcriber's note",
-    "tnAutoHint": "Filled automatically for Auto when an alternate format is chosen",
-    "blankCellNote": "Blank-cell note",
-    "cellAria": "Row {{row}}, column {{col}}",
+    "tableTitle": "عنوان الجدول (اختياري)",
+    "firstRowHeadings": "الصف الأول هو عناوين الأعمدة",
+    "columnGap": "المسافة بين الأعمدة (بسيط)",
+    "gap1": "خلية واحدة",
+    "gap2": "خليتان",
+    "guideDots": "نقاط إرشادية",
+    "transcriberNote": "ملاحظة الناسخ",
+    "tnAutoHint": "تُملأ تلقائيًا في الوضع التلقائي عند اختيار تنسيق بديل",
+    "blankCellNote": "ملاحظة الخلية الفارغة",
+    "cellAria": "الصف {{row}}، العمود {{col}}",
     "csv": {
-      "pasteHint": "Paste CSV (comma, semicolon, or tab), or load a Word .docx table",
-      "pastePlaceholder": "Animal,Size\ncat,small\ndog,large",
-      "loadFromPaste": "Load from pasted text",
-      "loadFile": "Load CSV or Word…",
-      "readError": "Could not read that file.",
-      "noTables": "That Word file has no tables to import.",
-      "legacyDoc": "Legacy .doc files are not supported. In Word, choose File → Save As → .docx, then load that file.",
-      "tooLarge": "This Word file is larger than the import limit.",
-      "encrypted": "This Word file is password-protected. Remove the password in Word, save as .docx, and try again.",
-      "notDocx": "This file is not a valid Word .docx document.",
-      "tooManyColumns": "Too many columns (maximum {{max}}).",
-      "tooManyRows": "Too many rows (maximum {{max}})."
+      "pasteHint": "الصق CSV (فاصلة أو فاصلة منقوطة أو علامة جدولة)، أو حمّل جدولًا من ملف Word ‏.docx",
+      "pastePlaceholder": "الحيوان,الحجم\nقطة,صغير\nكلب,كبير",
+      "loadFromPaste": "تحميل من النص الملصق",
+      "loadFile": "تحميل CSV أو Word…",
+      "readError": "تعذّرت قراءة ذلك الملف.",
+      "noTables": "لا يحتوي ملف Word هذا على جداول لاستيرادها.",
+      "legacyDoc": "ملفات ‎.doc القديمة غير مدعومة. في Word، اختر ملف ← حفظ باسم ← ‎.docx، ثم حمّل ذلك الملف.",
+      "tooLarge": "ملف Word هذا أكبر من حد الاستيراد.",
+      "encrypted": "ملف Word هذا محمي بكلمة مرور. أزل كلمة المرور في Word، واحفظه بصيغة ‎.docx، ثم حاول مرة أخرى.",
+      "notDocx": "هذا الملف ليس مستند Word ‏.docx صالحًا.",
+      "tooManyColumns": "عدد كبير جدًا من الأعمدة (الحد الأقصى {{max}}).",
+      "tooManyRows": "عدد كبير جدًا من الصفوف (الحد الأقصى {{max}})."
     },
-    "preview": "Braille preview",
-    "previewEmpty": "Enter cell text to preview the table.",
-    "updating": "Updating…",
-    "cancel": "Cancel",
-    "insert": "Insert table",
+    "preview": "معاينة برايل",
+    "previewEmpty": "أدخل نصًا في الخلايا لمعاينة الجدول.",
+    "updating": "جارٍ التحديث…",
+    "cancel": "إلغاء",
+    "insert": "إدراج الجدول",
     "errors": {
-      "invalid": "Table is not valid.",
-      "workerNotReady": "Braille engine is still loading. Try again in a moment.",
-      "previewFailed": "Could not build the table preview.",
-      "noPreview": "Nothing to insert yet."
+      "invalid": "الجدول غير صالح.",
+      "workerNotReady": "لا يزال محرك برايل قيد التحميل. حاول مرة أخرى بعد قليل.",
+      "previewFailed": "تعذّر إنشاء معاينة الجدول.",
+      "noPreview": "لا يوجد شيء لإدراجه بعد."
     }
+  },
+  "backTranslatedEdit": {
+    "ariaLabel": "خيارات تحرير المستند المترجم عكسيًا",
+    "title": "تحرير مستند برايل مترجم عكسيًا",
+    "closeAriaLabel": "إبقاء برايل المستورد محميًا",
+    "body": "تمت ترجمة هذا المستند عكسيًا من برايل مستورد أو ملصق. لا يزال الجانب الأيمن يعرض برايل الأصلي. قد يؤدي تحرير النص المطبوع (يسارًا) إلى تغيير ذلك الأصل أو استبداله عند تشغيل الترجمة.",
+    "refreshableNote": "إذا كنت كفيفًا أو ضعيف البصر، فمن الأفضل عادةً تحرير برايل مباشرة باستخدام سطر برايل.",
+    "sixKeyHint": "يدعم تحرير برايل أيضًا الإدخال بست مفاتيح: F D S = النقاط 1–3، J K L = النقاط 4–6 (على طريقة Braille Blaster). مفتاح المسافة يُدرج خلية فارغة.",
+    "cancel": "إلغاء",
+    "editPrint": "تحرير النص المطبوع (ترجمة عكسية)",
+    "editBraille": "تحرير برايل (ست مفاتيح)"
+  },
+  "wordDocGenerator": {
+    "ariaLabel": "مستند Word من Python",
+    "title": "مستند Word من Python",
+    "close": "إغلاق",
+    "intro": "يمكن لـ Gemini كتابة Python لإنشاء ملف Word، لكن المحادثة لا تستطيع إرفاق ملف ‎.docx. الصق ذلك الكود هنا. يشغّله Graham في متصفحك باستخدام python-docx ويُنزّل مستند Word.",
+    "privacyNote": "أول تشغيل يُنزّل محرك Python وpython-docx. يبقى نصك البرمجي والمستند على هذا الجهاز ولا يُرفعان. لا يستطيع النص البرمجي استخدام الشبكة.",
+    "codeLabel": "نص Python البرمجي",
+    "example": "تحميل مثال",
+    "copyPrompt": "نسخ تعليمات Gemini",
+    "copied": "تم النسخ",
+    "generate": "إنشاء مستند Word",
+    "generating": "جارٍ الإنشاء…",
+    "downloadAgain": "تنزيل {{name}}",
+    "openInEditor": "فتح النص في المحرر",
+    "openInEditorHint": "يبقى التنسيق في ملف Word. يتلقى المحرر النص المقروء لتتمكن من ترجمته إلى برايل.",
+    "outputLabel": "مخرجات النص البرمجي",
+    "status": {
+      "loadingRuntime": "جارٍ تنزيل محرك Python (في المرة الأولى فقط)…",
+      "installingLibrary": "جارٍ تثبيت python-docx…",
+      "running": "جارٍ تشغيل نصك البرمجي…",
+      "success": "تم حفظ {{name}}.",
+      "successMany": "تم حفظ مستندات Word: {{count}}."
+    },
+    "errors": {
+      "empty": "الصق نصًا برمجيًا بلغة Python أولًا.",
+      "tooLong": "هذا النص البرمجي أطول من {{limit}} حرف.",
+      "noDocx": "انتهى النص البرمجي دون حفظ ملف ‎.docx. اختمه بـ doc.save(\"document.docx\").",
+      "outputTooLarge": "ملف Word أكبر من {{limitMb}} ميغابايت.",
+      "timeout": "استغرق النص البرمجي وقتًا طويلًا جدًا فتم إيقافه.",
+      "loadFailed": "تعذّر تنزيل محرك Python. تحقق من اتصالك وحاول مرة أخرى.",
+      "generic": "تعذّر إنشاء مستند Word.",
+      "script": "حدث خطأ في النص البرمجي.",
+      "importEmpty": "تم إنشاء ملف Word، لكنه لا يحتوي على نص لوضعه في المحرر. نزّل ملف ‎.docx بدلًا من ذلك.",
+      "importFailed": "تم إنشاء ملف Word، لكن تعذّر فتح نصه في المحرر. نزّل ملف ‎.docx بدلًا من ذلك."
+    },
+    "geminiPrompt": "اكتب نصًا برمجيًا واحدًا بلغة Python ينشئ مستند Microsoft Word باستخدام مكتبة python-docx.\n\nالمتطلبات:\n- استخدم `from docx import Document` وأنشئ الملف باستخدام `doc = Document()`.\n- استخدم العناوين والفقرات والجداول والتنسيق حسب الحاجة.\n- احفظ الملف باستخدام doc.save(\"document.docx\").\n- أجب بشيفرة Python المصدرية فقط. دون شرح ودون كتل شيفرة markdown.\n- لا تستخدم الشبكة، ولا تقرأ أو تكتب أي ملف غير ملف ‎.docx هذا.\n\nالمستند المطلوب إنشاؤه:\n[صف المستند هنا]"
+  },
+  "musicGuide": {
+    "title": "توصية بشأن برايل الموسيقي",
+    "closeAriaLabel": "إغلاق دليل برايل الموسيقي",
+    "introHeading": "استخدم MuseScore وSao Mai Braille",
+    "introText": "يحوّل Graham Braille Editor النصوص الأدبية والرياضيات إلى برايل. لكنه <strong>لا</strong> يحوّل النوتة الموسيقية إلى برايل موسيقي تلقائيًا بعد. لبرايل الموسيقي، نوصي بسير العمل المجاني التالي:",
+    "insertIntro": "يحوّل Graham Braille Editor النصوص الأدبية والرياضيات إلى برايل. لتشغيل برايل الموسيقي، فعّل وضع مشغّل الموسيقى من أدوات التدريس، ثم اكتب برايل الموسيقي (BRF) أو استورده. لا يعمل وضع الموسيقى من تلقاء نفسه؛ أنت من يختاره. ما دام وضع الموسيقى مفعّلًا، لا تتم أبدًا الترجمة العكسية لبرايل الموسيقي عبر liblouis. يبرز المشغّل المدمج كل خلية أثناء عزفها. استخدم النغمة التالية / النغمة السابقة للتنقل حدثًا واحدًا في كل مرة؛ كل خطوة تعزف النغمة وتنطق اسمها ومدتها (مثل \"C 4، نوار\").",
+    "workflowLead": "لإنشاء برايل موسيقي من النوتة الموسيقية، نوصي بسير العمل المجاني التالي:",
+    "workflow": {
+      "museScore": "<strong>MuseScore</strong>: أنشئ مدونتك الموسيقية أو افتحها، ثم صدّرها بصيغة <strong>MusicXML</strong>.",
+      "smb": "<strong>Sao Mai Braille (SMB)</strong>: حوّل ملف MusicXML إلى برايل موسيقي (<code>.brf</code>).",
+      "graham": "<strong>اختياري:</strong> فعّل <strong>وضع مشغّل الموسيقى</strong>، ثم افتح ملف BRF هنا لمعاينته أو الاستماع إليه أو طباعته بالبرايل."
+    },
+    "screenReaderTip": "للمستخدمين المكفوفين وضعاف البصر: اختر <strong>إضافة إلى صفحة الترجمة</strong> أدناه لوضع هذه التعليمات في المحرر، ثم نزّلها أو اطبعها بالبرايل.",
+    "stepByStep": "خطوة بخطوة",
+    "museScore": {
+      "heading": "أ. جهّز المدونة الموسيقية في MuseScore",
+      "install": "ثبّت MuseScore أو افتحه: <a>musescore.org</a>",
+      "create": "أنشئ مدونتك الموسيقية، أو افتح ملف MuseScore / MusicXML موجودًا.",
+      "check": "تحقق من صحة النغمات والأجزاء والمفتاح والميزان.",
+      "export": "صدّر بصيغة MusicXML: <strong>ملف ← تصدير</strong>، ثم اختر MusicXML (الأسهل هو <code>.musicxml</code> أو <code>.xml</code> غير المضغوط)."
+    },
+    "smb": {
+      "heading": "ب. حوّل باستخدام Sao Mai Braille",
+      "desktop": {
+        "label": "سطح المكتب (Windows):",
+        "link": "تنزيل Sao Mai Braille",
+        "newDocument": "أنشئ مستندًا جديدًا.",
+        "insert": "أدرج ملف MusicXML (<kbd>Alt+F11</kbd>، أو إدراج ← مدونة موسيقية).",
+        "translate": "ترجم إلى برايل (<kbd>Ctrl+T</kbd>، أو أدوات ← ترجمة).",
+        "review": "راجع البرايل، ثم احفظ ملف BRF أو صدّره."
+      },
+      "online": {
+        "label": "عبر الإنترنت (دون تثبيت):",
+        "link": "محوّل SMB لبرايل الموسيقي عبر الإنترنت",
+        "select": "اختر ملف MusicXML.",
+        "parts": "اختر الجزء أو الأجزاء المراد تحويلها إذا طُلب منك ذلك.",
+        "download": "ترجم، ثم نزّل ملف BRF."
+      }
+    },
+    "emboss": {
+      "heading": "ج. اطبع بالبرايل أو راجع في Graham (اختياري)",
+      "import": "فعّل <strong>وضع مشغّل الموسيقى</strong> من أدوات التدريس، ثم استخدم <strong>استيراد ملف</strong> واختر ملف <code>.brf</code>.",
+      "preview": "عاين الملف على اليمين، ثم اطبعه أو اطبعه بالبرايل كالمعتاد."
+    },
+    "tips": {
+      "heading": "نصائح",
+      "review": "راجع دائمًا برايل الموسيقي الناتج تلقائيًا. قد تحتاج المدونات المعقدة للبيانو والكورال والأوركسترا إلى متخصص في برايل الموسيقي.",
+      "clean": "ملف MusicXML النظيف يعطي برايل أفضل. صحّح النغمات الخاطئة واحذف في MuseScore العناصر المخفية المخصصة للتشغيل فقط قبل التصدير.",
+      "bana": "تتبع أمريكا الشمالية <strong>BANA Music Braille Code, 2015</strong>. دليل القواعد: <a>brailleauthority.org/music-braille-code</a>"
+    },
+    "support": "الدعم:",
+    "addToPage": "إضافة إلى صفحة الترجمة",
+    "addToPageTitle": "إدراج هذه التعليمات في المحرر لترجمتها وطباعتها بالبرايل",
+    "print": "طباعة التعليمات",
+    "printTitle": "طباعة هذه التعليمات على طابعة عادية",
+    "close": "إغلاق"
+  },
+  "musicAudit": {
+    "title": "تدقيق BRF الموسيقي",
+    "closeAriaLabel": "إغلاق تدقيق BRF الموسيقي",
+    "progress": {
+      "label": "تقدم التدقيق",
+      "starting": "جارٍ بدء التدقيق…",
+      "math": "جارٍ التحقق من مدة كل مازورة مقارنة بالميزان…",
+      "octave": "جارٍ التحقق من علامات الأوكتاف في القفزات بمسافة رابعة أو أكثر…",
+      "corruption": "جارٍ البحث عن رموز ASCII تالفة…",
+      "hands": "جارٍ التحقق من محاذاة المازورات بين اليد اليمنى واليد اليسرى…",
+      "done": "اكتمل التدقيق المحلي. راجع النتائج أو أرسل بيانات الذكاء الاصطناعي لمراجعة متخصصة."
+    },
+    "errors": {
+      "generic": "خطأ في التدقيق",
+      "noBrf": "لا يوجد ملف BRF لبرايل الموسيقي محمّل في المحرر.",
+      "failed": "فشل التدقيق.",
+      "noBrfInPaste": "تعذّر العثور على كتلة BRF مصححة في الرد الملصق. استخدم الفواصل --- BEGIN BRF --- أو كتلة تعليمات برمجية ```brf."
+    },
+    "summary": "<strong>{{critical}}</strong> حرجة · <strong>{{warning}}</strong> تحذيرات · {{measures}} مازورة · الميزان {{meter}}",
+    "copyPayload": "نسخ بيانات التدقيق للذكاء الاصطناعي",
+    "copied": "تم نسخ بيانات الذكاء الاصطناعي",
+    "copyFailed": "فشل النسخ",
+    "apply": "تطبيق التصحيحات",
+    "applied": "تم التطبيق",
+    "findingsHeading": "النتائج مازورة بمازورة",
+    "noIssues": "لم يكتشف المدقق المحلي أي مشكلات بنيوية حرجة. انسخ بيانات الذكاء الاصطناعي لمراجعة متخصصة أعمق.",
+    "jumpHint": "انقر على نتيجة معروفة الموقع للانتقال إلى تلك الخلية في المحرر.",
+    "columns": {
+      "measure": "المازورة",
+      "type": "نوع الخطأ",
+      "severity": "الخطورة",
+      "description": "الوصف"
+    },
+    "jumpAriaLabel": "الانتقال إلى {{type}} في المازورة {{measure}}: {{description}}",
+    "unknownMeasure": "غير معروفة",
+    "issueTypes": {
+      "measure_imbalance": "مدة المازورة",
+      "missing_octave": "علامة أوكتاف مفقودة",
+      "corruption": "بيانات تالفة",
+      "hand_alignment": "محاذاة اليدين",
+      "accidental_scope": "نطاق علامة التحويل",
+      "info": "معلومات"
+    },
+    "severity": {
+      "critical": "حرج",
+      "warning": "تحذير",
+      "info": "معلومات"
+    },
+    "issues": {
+      "missingOctave": "قفزة بمقدار {{leap}} نصف تون (MIDI {{from}}→{{to}}) دون علامة أوكتاف بينهما. تشترط BANA علامة أوكتاف للمسافات الأكبر من الرابعة.",
+      "overfull": "يبدو أن المازورة زائدة بمقدار {{beats}} ضربة نوار (المستخدم {{used}} / السعة {{capacity}}).",
+      "pickup": "المازورة الناقصة الافتتاحية تستخدم {{used}} من {{capacity}} ضربات (وهذا متوقع في الأنكروز).",
+      "shortEighth": "تنقص المازورة سكتة كروش (المستخدم {{used}} / السعة {{capacity}}). فكّر في إدراج `x`.",
+      "short": "تنقص المازورة {{beats}} ضربة نوار (المستخدم {{used}} / السعة {{capacity}}).",
+      "garbled": "رمز ASCII قد يكون تالفًا ({{pattern}}): `{{text}}` عند الموضع {{offset}}.",
+      "nonMusicRun": "سلسلة غير متوقعة من رموز غير موسيقية `{{text}}` عند الموضع {{offset}}.",
+      "noHandSigns": "لم يتم العثور على علامات اليدين للبيانو (>/l, >#l, .>, _>). سيُحلَّل النص كمدرج واحد متتابع.",
+      "handMismatch": "نظام البيانو {{system}}: لليد اليمنى {{rh}} مقطع مازورة ولليد اليسرى {{lh}}. قد تكون محاذاة المازورات مختلة.",
+      "handsMatched": "تم العثور على {{systems}} نظام بيانو بعدد متطابق من مقاطع اليد اليمنى واليسرى.",
+      "oscillating": "نمط متناوب يستخدم علامة تحويل واحدة ({{accidental}}، `{{text}}`) ثم يكرر خلية الطبقة `{{cell}}`. داخل المازورة الواحدة يُعد هذا استمرارًا صحيحًا وفق BANA؛ تأكد من عدم نسيان علامة بيكار."
+    },
+    "patterns": {
+      "digitQuoteEquals": "تسلسل رقم-علامة اقتباس-يساوي",
+      "digitEqualsQuote": "تسلسل رقم-يساوي-علامة اقتباس",
+      "digitPunctuation": "رقم + تكتل علامات ترقيم",
+      "repeatedPunctuation": "علامات ترقيم متكررة"
+    },
+    "accidentals": {
+      "sharp": "دييز",
+      "flat": "بيمول",
+      "natural": "بيكار"
+    },
+    "pasteHeading": "لصق رد الذكاء الاصطناعي",
+    "pasteHint": "بعد استخدام البيانات المنسوخة في محادثة ذكاء اصطناعي خارجية، الصق الرد هنا. يجب أن يكون BRF المصحح بين الفواصل <code>--- BEGIN BRF ---</code> أو في كتلة <code>```brf</code>.",
+    "pasteAriaLabel": "لصق رد تدقيق الذكاء الاصطناعي",
+    "pastePlaceholder": "الصق رد مدقق الذكاء الاصطناعي…",
+    "loadFromPaste": "تحميل BRF المصحح من النص الملصق",
+    "diffHeading": "تصحيحات BRF المقترحة",
+    "noDiff": "لا توجد تصحيحات تلقائية محلية بعد. الصق رد الذكاء الاصطناعي أدناه لمعاينة الفروق في BRF المصحح.",
+    "diffAriaLabel": "مقارنة مرئية لملف BRF",
+    "close": "إغلاق"
   }
 }

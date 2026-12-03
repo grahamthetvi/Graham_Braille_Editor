@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { ChartGenerator } from './ChartGenerator';
 import type { MathCode } from '../hooks/useBraille';
@@ -16,9 +17,12 @@ import {
 import {
   DRAWING_TOOLS,
   MATH_TOOLS,
-  SHAPE_CATEGORY_LABELS,
   SHAPES_SECTION_CATEGORIES,
   getShapeEntry,
+  graphicsToolLabel,
+  shapeCategoryLabel,
+  shapeLabel,
+  shapeShortLabel,
   searchGraphicsCatalog,
   searchHitChip,
   searchHitLabel,
@@ -87,6 +91,9 @@ export function GraphicGeneratorModal({
   onClose
 }: GraphicGeneratorModalProps) {
   const opened = defaultsForSection(initialSection);
+  const { t, i18n } = useTranslation();
+  // Generated summaries and search labels come from i18n; recompute them when the UI language changes.
+  const uiLanguage = i18n.language;
   const [graphicType, setGraphicType] = useState<GraphicType>(opened.graphicType);
   const [section, setSection] = useState<GraphicsSection>(opened.section);
   const [shapesCategory, setShapesCategory] = useState<Exclude<ShapeCatalogCategory, 'math'>>('basics');
@@ -166,6 +173,18 @@ export function GraphicGeneratorModal({
   const [fontLoading, setFontLoading] = useState(false);
   const [fontError, setFontError] = useState<string | null>(null);
 
+  // ESC closes the dialog (ignored while a nested dialog such as the chart
+  // wizard is on top, so ESC only closes the innermost one).
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelectorAll('[role="dialog"][aria-modal="true"]').length > 1) return;
+      onClose();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
   useEffect(() => {
     if (graphicType === 'raisedPrintText' && !printFont && !fontLoading) {
       setFontLoading(true);
@@ -180,13 +199,14 @@ export function GraphicGeneratorModal({
         })
         .catch(err => {
           console.error('Failed to load print font', err);
-          setFontError('Failed to load font file.');
+          setFontError(t('graphics.alerts.fontLoadFailed'));
           setFontLoading(false);
         });
     }
-  }, [graphicType, printFont, fontLoading]);
+  }, [graphicType, printFont, fontLoading, t]);
 
-  const searchHits = useMemo(() => searchGraphicsCatalog(searchQuery), [searchQuery]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- uiLanguage re-runs the localized search
+  const searchHits = useMemo(() => searchGraphicsCatalog(searchQuery), [searchQuery, uiLanguage]);
 
   const selectMathTool = (id: (typeof MATH_TOOLS)[number]['id']) => {
     setSection('math');
@@ -282,7 +302,8 @@ export function GraphicGeneratorModal({
       yTickDistance: eqYTick,
       title: eqTitle || undefined,
     });
-  }, [graphicType, eqInput, eqXMin, eqXMax, eqYMinManual, eqYMaxManual, eqCellsW, eqCellsH, eqSamples, eqXTick, eqYTick, eqTitle]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- uiLanguage re-localizes the summary
+  }, [graphicType, eqInput, eqXMin, eqXMax, eqYMinManual, eqYMaxManual, eqCellsW, eqCellsH, eqSamples, eqXTick, eqYTick, eqTitle, uiLanguage]);
 
   // Compute preview during render
   let preview: GraphicResult = { brf: '', summary: '' };
@@ -338,7 +359,14 @@ export function GraphicGeneratorModal({
         if (printFont) {
           preview = generateRaisedPrintTextGraphic(printFont, printText, printFontSize, printTextFilled, printLetterType);
         } else {
-          preview = { brf: '', summary: fontError ? `Error: ${fontError}` : (fontLoading ? 'Loading font...' : 'Font not loaded.') };
+          preview = {
+            brf: '',
+            summary: fontError
+              ? t('graphics.shapes.raisedPrint.errorPrefix', { message: fontError })
+              : fontLoading
+                ? t('graphics.shapes.raisedPrint.loadingFontShort')
+                : t('graphics.shapes.raisedPrint.fontNotLoaded'),
+          };
         }
         break;
       default: {
@@ -362,6 +390,9 @@ export function GraphicGeneratorModal({
     <div className="welcome-overlay" onClick={onClose} style={fullPage ? { padding: 0 } : undefined}>
       <div
         className="welcome-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="graphic-gen-title"
         onClick={e => e.stopPropagation()}
         style={{
           maxWidth: fullPage ? 'none' : '1000px',
@@ -378,15 +409,14 @@ export function GraphicGeneratorModal({
           className="welcome-header"
           style={{ flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
         >
-          <h2 style={{ margin: 0, flex: '1 1 auto' }}>Tactile Graphics Generator</h2>
+          <h2 id="graphic-gen-title" style={{ margin: 0, flex: '1 1 auto' }}>{t('graphics.title')}</h2>
           <label style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '360px' }}>
-            <span className="visually-hidden">Search graphics</span>
+            <span className="visually-hidden">{t('graphics.frame.searchLabel')}</span>
             <input
               type="search"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search tools and shapes…"
-              aria-label="Search tools and shapes"
+              placeholder={t('graphics.frame.searchPlaceholder')}
               style={{
                 width: '100%',
                 padding: '8px 10px',
@@ -398,11 +428,11 @@ export function GraphicGeneratorModal({
               }}
             />
           </label>
-          <button className="welcome-close" onClick={onClose}>✕</button>
+          <button type="button" className="welcome-close" onClick={onClose} aria-label={t('graphics.frame.closeAriaLabel')}>✕</button>
           {searchQuery.trim() && (
             <div
               role="listbox"
-              aria-label="Search results"
+              aria-label={t('graphics.frame.searchResults')}
               style={{
                 flex: '1 1 100%',
                 maxHeight: '160px',
@@ -414,7 +444,7 @@ export function GraphicGeneratorModal({
               }}
             >
               {searchHits.length === 0 ? (
-                <div style={{ padding: '0.5rem', opacity: 0.75 }}>No matches</div>
+                <div style={{ padding: '0.5rem', opacity: 0.75 }}>{t('graphics.frame.noMatches')}</div>
               ) : (
                 searchHits.map((hit, i) => (
                   <button
@@ -450,9 +480,9 @@ export function GraphicGeneratorModal({
                 type="button"
                 className="toolbar-btn"
                 onClick={() => setMenuCollapsed(false)}
-                aria-label="Show graphics menu"
+                aria-label={t('graphics.frame.showMenu')}
                 aria-expanded={false}
-                title="Show graphics menu"
+                title={t('graphics.frame.showMenu')}
                 style={{ width: '100%', padding: '6px 0', textTransform: 'none' }}
               >
                 »
@@ -466,14 +496,14 @@ export function GraphicGeneratorModal({
                 className="toolbar-btn"
                 onClick={() => setMenuCollapsed(true)}
                 aria-expanded={true}
-                title="Hide this menu to make the drawing page bigger"
+                title={t('graphics.frame.hideMenuTitle')}
                 style={{ width: '100%', marginBottom: '0.75rem', padding: '4px 8px', textTransform: 'none', fontSize: '0.8rem' }}
               >
-                « Hide menu
+                « {t('graphics.frame.hideMenu')}
               </button>
             )}
             <section style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Math</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionMath')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {MATH_TOOLS.map(tool => (
                   <button
@@ -483,7 +513,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectMathTool(tool.id)}
                     style={navBtnStyle(section === 'math' && graphicType === tool.id)}
                   >
-                    {tool.label}
+                    {graphicsToolLabel(tool)}
                   </button>
                 ))}
                 <button
@@ -495,13 +525,13 @@ export function GraphicGeneratorModal({
                   }}
                   style={navBtnStyle(showingMathQuickShapes)}
                 >
-                  Quick shapes
+                  {t('graphics.frame.quickShapes')}
                 </button>
               </div>
             </section>
 
             <section style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Shapes</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionShapes')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {SHAPES_SECTION_CATEGORIES.map(cat => (
                   <button
@@ -511,7 +541,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectShapesCategory(cat)}
                     style={navBtnStyle(showingShapesCatalog && shapesCategory === cat)}
                   >
-                    {SHAPE_CATEGORY_LABELS[cat]}
+                    {shapeCategoryLabel(cat)}
                   </button>
                 ))}
                 <button
@@ -520,13 +550,13 @@ export function GraphicGeneratorModal({
                   onClick={selectCustomShape}
                   style={navBtnStyle(section === 'shapes' && graphicType === 'customShape')}
                 >
-                  Custom polygon
+                  {t('graphics.frame.customPolygon')}
                 </button>
               </div>
             </section>
 
             <section>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Drawing</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionDrawing')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {DRAWING_TOOLS.map(tool => (
                   <button
@@ -536,7 +566,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectDrawingTool(tool.id)}
                     style={navBtnStyle(section === 'drawing' && graphicType === tool.id)}
                   >
-                    {tool.label}
+                    {graphicsToolLabel(tool)}
                   </button>
                 ))}
               </div>
@@ -560,14 +590,14 @@ export function GraphicGeneratorModal({
               {/* Equation Input */}
               <div>
                 <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '6px' }} htmlFor="eq-input">
-                  Equation (in terms of x)
+                  {t('graphics.graphs.equationLabel')}
                 </label>
                 <input
                   id="eq-input"
                   type="text"
                   value={eqInput}
                   onChange={e => setEqInput(e.target.value)}
-                  placeholder="e.g. sin(x), x^2, 2x+3, sqrt(x)"
+                  placeholder={t('graphics.graphs.equationPlaceholder')}
                   aria-describedby="eq-input-hint"
                   style={{
                     width: '100%',
@@ -582,7 +612,7 @@ export function GraphicGeneratorModal({
                   }}
                 />
                 <p id="eq-input-hint" style={{ margin: '4px 0 0', fontSize: '0.8rem', opacity: 0.75 }}>
-                  Supports: sin, cos, tan, sqrt, abs, log, ln, exp, pi, e, ^, and more. Shortcuts like "sinx" and "2x" work.
+                  {t('graphics.graphs.equationHint')}
                 </p>
               </div>
 
@@ -602,16 +632,16 @@ export function GraphicGeneratorModal({
 
               {/* Range and grid controls */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <label>X Min: <input type="number" value={eqXMin} onChange={e => setEqXMin(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>X Max: <input type="number" value={eqXMax} onChange={e => setEqXMax(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Y Min (auto if empty): <input type="text" value={eqYMinManual} onChange={e => setEqYMinManual(e.target.value)} placeholder="auto" style={{ width: '80px' }} /></label>
-                <label>Y Max (auto if empty): <input type="text" value={eqYMaxManual} onChange={e => setEqYMaxManual(e.target.value)} placeholder="auto" style={{ width: '80px' }} /></label>
-                <label>X Tick Distance (0 = auto): <input type="number" min={0} step="any" value={eqXTick} onChange={e => setEqXTick(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Y Tick Distance (0 = auto): <input type="number" min={0} step="any" value={eqYTick} onChange={e => setEqYTick(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Grid Width (cells): <input type="number" min={5} max={80} value={eqCellsW} onChange={e => setEqCellsW(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Grid Height (lines): <input type="number" min={5} max={40} value={eqCellsH} onChange={e => setEqCellsH(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Sample Points: <input type="number" min={10} max={2000} value={eqSamples} onChange={e => setEqSamples(Number(e.target.value))} style={{ width: '80px' }} /></label>
-                <label>Title (optional): <input type="text" value={eqTitle} onChange={e => setEqTitle(e.target.value)} placeholder={`y = ${eqInput}`} style={{ width: '160px' }} /></label>
+                <label>{t('graphics.graphs.xMin')} <input type="number" value={eqXMin} onChange={e => setEqXMin(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.xMax')} <input type="number" value={eqXMax} onChange={e => setEqXMax(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.yMin')} <input type="text" value={eqYMinManual} onChange={e => setEqYMinManual(e.target.value)} placeholder={t('graphics.graphs.autoPlaceholder')} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.yMax')} <input type="text" value={eqYMaxManual} onChange={e => setEqYMaxManual(e.target.value)} placeholder={t('graphics.graphs.autoPlaceholder')} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.xTick')} <input type="number" min={0} step="any" value={eqXTick} onChange={e => setEqXTick(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.yTick')} <input type="number" min={0} step="any" value={eqYTick} onChange={e => setEqYTick(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.gridWidth')} <input type="number" min={5} max={80} value={eqCellsW} onChange={e => setEqCellsW(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.gridHeight')} <input type="number" min={5} max={40} value={eqCellsH} onChange={e => setEqCellsH(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.samplePoints')} <input type="number" min={10} max={2000} value={eqSamples} onChange={e => setEqSamples(Number(e.target.value))} style={{ width: '80px' }} /></label>
+                <label>{t('graphics.graphs.titleOptional')} <input type="text" value={eqTitle} onChange={e => setEqTitle(e.target.value)} placeholder={`y = ${eqInput}`} style={{ width: '160px' }} /></label>
               </div>
 
               {/* Preview */}
@@ -668,47 +698,47 @@ export function GraphicGeneratorModal({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               {graphicType === 'clock' && (
                 <>
-                  <label>Radius: <input type="number" value={clockRadius} onChange={e => setClockRadius(Number(e.target.value))} /></label>
-                  <label>Hours: <input type="number" value={clockHours} onChange={e => setClockHours(Number(e.target.value))} /></label>
-                  <label>Minutes: <input type="number" value={clockMinutes} onChange={e => setClockMinutes(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.clock.radius')} <input type="number" value={clockRadius} onChange={e => setClockRadius(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.clock.hours')} <input type="number" value={clockHours} onChange={e => setClockHours(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.clock.minutes')} <input type="number" value={clockMinutes} onChange={e => setClockMinutes(Number(e.target.value))} /></label>
                 </>
               )}
               {graphicType === 'fraction' && (
                 <>
-                  <label>Radius: <input type="number" value={fractionRadius} onChange={e => setFractionRadius(Number(e.target.value))} /></label>
-                  <label>Numerator: <input type="number" value={fractionNum} onChange={e => setFractionNum(Number(e.target.value))} /></label>
-                  <label>Denominator: <input type="number" value={fractionDen} onChange={e => setFractionDen(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.fraction.radius')} <input type="number" value={fractionRadius} onChange={e => setFractionRadius(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.fraction.numerator')} <input type="number" value={fractionNum} onChange={e => setFractionNum(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.fraction.denominator')} <input type="number" value={fractionDen} onChange={e => setFractionDen(Number(e.target.value))} /></label>
                 </>
               )}
               {graphicType === 'numberLine' && (
                 <>
-                  <label>Length: <input type="number" value={nlLength} onChange={e => setNlLength(Number(e.target.value))} /></label>
-                  <label>Start: <input type="number" value={nlStart} onChange={e => setNlStart(Number(e.target.value))} /></label>
-                  <label>End: <input type="number" value={nlEnd} onChange={e => setNlEnd(Number(e.target.value))} /></label>
-                  <label>Step: <input type="number" value={nlStep} onChange={e => setNlStep(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.numberLine.length')} <input type="number" value={nlLength} onChange={e => setNlLength(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.numberLine.start')} <input type="number" value={nlStart} onChange={e => setNlStart(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.numberLine.end')} <input type="number" value={nlEnd} onChange={e => setNlEnd(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.numberLine.step')} <input type="number" value={nlStep} onChange={e => setNlStep(Number(e.target.value))} /></label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <input type="checkbox" checked={nlVertical} onChange={e => setNlVertical(e.target.checked)} /> Vertical
+                    <input type="checkbox" checked={nlVertical} onChange={e => setNlVertical(e.target.checked)} /> {t('graphics.shapes.numberLine.vertical')}
                   </label>
                 </>
               )}
               {graphicType === 'base10' && (
                 <>
-                  <label>Hundreds: <input type="number" value={b10Hundreds} onChange={e => setB10Hundreds(Number(e.target.value))} /></label>
-                  <label>Tens: <input type="number" value={b10Tens} onChange={e => setB10Tens(Number(e.target.value))} /></label>
-                  <label>Ones: <input type="number" value={b10Ones} onChange={e => setB10Ones(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.base10.hundreds')} <input type="number" value={b10Hundreds} onChange={e => setB10Hundreds(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.base10.tens')} <input type="number" value={b10Tens} onChange={e => setB10Tens(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.base10.ones')} <input type="number" value={b10Ones} onChange={e => setB10Ones(Number(e.target.value))} /></label>
                 </>
               )}
               {graphicType === 'manipulatives' && (
                 <>
-                  <label>Rows: <input type="number" value={manRows} onChange={e => setManRows(Number(e.target.value))} /></label>
-                  <label>Columns: <input type="number" value={manCols} onChange={e => setManCols(Number(e.target.value))} /></label>
-                  <label>Spacing: <input type="number" value={manSpacing} onChange={e => setManSpacing(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.manipulatives.rows')} <input type="number" value={manRows} onChange={e => setManRows(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.manipulatives.columns')} <input type="number" value={manCols} onChange={e => setManCols(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.manipulatives.spacing')} <input type="number" value={manSpacing} onChange={e => setManSpacing(Number(e.target.value))} /></label>
                 </>
               )}
               {graphicType === 'multiplicationChart' && (
                 <>
                   <label>
-                    From:{' '}
+                    {t('graphics.multiplicationChart.from')}{' '}
                     <input
                       type="number"
                       min={MULTIPLICATION_CHART_LIMITS.minFactor}
@@ -719,7 +749,7 @@ export function GraphicGeneratorModal({
                     />
                   </label>
                   <label>
-                    Through:{' '}
+                    {t('graphics.multiplicationChart.through')}{' '}
                     <input
                       type="number"
                       min={MULTIPLICATION_CHART_LIMITS.minFactor}
@@ -730,11 +760,11 @@ export function GraphicGeneratorModal({
                     />
                   </label>
                   <fieldset style={{ gridColumn: '1 / -1', border: '1px solid var(--border-color)', borderRadius: '4px', padding: '12px' }}>
-                    <legend style={{ fontSize: '0.85rem', padding: '0 6px' }}>Math code</legend>
+                    <legend style={{ fontSize: '0.85rem', padding: '0 6px' }}>{t('graphics.multiplicationChart.mathCode')}</legend>
                     <p style={{ fontSize: '0.82rem', marginTop: 0, marginBottom: '10px', opacity: 0.9 }}>
-                      Numbers in the chart use this code. The choice is saved with the document.
+                      {t('graphics.multiplicationChart.mathCodeHint')}
                     </p>
-                    <div role="radiogroup" aria-label="Math code">
+                    <div role="radiogroup" aria-label={t('graphics.multiplicationChart.mathCode')}>
                       <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
                         <input
                           type="radio"
@@ -742,7 +772,7 @@ export function GraphicGeneratorModal({
                           checked={mathCode === 'nemeth'}
                           onChange={() => onMathCodeChange('nemeth')}
                         />
-                        <span>Nemeth (lower-cell digits)</span>
+                        <span>{t('graphics.multiplicationChart.nemeth')}</span>
                       </label>
                       <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
                         <input
@@ -751,12 +781,12 @@ export function GraphicGeneratorModal({
                           checked={mathCode === 'ueb'}
                           onChange={() => onMathCodeChange('ueb')}
                         />
-                        <span>UEB (upper-cell digits)</span>
+                        <span>{t('graphics.multiplicationChart.ueb')}</span>
                       </label>
                     </div>
                   </fieldset>
                   <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: '0.85rem', opacity: 0.85 }}>
-                    Follow a row factor across and a column factor down. A wide chart stacks into strips that fit the current line length, and each strip repeats the row factors.
+                    {t('graphics.multiplicationChart.howToUse')}
                   </p>
                 </>
               )}
@@ -765,12 +795,16 @@ export function GraphicGeneratorModal({
                   <div style={{ gridColumn: '1 / -1' }}>
                     <div style={{ fontWeight: 700, marginBottom: '0.5rem' }}>
                       {showingMathQuickShapes
-                        ? 'Math · Quick shapes'
-                        : `Shapes · ${SHAPE_CATEGORY_LABELS[shapesCategory]}`}
+                        ? t('graphics.catalogChips.mathQuickShapesHeading')
+                        : t('graphics.catalogChips.shape', { category: shapeCategoryLabel(shapesCategory) })}
                     </div>
                     <div
                       role="listbox"
-                      aria-label={showingMathQuickShapes ? 'Math quick shapes' : `${SHAPE_CATEGORY_LABELS[shapesCategory]} shapes`}
+                      aria-label={
+                        showingMathQuickShapes
+                          ? t('graphics.catalogChips.mathQuickShapesList')
+                          : t('graphics.catalogChips.categoryShapesList', { category: shapeCategoryLabel(shapesCategory) })
+                      }
                       style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
@@ -789,18 +823,18 @@ export function GraphicGeneratorModal({
                             onClick={() => setInventoryShape(shape.kind)}
                             style={{ textTransform: 'none', textAlign: 'center', padding: '0.45rem 0.35rem' }}
                           >
-                            {shape.shortLabel}
+                            {shapeShortLabel(shape.kind)}
                           </button>
                         );
                       })}
                     </div>
                     <div style={{ marginTop: '0.5rem', fontSize: '0.85rem', opacity: 0.8 }}>
-                      Selected: {getShapeEntry(inventoryShape)?.label ?? inventoryShape}
-                      {getShapeEntry(inventoryShape) ? ` · ${SHAPE_CATEGORY_LABELS[getShapeEntry(inventoryShape)!.category]}` : ''}
+                      {t('graphics.tactile.selectedShape', { label: shapeLabel(inventoryShape) })}
+                      {getShapeEntry(inventoryShape) ? ` · ${shapeCategoryLabel(getShapeEntry(inventoryShape)!.category)}` : ''}
                     </div>
                   </div>
                   <label>
-                    Size (radius in dots):{' '}
+                    {t('graphics.shapes.inventory.sizeRadius')}{' '}
                     <input
                       type="number"
                       min={1}
@@ -814,7 +848,7 @@ export function GraphicGeneratorModal({
                       checked={inventoryFilled}
                       onChange={e => setInventoryFilled(e.target.checked)}
                     />{' '}
-                    Filled (solid)
+                    {t('graphics.shapes.inventory.filled')}
                   </label>
                   {getShapeEntry(inventoryShape)?.description && (
                     <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -823,14 +857,14 @@ export function GraphicGeneratorModal({
                         checked={inventoryIncludeDescription}
                         onChange={e => setInventoryIncludeDescription(e.target.checked)}
                       />{' '}
-                      Include description text
+                      {t('graphics.shapes.inventory.includeDescription')}
                     </label>
                   )}
                   {inventoryShape === 'cross' && (
                     <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', borderTop: '1px dashed var(--border-color)', paddingTop: '1rem', marginTop: '0.5rem' }}>
-                      <h4 style={{ gridColumn: '1 / -1', margin: '0 0 0.5rem 0' }}>Cross Parameters</h4>
+                      <h4 style={{ gridColumn: '1 / -1', margin: '0 0 0.5rem 0' }}>{t('graphics.shapes.inventory.crossParams.heading')}</h4>
                       <label>
-                        Horizontal Bar Length (dots):{' '}
+                        {t('graphics.shapes.inventory.crossParams.hBarLength')}{' '}
                         <input
                           type="number"
                           min={2}
@@ -839,7 +873,7 @@ export function GraphicGeneratorModal({
                         />
                       </label>
                       <label>
-                        Vertical Bar Thickness (dots):{' '}
+                        {t('graphics.shapes.inventory.crossParams.vBarThickness')}{' '}
                         <input
                           type="number"
                           min={1}
@@ -848,7 +882,7 @@ export function GraphicGeneratorModal({
                         />
                       </label>
                       <label>
-                        Horizontal Bar Thickness (dots):{' '}
+                        {t('graphics.shapes.inventory.crossParams.hBarThickness')}{' '}
                         <input
                           type="number"
                           min={1}
@@ -857,7 +891,7 @@ export function GraphicGeneratorModal({
                         />
                       </label>
                       <label>
-                        Crossbar Height Ratio (0.1 - 0.9):{' '}
+                        {t('graphics.shapes.inventory.crossParams.crossbarRatio')}{' '}
                         <input
                           type="number"
                           step={0.05}
@@ -874,7 +908,7 @@ export function GraphicGeneratorModal({
               {graphicType === 'customShape' && (
                 <>
                   <label>
-                    Size (radius in dots):{' '}
+                    {t('graphics.shapes.custom.sizeRadius')}{' '}
                     <input
                       type="number"
                       min={1}
@@ -882,26 +916,26 @@ export function GraphicGeneratorModal({
                       onChange={e => setCustomSize(Number(e.target.value))}
                     />
                   </label>
-                  <label>Sides: <input type="number" min={3} value={customSides} onChange={e => setCustomSides(Number(e.target.value))} /></label>
-                  <label>Rotation (degrees): <input type="number" value={customAngle} onChange={e => setCustomAngle(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.custom.sides')} <input type="number" min={3} value={customSides} onChange={e => setCustomSides(Number(e.target.value))} /></label>
+                  <label>{t('graphics.shapes.custom.rotation')} <input type="number" value={customAngle} onChange={e => setCustomAngle(Number(e.target.value))} /></label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <input
                       type="checkbox"
                       checked={customFilled}
                       onChange={e => setCustomFilled(e.target.checked)}
                     />{' '}
-                    Filled (solid)
+                    {t('graphics.shapes.custom.filled')}
                   </label>
                 </>
               )}
               {graphicType === 'raisedPrintText' && (
                 <>
-                  {fontLoading && <div style={{ gridColumn: '1 / -1', color: 'var(--text-muted)' }}>Loading print font...</div>}
-                  {fontError && <div style={{ gridColumn: '1 / -1', color: '#e55' }}>Error: {fontError}</div>}
+                  {fontLoading && <div style={{ gridColumn: '1 / -1', color: 'var(--text-muted)' }}>{t('graphics.shapes.raisedPrint.loadingFont')}</div>}
+                  {fontError && <div style={{ gridColumn: '1 / -1', color: '#e55' }}>{t('graphics.shapes.raisedPrint.errorPrefix', { message: fontError })}</div>}
                   {!fontLoading && !fontError && (
                     <>
                       <label style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        Print Text:
+                        {t('graphics.shapes.raisedPrint.printText')}
                         <input
                           type="text"
                           value={printText}
@@ -916,7 +950,7 @@ export function GraphicGeneratorModal({
                         />
                       </label>
                       <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        Font Size (dots height):
+                        {t('graphics.shapes.raisedPrint.fontSize')}
                         <input
                           type="number"
                           min={6}
@@ -933,7 +967,7 @@ export function GraphicGeneratorModal({
                         />
                       </label>
                       <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        Letter Style:
+                        {t('graphics.shapes.raisedPrint.letterStyle')}
                         <select
                           value={printLetterType}
                           onChange={e => setPrintLetterType(e.target.value as 'bubble' | 'thin')}
@@ -945,8 +979,8 @@ export function GraphicGeneratorModal({
                             borderRadius: '4px',
                           }}
                         >
-                          <option value="bubble">Thick Bubble Letters</option>
-                          <option value="thin">Thin Letters (Single Stroke)</option>
+                          <option value="bubble">{t('graphics.shapes.raisedPrint.thickBubble')}</option>
+                          <option value="thin">{t('graphics.shapes.raisedPrint.thinSingleStroke')}</option>
                         </select>
                       </label>
                       <label
@@ -965,7 +999,7 @@ export function GraphicGeneratorModal({
                           disabled={printLetterType === 'thin'}
                           onChange={e => setPrintTextFilled(e.target.checked)}
                         />
-                        Filled (Solid block letters)
+                        {t('graphics.shapes.raisedPrint.filledSolid')}
                       </label>
                     </>
                   )}
@@ -1018,13 +1052,13 @@ export function GraphicGeneratorModal({
             className="welcome-footer"
             style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
           >
-            <button className="welcome-btn-secondary" onClick={onClose}>Cancel</button>
+            <button className="welcome-btn-secondary" onClick={onClose}>{t('graphics.cancel')}</button>
             <button
               className="welcome-btn-primary"
               onClick={handleInsert}
               disabled={!preview.brf || (graphicType === 'graph' && !!graphPreview?.error)}
             >
-              Insert Graphic
+              {t('graphics.insert')}
             </button>
           </footer>
         )}

@@ -65,6 +65,17 @@ export function TableEditorModal({
     primaryBtnRef.current?.focus();
   }, []);
 
+  // ESC closes the dialog (ignored while a nested dialog is on top).
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelectorAll('[role="dialog"][aria-modal="true"]').length > 1) return;
+      onClose();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
   const rowCount = spec.cells.length;
   const colCount = rowCount > 0 ? spec.cells[0].length : 0;
 
@@ -312,6 +323,9 @@ export function TableEditorModal({
     <div className="welcome-overlay" onClick={onClose} aria-label={t('tableEditor.ariaLabel')}>
       <div
         className="welcome-modal table-editor-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="table-editor-title"
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '960px',
@@ -322,7 +336,7 @@ export function TableEditorModal({
         }}
       >
         <header className="welcome-header">
-          <h2>{t('tableEditor.title')}</h2>
+          <h2 id="table-editor-title">{t('tableEditor.title')}</h2>
           <button
             type="button"
             className="welcome-close"

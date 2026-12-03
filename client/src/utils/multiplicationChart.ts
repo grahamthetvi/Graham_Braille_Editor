@@ -10,6 +10,7 @@
 
 import type { GraphicResult } from './graphicBraille';
 import type { MathCode } from './mathBraille';
+import i18n from '../i18n';
 
 export const MULTIPLICATION_CHART_LIMITS = {
   minFactor: 0,
@@ -96,13 +97,13 @@ export function validateMultiplicationChart(from: number, to: number): Multiplic
   const errors: string[] = [];
   const { minFactor, maxFactor } = MULTIPLICATION_CHART_LIMITS;
   if (!Number.isInteger(from) || !Number.isInteger(to)) {
-    errors.push('Enter whole-number factors.');
+    errors.push(i18n.t('graphics.multiplicationChart.errors.wholeNumbers'));
   } else {
     if (from < minFactor || from > maxFactor || to < minFactor || to > maxFactor) {
-      errors.push(`Factors must be from ${minFactor} through ${maxFactor}.`);
+      errors.push(i18n.t('graphics.multiplicationChart.errors.range', { min: minFactor, max: maxFactor }));
     }
     if (from > to) {
-      errors.push('The first factor must be less than or equal to the last factor.');
+      errors.push(i18n.t('graphics.multiplicationChart.errors.order'));
     }
   }
   return { ok: errors.length === 0, errors };
@@ -169,7 +170,9 @@ function contentLine(cells: string[], widths: number[]): string {
 function columnRangeLabel(axis: number[], indices: number[]): string {
   const first = axis[indices[0] ?? 0] ?? 0;
   const last = axis[indices[indices.length - 1] ?? 0] ?? first;
-  return first === last ? String(first) : `${first} through ${last}`;
+  return first === last
+    ? String(first)
+    : i18n.t('graphics.multiplicationChart.summary.columnRange', { first, last });
 }
 
 export function generateMultiplicationChart(options: MultiplicationChartOptions): GraphicResult {
@@ -224,25 +227,30 @@ export function generateMultiplicationChart(options: MultiplicationChartOptions)
   const brf = blocks.join('\n\n');
   const totalLines = brf.length === 0 ? 0 : brf.split('\n').length;
   const summaryLines = [
-    `Multiplication chart from ${from} through ${to} (${mathCodeLabel(mathCode)}).`,
-    'The left column is the row factor and the top row is the column factor. The cell where they meet is the product.',
-    'Each number begins with a numeric indicator. Shorter numbers sit to the right so the ones place lines up, and a blank cell separates each number from the next vertical line.',
-    'Horizontal lines use dots 2 and 5. Vertical lines use dots 1, 2, and 3.',
+    i18n.t('graphics.multiplicationChart.summary.title', { from, to, code: mathCodeLabel(mathCode) }),
+    i18n.t('graphics.multiplicationChart.summary.howToRead'),
+    i18n.t('graphics.multiplicationChart.summary.numberLayout'),
+    i18n.t('graphics.multiplicationChart.summary.ruleDots'),
   ];
   if (strips.length > 1) {
     summaryLines.push(
-      `The chart is stacked in ${strips.length} strips so each strip fits in ${cellsPerRow} cells. Row factors repeat on every strip.`,
+      i18n.t('graphics.multiplicationChart.summary.stacked', { strips: strips.length, cells: cellsPerRow }),
     );
     strips.forEach((indices, index) => {
-      summaryLines.push(`Strip ${index + 1}: columns ${columnRangeLabel(axis, indices)}.`);
+      summaryLines.push(
+        i18n.t('graphics.multiplicationChart.summary.strip', {
+          number: index + 1,
+          columns: columnRangeLabel(axis, indices),
+        }),
+      );
     });
   }
-  summaryLines.push(`Size: ${widest} cells wide by ${totalLines} lines.`);
+  summaryLines.push(i18n.t('graphics.multiplicationChart.summary.size', { width: widest, lines: totalLines }));
   if (widest > cellsPerRow) {
-    summaryLines.push(`Emboss each strip on a line of at least ${widest} cells.`);
+    summaryLines.push(i18n.t('graphics.multiplicationChart.summary.embossWidth', { width: widest }));
   }
   if (linesPerPage !== undefined && totalLines > linesPerPage) {
-    summaryLines.push(`The chart continues past one ${linesPerPage}-line page.`);
+    summaryLines.push(i18n.t('graphics.multiplicationChart.summary.continues', { lines: linesPerPage }));
   }
 
   return { brf, summary: summaryLines.join('\n') };
