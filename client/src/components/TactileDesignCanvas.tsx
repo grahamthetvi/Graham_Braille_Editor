@@ -7,9 +7,11 @@ import {
   type InventoryShapeKind,
 } from '../utils/graphicBraille';
 import {
-  SHAPE_CATEGORY_LABELS,
   SHAPES_SECTION_CATEGORIES,
   getShapeEntry,
+  shapeCategoryLabel,
+  shapeLabel,
+  shapeShortLabel,
   shapesInCategory,
   type ShapeCatalogCategory,
 } from '../utils/shapeCatalog';
@@ -1548,7 +1550,7 @@ export function TactileDesignCanvas({
                     }}
                     style={{ padding: '2px 8px', fontSize: '0.75rem', textTransform: 'none' }}
                   >
-                    {SHAPE_CATEGORY_LABELS[cat]}
+                    {shapeCategoryLabel(cat)}
                   </button>
                 ))}
               </div>
@@ -1583,17 +1585,17 @@ export function TactileDesignCanvas({
                       }}
                       style={{ textTransform: 'none', textAlign: 'center', padding: '0.4rem 0.3rem', fontSize: '0.75rem' }}
                     >
-                      {shape.shortLabel}
+                      {shapeShortLabel(shape.kind)}
                     </button>
                   );
                 })}
               </div>
               <div style={{ fontSize: '0.75rem', opacity: 0.85 }}>
                 {t('graphics.tactile.selectedShape', {
-                  label: getShapeEntry(stampShape)?.label ?? stampShape,
+                  label: shapeLabel(stampShape),
                 })}
                 {getShapeEntry(stampShape)
-                  ? ` · ${SHAPE_CATEGORY_LABELS[getShapeEntry(stampShape)!.category]}`
+                  ? ` · ${shapeCategoryLabel(getShapeEntry(stampShape)!.category)}`
                   : ''}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>

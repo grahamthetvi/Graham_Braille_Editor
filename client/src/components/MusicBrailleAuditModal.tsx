@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   auditMusicBraille,
   diffBrfLines,
@@ -26,21 +28,16 @@ interface MusicBrailleAuditModalProps {
   onJumpToChar?: (charIndex: number) => void;
 }
 
-const PROGRESS_LABELS: Record<Exclude<AuditProgressStep, 'idle' | 'done' | 'error'>, string> = {
-  math: 'Checking measure math against time signature…',
-  octave: 'Checking octave marks on leaps of a fourth or larger…',
-  corruption: 'Scanning for garbled ASCII artifacts…',
-  hands: 'Verifying Right Hand / Left Hand bar-over-bar alignment…',
-};
-
-const ISSUE_TYPE_LABEL: Record<AuditIssue['issueType'], string> = {
-  measure_imbalance: 'Measure math',
-  missing_octave: 'Missing octave',
-  corruption: 'Corruption',
-  hand_alignment: 'Hand alignment',
-  accidental_scope: 'Accidental scope',
-  info: 'Info',
-};
+/** Finding text in the UI language; the English description stays in the AI payload. */
+function issueDescription(issue: AuditIssue, t: TFunction): string {
+  if (!issue.messageKey) return issue.description;
+  const params: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(issue.messageParams ?? {})) {
+    if (name.endsWith('Key') && typeof value === 'string') params[name.slice(0, -3)] = t(value);
+    else params[name] = value;
+  }
+  return t(issue.messageKey, { ...params, defaultValue: issue.description });
+}
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -77,6 +74,7 @@ export function MusicBrailleAuditModal({
   onApplyFixes,
   onJumpToChar,
 }: MusicBrailleAuditModalProps) {
+  const { t } = useTranslation();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState<AuditProgressStep>('idle');
   const [result, setResult] = useState<MusicBrailleAuditResult | null>(null);
@@ -84,7 +82,10 @@ export function MusicBrailleAuditModal({
   const [aiPaste, setAiPaste] = useState('');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [applyStatus, setApplyStatus] = useState<'idle' | 'applied'>('idle');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  /** Translation key for an error, or null; raw messages (unexpected exceptions) go in errorDetail. */
+  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  const errorMessage = errorDetail ?? (errorKey ? t(errorKey) : null);
 
   useEffect(() => {
     closeBtnRef.current?.focus();
@@ -111,7 +112,7 @@ export function MusicBrailleAuditModal({
     async function run() {
       try {
         if (!brfText.trim()) {
-          setErrorMessage('No Music Braille BRF is loaded in the editor.');
+          setErrorKey('musicAudit.errors.noBrf');
           setStep('error');
           return;
         }
@@ -127,7 +128,8 @@ export function MusicBrailleAuditModal({
         setStep('done');
       } catch (err) {
         if (cancelled) return;
-        setErrorMessage(err instanceof Error ? err.message : 'Audit failed.');
+        if (err instanceof Error && err.message) setErrorDetail(err.message);
+        else setErrorKey('musicAudit.errors.failed');
         setStep('error');
       }
     }
@@ -162,9 +164,8 @@ export function MusicBrailleAuditModal({
       setProposedBrf(extracted);
       setApplyStatus('idle');
     } else {
-      setErrorMessage(
-        'Could not find a corrected BRF block in the pasted response. Use --- BEGIN BRF --- fences or a ```brf code block.',
-      );
+      setErrorDetail(null);
+      setErrorKey('musicAudit.errors.noBrfInPaste');
     }
   }
 
@@ -190,7 +191,6 @@ export function MusicBrailleAuditModal({
     <div
       className="welcome-overlay music-braille-audit-overlay"
       onClick={onClose}
-      aria-label="Close Music BRF audit"
     >
       <div
         className="welcome-modal music-braille-audit-modal"
@@ -200,12 +200,12 @@ export function MusicBrailleAuditModal({
         onClick={(e) => e.stopPropagation()}
       >
         <header className="welcome-header">
-          <h2 id="music-braille-audit-title">Audit Music BRF</h2>
+          <h2 id="music-braille-audit-title">{t('musicAudit.title')}</h2>
           <button
             ref={closeBtnRef}
             className="welcome-close"
             onClick={onClose}
-            aria-label="Close Music BRF audit"
+            aria-label={t('musicAudit.closeAriaLabel')}
             type="button"
           >
             ✕
@@ -216,16 +216,17 @@ export function MusicBrailleAuditModal({
           <section className="music-braille-audit-progress" aria-live="polite">
             <div className="music-braille-audit-progress-label">
               {step === 'done'
-                ? 'Local audit complete. Review findings or send the AI payload for a specialist pass.'
+                ? t('musicAudit.progress.done')
                 : step === 'error'
-                  ? errorMessage ?? 'Audit error'
+                  ? errorMessage ?? t('musicAudit.errors.generic')
                   : step === 'idle'
-                    ? 'Starting audit…'
-                    : PROGRESS_LABELS[step]}
+                    ? t('musicAudit.progress.starting')
+                    : t(`musicAudit.progress.${step}`)}
             </div>
             <div
               className="music-braille-audit-progress-bar"
               role="progressbar"
+              aria-label={t('musicAudit.progress.label')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={progressPct}
@@ -241,11 +242,16 @@ export function MusicBrailleAuditModal({
             <>
               <section className="music-braille-audit-summary">
                 <p>
-                  <strong>{result.criticalCount}</strong> critical ·{' '}
-                  <strong>{result.warningCount}</strong> warning ·{' '}
-                  {result.score.totalMeasures} measures · meter{' '}
-                  {result.score.timeSignature.beatsPerMeasure}/
-                  {result.score.timeSignature.beatUnit}
+                  <Trans
+                    i18nKey="musicAudit.summary"
+                    values={{
+                      critical: result.criticalCount,
+                      warning: result.warningCount,
+                      measures: result.score.totalMeasures,
+                      meter: `${result.score.timeSignature.beatsPerMeasure}/${result.score.timeSignature.beatUnit}`,
+                    }}
+                    components={{ strong: <strong /> }}
+                  />
                 </p>
                 <div className="music-braille-audit-actions">
                   <button
@@ -254,10 +260,10 @@ export function MusicBrailleAuditModal({
                     onClick={() => void handleCopyPayload()}
                   >
                     {copyStatus === 'copied'
-                      ? 'Copied AI payload'
+                      ? t('musicAudit.copied')
                       : copyStatus === 'failed'
-                        ? 'Copy failed'
-                        : 'Copy AI audit payload'}
+                        ? t('musicAudit.copyFailed')
+                        : t('musicAudit.copyPayload')}
                   </button>
                   <button
                     type="button"
@@ -265,31 +271,30 @@ export function MusicBrailleAuditModal({
                     onClick={handleApply}
                     disabled={!proposedBrf?.trim() || proposedBrf === result.asciiBrf}
                   >
-                    {applyStatus === 'applied' ? 'Applied' : 'Apply Fixes'}
+                    {applyStatus === 'applied' ? t('musicAudit.applied') : t('musicAudit.apply')}
                   </button>
                 </div>
               </section>
 
               <section aria-labelledby="audit-issues-heading">
-                <h3 id="audit-issues-heading">Measure-by-measure findings</h3>
+                <h3 id="audit-issues-heading">{t('musicAudit.findingsHeading')}</h3>
                 {tableIssues.length === 0 ? (
                   <p className="music-braille-audit-empty">
-                    No critical structural issues detected by the local linter.
-                    Copy the AI payload for a deeper specialist review.
+                    {t('musicAudit.noIssues')}
                   </p>
                 ) : (
                   <>
                     <p className="music-braille-audit-hint">
-                      Click a finding with a known location to jump to that cell in the editor.
+                      {t('musicAudit.jumpHint')}
                     </p>
                     <div className="music-braille-audit-table-wrap">
                       <table className="music-braille-audit-table">
                         <thead>
                           <tr>
-                            <th scope="col">Measure</th>
-                            <th scope="col">Error type</th>
-                            <th scope="col">Severity</th>
-                            <th scope="col">Description</th>
+                            <th scope="col">{t('musicAudit.columns.measure')}</th>
+                            <th scope="col">{t('musicAudit.columns.type')}</th>
+                            <th scope="col">{t('musicAudit.columns.severity')}</th>
+                            <th scope="col">{t('musicAudit.columns.description')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -306,9 +311,11 @@ export function MusicBrailleAuditModal({
                                 role={canJump ? 'button' : undefined}
                                 aria-label={
                                   canJump
-                                    ? `Jump to ${ISSUE_TYPE_LABEL[issue.issueType]} in measure ${
-                                        issue.measure ?? 'unknown'
-                                      }`
+                                    ? t('musicAudit.jumpAriaLabel', {
+                                        type: t(`musicAudit.issueTypes.${issue.issueType}`),
+                                        measure: issue.measure ?? t('musicAudit.unknownMeasure'),
+                                        description: issueDescription(issue, t),
+                                      })
                                     : undefined
                                 }
                                 onClick={() => handleJumpToIssue(issue)}
@@ -321,9 +328,9 @@ export function MusicBrailleAuditModal({
                                 }}
                               >
                                 <td>{issue.measure ?? '—'}</td>
-                                <td>{ISSUE_TYPE_LABEL[issue.issueType]}</td>
-                                <td>{issue.severity}</td>
-                                <td>{issue.description}</td>
+                                <td>{t(`musicAudit.issueTypes.${issue.issueType}`)}</td>
+                                <td>{t(`musicAudit.severity.${issue.severity}`)}</td>
+                                <td>{issueDescription(issue, t)}</td>
                               </tr>
                             );
                           })}
@@ -335,17 +342,16 @@ export function MusicBrailleAuditModal({
               </section>
 
               <section aria-labelledby="audit-diff-heading">
-                <h3 id="audit-diff-heading">Proposed BRF corrections</h3>
+                <h3 id="audit-diff-heading">{t('musicAudit.diffHeading')}</h3>
                 {diffLines.length === 0 ? (
                   <p className="music-braille-audit-empty">
-                    No local auto-fixes available yet. Paste an AI response below
-                    to preview a corrected BRF diff.
+                    {t('musicAudit.noDiff')}
                   </p>
                 ) : (
                   <pre
                     className="music-braille-audit-diff"
                     tabIndex={0}
-                    aria-label="BRF visual diff"
+                    aria-label={t('musicAudit.diffAriaLabel')}
                   >
                     {diffLines.map((line, idx) => (
                       <div
@@ -365,24 +371,22 @@ export function MusicBrailleAuditModal({
               </section>
 
               <section aria-labelledby="audit-paste-heading">
-                <h3 id="audit-paste-heading">Paste AI response</h3>
+                <h3 id="audit-paste-heading">{t('musicAudit.pasteHeading')}</h3>
                 <p className="music-braille-audit-hint">
-                  After running the copied payload in an external AI chat, paste
-                  the reply here. Corrected BRF should be inside{' '}
-                  <code>--- BEGIN BRF ---</code> fences or a{' '}
-                  <code>```brf</code> block.
+                  <Trans i18nKey="musicAudit.pasteHint" components={{ code: <code /> }} />
                 </p>
                 <textarea
                   className="music-braille-audit-paste"
                   value={aiPaste}
                   onChange={(e) => {
                     setAiPaste(e.target.value);
-                    setErrorMessage(null);
+                    setErrorKey(null);
+                    setErrorDetail(null);
                   }}
                   rows={6}
                   spellCheck={false}
-                  aria-label="Paste AI audit response"
-                  placeholder="Paste the AI auditor response…"
+                  aria-label={t('musicAudit.pasteAriaLabel')}
+                  placeholder={t('musicAudit.pastePlaceholder')}
                 />
                 <div className="music-braille-audit-actions">
                   <button
@@ -391,7 +395,7 @@ export function MusicBrailleAuditModal({
                     onClick={handleParseAiPaste}
                     disabled={!aiPaste.trim()}
                   >
-                    Load corrected BRF from paste
+                    {t('musicAudit.loadFromPaste')}
                   </button>
                 </div>
                 {errorMessage && step === 'done' ? (
@@ -406,7 +410,7 @@ export function MusicBrailleAuditModal({
 
         <footer className="welcome-footer music-braille-audit-footer">
           <button type="button" className="toolbar-btn" onClick={onClose}>
-            Close
+            {t('musicAudit.close')}
           </button>
         </footer>
       </div>

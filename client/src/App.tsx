@@ -1729,11 +1729,10 @@ export default function App() {
                   className={`toolbar-btn${showMusicBrailleGuide ? ' toolbar-btn--active' : ''}`}
                   onClick={() => setShowMusicBrailleGuide(true)}
                   disabled={isPerkinsMode}
-                  title="Recommended workflow for Music Braille using MuseScore and Sao Mai Braille"
-                  aria-label="Open Music Braille recommendation guide"
-                  aria-expanded={showMusicBrailleGuide}
+                  title={t('app.tools.musicGuide.title')}
+                  aria-haspopup="dialog"
                 >
-                  Music Braille Guide
+                  {t('app.tools.musicGuide.label')}
                 </button>
 
                 <button
@@ -1816,11 +1815,10 @@ export default function App() {
                 <button
                   className="toolbar-btn guide-btn"
                   onClick={() => setShowMusicBrailleGuide(true)}
-                  aria-label="Open Music Braille recommendation guide"
-                  title="Recommended MuseScore and Sao Mai Braille workflow for Music Braille"
-                  aria-expanded={showMusicBrailleGuide}
+                  title={t('app.tools.musicGuide.title')}
+                  aria-haspopup="dialog"
                 >
-                  Music Braille Guide
+                  {t('app.tools.musicGuide.label')}
                 </button>
 
                 <button

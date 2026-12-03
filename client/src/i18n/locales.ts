@@ -121,6 +121,8 @@ export function readStoredAutoPairTable(): boolean {
 }
 
 export function applyDocumentLocale(id: UiLocaleId): void {
+  // No document when shared code (graphics summaries, music audit) runs in unit tests.
+  if (typeof document === 'undefined') return;
   const locale = getUiLocale(id);
   document.documentElement.lang = locale.htmlLang;
   document.documentElement.dir = locale.dir;

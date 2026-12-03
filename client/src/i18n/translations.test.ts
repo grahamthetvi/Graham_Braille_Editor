@@ -22,6 +22,8 @@ function flatten(tree: Tree, prefix = '', out: Record<string, string> = {}): Rec
 }
 
 const placeholders = (s: string) => (s.match(/\{\{\s*\w+\s*\}\}/g) ?? []).map((p) => p.replace(/\s/g, '')).sort();
+/** Formatting tags such as <strong> and <a> that the app turns into bold text or links. */
+const tags = (s: string) => (s.match(/<\/?(strong|code|kbd|a)>/g) ?? []).sort();
 
 const english = flatten(en);
 const locales: Record<string, Tree> = { ar, de, es, fr, pt, ru, ur, zh };
@@ -45,6 +47,14 @@ describe.each(Object.entries(locales))('%s translations', (_lang, tree) => {
     const mismatched = Object.keys(english).filter((key) => {
       const value = lookup(strings, key);
       return value !== undefined && placeholders(value).join() !== placeholders(english[key]).join();
+    });
+    expect(mismatched).toEqual([]);
+  });
+
+  it('keeps every formatting tag such as <strong> or <a> from English', () => {
+    const mismatched = Object.keys(english).filter((key) => {
+      const value = lookup(strings, key);
+      return value !== undefined && tags(value).join() !== tags(english[key]).join();
     });
     expect(mismatched).toEqual([]);
   });

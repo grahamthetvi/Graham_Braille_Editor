@@ -202,6 +202,10 @@
         "label": "用 Python 生成 Word",
         "title": "用 Python（python-docx）生成 Word .docx，包括由 Gemini 编写的脚本",
         "ariaLabel": "打开用 Python 生成 Word 文档"
+      },
+      "musicGuide": {
+        "label": "盲文乐谱指南",
+        "title": "使用 MuseScore 和 Sao Mai Braille 制作盲文乐谱的推荐流程"
       }
     },
     "help": {
@@ -656,10 +660,10 @@
     "closeButton": "关闭"
   },
   "errorBoundary": {
-    "heading": "🚨 应用程序崩溃",
+    "heading": "应用程序崩溃",
     "message": "非常抱歉，盲文编辑器遇到了意外错误。别担心，您的工作可能仍然安全。",
     "reload": "重新加载应用程序",
-    "reportButton": "📧 报告给开发者",
+    "reportButton": "报告给开发者",
     "mailto": {
       "subject": "Graham Braille Editor 崩溃报告",
       "bodyTemplate": "请描述崩溃前您正在进行的操作：\n\n\n--- 崩溃详情 ---\n错误：{{error}}\n\n堆栈跟踪：\n{{stack}}"
@@ -1153,7 +1157,8 @@
           "vBarThickness": "竖条粗细（点数）：",
           "hBarThickness": "横条粗细（点数）：",
           "crossbarRatio": "横条高度比例（0.1 - 0.9）："
-        }
+        },
+        "includeDescription": "包含说明文字"
       },
       "custom": {
         "sizeRadius": "大小（点数半径）：",
@@ -1272,7 +1277,8 @@
       "crossVThick": "竖杆粗细",
       "crossHThick": "横杆粗细",
       "crossRatio": "横杆高度比例",
-      "editSelectedStamp": "正在编辑所选图章——更改会立即生效。"
+      "editSelectedStamp": "正在编辑所选图章——更改会立即生效。",
+      "summary": "触觉设计（{{cells}} 方 × {{lines}} 行）"
     },
     "frame": {
       "closeAriaLabel": "关闭触觉图形生成器",
@@ -1304,7 +1310,299 @@
         "basics": "基础",
         "science": "科学",
         "history": "历史",
-        "everyday": "日常"
+        "everyday": "日常",
+        "math": "数学"
+      }
+    },
+    "catalog": {
+      "circle": {
+        "label": "圆形",
+        "short": "圆形"
+      },
+      "heart": {
+        "label": "心形",
+        "short": "心形"
+      },
+      "star": {
+        "label": "五角星",
+        "short": "星形"
+      },
+      "cross": {
+        "label": "十字",
+        "short": "十字"
+      },
+      "moon": {
+        "label": "新月",
+        "short": "新月"
+      },
+      "cloud": {
+        "label": "云朵",
+        "short": "云朵"
+      },
+      "cloudLightning": {
+        "label": "带闪电的云",
+        "short": "雷雨云"
+      },
+      "lightning": {
+        "label": "闪电",
+        "short": "闪电"
+      },
+      "atom": {
+        "label": "原子",
+        "short": "原子"
+      },
+      "dna": {
+        "label": "DNA 双螺旋",
+        "short": "DNA"
+      },
+      "leaf": {
+        "label": "叶子",
+        "short": "叶子"
+      },
+      "fish": {
+        "label": "鱼",
+        "short": "鱼"
+      },
+      "butterfly": {
+        "label": "蝴蝶",
+        "short": "蝴蝶"
+      },
+      "earth": {
+        "label": "地球 / 地球仪",
+        "short": "地球"
+      },
+      "sun": {
+        "label": "太阳",
+        "short": "太阳"
+      },
+      "volcano": {
+        "label": "火山",
+        "short": "火山"
+      },
+      "magnet": {
+        "label": "马蹄形磁铁",
+        "short": "磁铁"
+      },
+      "thermometer": {
+        "label": "温度计",
+        "short": "温度计"
+      },
+      "beaker": {
+        "label": "实验烧杯",
+        "short": "烧杯"
+      },
+      "microscope": {
+        "label": "显微镜",
+        "short": "显微镜"
+      },
+      "interphase": {
+        "label": "间期（有丝分裂）",
+        "short": "间期",
+        "description": "为分裂做准备——染色体进行自我复制。"
+      },
+      "prophase": {
+        "label": "前期（有丝分裂）",
+        "short": "前期",
+        "description": "核膜消失，纺锤丝贯穿细胞，染色体变得可见。"
+      },
+      "metaphase": {
+        "label": "中期（有丝分裂）",
+        "short": "中期",
+        "description": "染色体排列在细胞中央，并附着在纺锤丝上。"
+      },
+      "anaphase": {
+        "label": "后期（有丝分裂）",
+        "short": "后期",
+        "description": "纺锤丝把成对的染色体拉向细胞两端。"
+      },
+      "telophase": {
+        "label": "末期（有丝分裂）",
+        "short": "末期",
+        "description": "染色体周围重新出现核膜，细胞从中间开始缢缩。"
+      },
+      "cytokinesis": {
+        "label": "胞质分裂（有丝分裂）",
+        "short": "胞质分裂",
+        "description": "细胞分裂过程的结束，此时出现两个新的子细胞。"
+      },
+      "pyramid": {
+        "label": "金字塔",
+        "short": "金字塔"
+      },
+      "greekColumn": {
+        "label": "希腊柱",
+        "short": "柱子"
+      },
+      "castle": {
+        "label": "城堡",
+        "short": "城堡"
+      },
+      "shipSail": {
+        "label": "帆船",
+        "short": "帆船"
+      },
+      "compassRose": {
+        "label": "罗盘玫瑰",
+        "short": "罗盘"
+      },
+      "scroll": {
+        "label": "卷轴",
+        "short": "卷轴"
+      },
+      "libertyBell": {
+        "label": "自由钟",
+        "short": "自由钟"
+      },
+      "flag": {
+        "label": "旗帜",
+        "short": "旗帜"
+      },
+      "timeline": {
+        "label": "时间轴",
+        "short": "时间轴"
+      },
+      "triangle": {
+        "label": "三角形",
+        "short": "三角形"
+      },
+      "square": {
+        "label": "正方形",
+        "short": "正方形"
+      },
+      "hexagon": {
+        "label": "六边形",
+        "short": "六边形"
+      },
+      "cube": {
+        "label": "立方体",
+        "short": "立方体"
+      },
+      "cone": {
+        "label": "圆锥",
+        "short": "圆锥"
+      },
+      "cylinder": {
+        "label": "圆柱",
+        "short": "圆柱"
+      },
+      "rightTriangle": {
+        "label": "直角三角形",
+        "short": "直角三角"
+      },
+      "angle": {
+        "label": "角",
+        "short": "角"
+      },
+      "coordinateAxes": {
+        "label": "坐标轴",
+        "short": "坐标轴"
+      },
+      "pieChart": {
+        "label": "扇形（形状）",
+        "short": "扇形"
+      },
+      "actingMask": {
+        "label": "戏剧面具",
+        "short": "面具"
+      },
+      "apple": {
+        "label": "苹果",
+        "short": "苹果"
+      },
+      "beach": {
+        "label": "海滩",
+        "short": "海滩"
+      },
+      "bed": {
+        "label": "床",
+        "short": "床"
+      },
+      "birdHouse": {
+        "label": "鸟屋",
+        "short": "鸟屋"
+      },
+      "bowling": {
+        "label": "保龄球",
+        "short": "保龄球"
+      },
+      "candle": {
+        "label": "蜡烛",
+        "short": "蜡烛"
+      },
+      "cat": {
+        "label": "猫",
+        "short": "猫"
+      },
+      "dog": {
+        "label": "狗",
+        "short": "狗"
+      },
+      "flower": {
+        "label": "花",
+        "short": "花"
+      },
+      "hiking": {
+        "label": "徒步",
+        "short": "徒步"
+      },
+      "house": {
+        "label": "房子",
+        "short": "房子"
+      },
+      "iceSkates": {
+        "label": "溜冰鞋",
+        "short": "溜冰鞋"
+      },
+      "movieProjector": {
+        "label": "电影放映机",
+        "short": "放映机"
+      },
+      "mustache": {
+        "label": "胡子",
+        "short": "胡子"
+      },
+      "paintbrush": {
+        "label": "画笔",
+        "short": "画笔"
+      },
+      "vampireFangs": {
+        "label": "吸血鬼獠牙",
+        "short": "獠牙"
+      }
+    },
+    "catalogChips": {
+      "mathTool": "数学 · 工具",
+      "mathQuickShape": "数学 · 快捷图形",
+      "shape": "图形 · {{category}}",
+      "customShape": "图形 · 自定义",
+      "mathQuickShapesHeading": "数学 · 快捷图形",
+      "mathQuickShapesList": "数学快捷图形",
+      "categoryShapesList": "{{category}}图形"
+    },
+    "multiplicationChart": {
+      "from": "从：",
+      "through": "到：",
+      "mathCode": "数学盲文码",
+      "mathCodeHint": "表中的数字使用此盲文码。该选择会随文档一起保存。",
+      "nemeth": "Nemeth（数字位于盲文方下部）",
+      "ueb": "UEB（数字位于盲文方上部）",
+      "howToUse": "沿某一行的因数向右摸，沿某一列的因数向下摸。较宽的表会按当前每行长度拆分成多条，每一条都会重复行因数。",
+      "errors": {
+        "wholeNumbers": "请输入整数因数。",
+        "range": "因数必须在 {{min}} 到 {{max}} 之间。",
+        "order": "第一个因数必须小于或等于最后一个因数。"
+      },
+      "summary": {
+        "title": "从 {{from}} 到 {{to}} 的乘法表（{{code}}）。",
+        "howToRead": "左列是行因数，最上面一行是列因数。两者相交的方格就是乘积。",
+        "numberLayout": "每个数字都以数字符号开头。较短的数字靠右对齐，使个位上下对齐；每个数字与下一条竖线之间空一方。",
+        "ruleDots": "横线使用第 2、5 点。竖线使用第 1、2、3 点。",
+        "stacked": "该表分成 {{strips}} 条叠放，每条可容纳在 {{cells}} 方内。每一条都会重复行因数。",
+        "strip": "第 {{number}} 条：第 {{columns}} 列。",
+        "columnRange": "{{first}} 到 {{last}}",
+        "size": "尺寸：宽 {{width}} 方，共 {{lines}} 行。",
+        "embossWidth": "请在每行至少 {{width}} 方的纸上打印每一条。",
+        "continues": "此表超过一页（每页 {{lines}} 行）。"
       }
     }
   },
@@ -1527,5 +1825,144 @@
       "importFailed": "已生成 Word 文件，但无法在编辑器中打开其文本。请改为下载 .docx。"
     },
     "geminiPrompt": "请编写一个 Python 脚本，使用 python-docx 库创建 Microsoft Word 文档。\n\n要求：\n- 使用 `from docx import Document`，并通过 `doc = Document()` 创建文件。\n- 根据需要使用标题、段落、表格和格式。\n- 用 doc.save(\"document.docx\") 保存文件。\n- 只回复 Python 源代码，不要解释，也不要使用 markdown 代码块。\n- 不要访问网络，除该 .docx 外不要读写任何文件。\n\n要创建的文档：\n[在此描述文档]"
+  },
+  "musicGuide": {
+    "title": "盲文乐谱制作建议",
+    "closeAriaLabel": "关闭盲文乐谱指南",
+    "introHeading": "使用 MuseScore 和 Sao Mai Braille",
+    "introText": "Graham Braille Editor 可以把文学文本和数学转换为盲文。它目前<strong>还不能</strong>自动把乐谱转换为盲文乐谱。制作盲文乐谱时，我们推荐以下免费流程：",
+    "insertIntro": "Graham Braille Editor 可以把文学文本和数学转换为盲文。要播放盲文乐谱，请在“教学工具”中打开“音乐播放模式”，然后输入或导入盲文乐谱（BRF）。音乐模式不会自动打开，需要您自己选择。音乐模式打开时，盲文乐谱绝不会经由 liblouis 反向翻译。内置播放器会在每一方发声时将其高亮。使用“下一个音符 / 上一个音符”逐个事件前进；每一步都会播放音高，并朗读音名和时值（例如“C 4，四分音符”）。",
+    "workflowLead": "要从乐谱制作盲文乐谱，我们推荐以下免费流程：",
+    "workflow": {
+      "museScore": "<strong>MuseScore</strong>——创建或打开乐谱，然后导出为 <strong>MusicXML</strong>。",
+      "smb": "<strong>Sao Mai Braille (SMB)</strong>——把该 MusicXML 转换为盲文乐谱（<code>.brf</code>）。",
+      "graham": "<strong>可选：</strong>打开<strong>音乐播放模式</strong>，然后在这里打开 BRF，进行预览、试听或盲文打印。"
+    },
+    "screenReaderTip": "盲人或低视力用户：选择下方的<strong>添加到翻译页</strong>，把这些说明放入编辑器，然后以盲文下载或打印。",
+    "stepByStep": "分步说明",
+    "museScore": {
+      "heading": "A. 在 MuseScore 中准备乐谱",
+      "install": "安装或打开 MuseScore：<a>musescore.org</a>",
+      "create": "创建乐谱，或打开已有的 MuseScore / MusicXML 文件。",
+      "check": "检查音符、声部、调号和拍号是否正确。",
+      "export": "导出 MusicXML：<strong>文件 → 导出</strong>，然后选择 MusicXML（未压缩的 <code>.musicxml</code> 或 <code>.xml</code> 最方便）。"
+    },
+    "smb": {
+      "heading": "B. 用 Sao Mai Braille 转换",
+      "desktop": {
+        "label": "桌面版（Windows）：",
+        "link": "下载 Sao Mai Braille",
+        "newDocument": "新建一个文档。",
+        "insert": "插入 MusicXML 文件（<kbd>Alt+F11</kbd>，或“插入 → 乐谱”）。",
+        "translate": "翻译为盲文（<kbd>Ctrl+T</kbd>，或“工具 → 翻译”）。",
+        "review": "检查盲文，然后保存或导出 BRF 文件。"
+      },
+      "online": {
+        "label": "在线版（无需安装）：",
+        "link": "SMB 在线盲文乐谱转换器",
+        "select": "选择您的 MusicXML 文件。",
+        "parts": "如有提示，选择要转换的声部。",
+        "download": "翻译，然后下载 BRF。"
+      }
+    },
+    "emboss": {
+      "heading": "C. 在 Graham 中打印或检查（可选）",
+      "import": "在“教学工具”中打开<strong>音乐播放模式</strong>，然后使用<strong>导入文件</strong>并选择 <code>.brf</code>。",
+      "preview": "在右侧预览，然后照常打印或盲文打印。"
+    },
+    "tips": {
+      "heading": "提示",
+      "review": "务必检查自动生成的盲文乐谱。复杂的钢琴、合唱和管弦乐谱可能需要盲文乐谱专家处理。",
+      "clean": "干净的 MusicXML 能生成更好的盲文。导出前，请在 MuseScore 中改正错音，并删除仅用于播放的隐藏对象。",
+      "bana": "北美采用 <strong>BANA Music Braille Code, 2015</strong>。规范手册：<a>brailleauthority.org/music-braille-code</a>"
+    },
+    "support": "技术支持：",
+    "addToPage": "添加到翻译页",
+    "addToPageTitle": "把这些说明插入编辑器，以便翻译成盲文并打印",
+    "print": "打印说明",
+    "printTitle": "用普通打印机打印这些说明",
+    "close": "关闭"
+  },
+  "musicAudit": {
+    "title": "检查盲文乐谱 BRF",
+    "closeAriaLabel": "关闭盲文乐谱 BRF 检查",
+    "progress": {
+      "label": "检查进度",
+      "starting": "正在开始检查…",
+      "math": "正在根据拍号核对每小节的时值…",
+      "octave": "正在检查四度及以上跳进的八度记号…",
+      "corruption": "正在查找乱码 ASCII 字符…",
+      "hands": "正在核对右手 / 左手的小节对齐…",
+      "done": "本地检查完成。请查看结果，或发送 AI 数据以进行专业检查。"
+    },
+    "errors": {
+      "generic": "检查出错",
+      "noBrf": "编辑器中没有载入盲文乐谱 BRF。",
+      "failed": "检查失败。",
+      "noBrfInPaste": "在粘贴的回复中找不到修正后的 BRF 块。请使用 --- BEGIN BRF --- 分隔符或 ```brf 代码块。"
+    },
+    "summary": "严重 <strong>{{critical}}</strong> 个 · 警告 <strong>{{warning}}</strong> 个 · {{measures}} 小节 · 拍号 {{meter}}",
+    "copyPayload": "复制 AI 检查数据",
+    "copied": "已复制 AI 数据",
+    "copyFailed": "复制失败",
+    "apply": "应用修正",
+    "applied": "已应用",
+    "findingsHeading": "逐小节检查结果",
+    "noIssues": "本地检查未发现严重的结构问题。可复制 AI 数据进行更深入的专业检查。",
+    "jumpHint": "点击已知位置的结果，即可跳到编辑器中的对应盲文方。",
+    "columns": {
+      "measure": "小节",
+      "type": "错误类型",
+      "severity": "严重程度",
+      "description": "说明"
+    },
+    "jumpAriaLabel": "跳到第 {{measure}} 小节的{{type}}：{{description}}",
+    "unknownMeasure": "未知",
+    "issueTypes": {
+      "measure_imbalance": "小节时值",
+      "missing_octave": "缺少八度记号",
+      "corruption": "数据损坏",
+      "hand_alignment": "左右手对齐",
+      "accidental_scope": "变音记号作用范围",
+      "info": "信息"
+    },
+    "severity": {
+      "critical": "严重",
+      "warning": "警告",
+      "info": "信息"
+    },
+    "issues": {
+      "missingOctave": "音高跳进 {{leap}} 个半音（MIDI {{from}}→{{to}}），中间没有八度记号。BANA 规定大于四度的音程必须加八度记号。",
+      "overfull": "该小节似乎多出 {{beats}} 个四分音符拍（已用 {{used}} / 容量 {{capacity}}）。",
+      "pickup": "开头弱起小节使用了 {{capacity}} 拍中的 {{used}} 拍（弱起小节属正常情况）。",
+      "shortEighth": "该小节少一个八分休止符（已用 {{used}} / 容量 {{capacity}}）。可考虑插入 `x`。",
+      "short": "该小节少 {{beats}} 个四分音符拍（已用 {{used}} / 容量 {{capacity}}）。",
+      "garbled": "可能是乱码 ASCII 字符（{{pattern}}）：位置 {{offset}} 处的 `{{text}}`。",
+      "nonMusicRun": "位置 {{offset}} 处出现意外的非音乐字符串 `{{text}}`。",
+      "noHandSigns": "未检测到钢琴左右手记号（>/l, >#l, .>, _>）。将按单行谱顺序解析。",
+      "handMismatch": "钢琴第 {{system}} 行谱：右手有 {{rh}} 个小节片段，但左手有 {{lh}} 个。小节对齐可能有偏差。",
+      "handsMatched": "检测到 {{systems}} 行钢琴谱，左右手小节片段数相同。",
+      "oscillating": "交替音型只使用了一个{{accidental}}（`{{text}}`），随后重复音高方 `{{cell}}`。按 BANA 规定，这在同一小节内是有效的延续——请确认没有漏掉还原记号。"
+    },
+    "patterns": {
+      "digitQuoteEquals": "数字-引号-等号夹杂",
+      "digitEqualsQuote": "数字-等号-引号夹杂",
+      "digitPunctuation": "数字 + 标点堆积",
+      "repeatedPunctuation": "重复标点"
+    },
+    "accidentals": {
+      "sharp": "升号",
+      "flat": "降号",
+      "natural": "还原号"
+    },
+    "pasteHeading": "粘贴 AI 回复",
+    "pasteHint": "在外部 AI 聊天中使用复制的数据后，把回复粘贴到这里。修正后的 BRF 应放在 <code>--- BEGIN BRF ---</code> 分隔符之间，或放在 <code>```brf</code> 代码块中。",
+    "pasteAriaLabel": "粘贴 AI 检查回复",
+    "pastePlaceholder": "粘贴 AI 检查员的回复…",
+    "loadFromPaste": "从粘贴内容载入修正后的 BRF",
+    "diffHeading": "建议的 BRF 修正",
+    "noDiff": "暂无本地自动修正。在下方粘贴 AI 回复，即可预览修正后 BRF 的差异。",
+    "diffAriaLabel": "BRF 差异对比",
+    "close": "关闭"
   }
 }

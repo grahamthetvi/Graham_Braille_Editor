@@ -5,6 +5,7 @@ import {
   readStoredUiLocale,
   type UiLocaleId,
 } from './locales';
+import { loadMonacoMessages } from './monacoNls';
 import en from './locales/en.json';
 import ar from './locales/ar.json';
 import fr from './locales/fr.json';
@@ -42,6 +43,9 @@ applyDocumentLocale(startLocale);
 export async function changeUiLocale(id: UiLocaleId): Promise<void> {
   await i18n.changeLanguage(id);
   applyDocumentLocale(id);
+  // Editor messages built on demand (e.g. find results) switch now; labels
+  // Monaco built at startup switch on the next page load.
+  await loadMonacoMessages(id);
 }
 
 export default i18n;

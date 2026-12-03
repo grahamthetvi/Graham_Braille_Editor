@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import i18n from '../i18n';
 import {
   SHAPE_CATALOG,
   searchGraphicsCatalog,
+  searchHitLabel,
+  shapeLabel,
   shapesInCategory,
   summaryWithDescription,
 } from './shapeCatalog';
@@ -54,5 +57,30 @@ describe('shapeCatalog', () => {
     expect(summaryWithDescription(base, 'metaphase', false)).toBe(base);
     expect(summaryWithDescription(base, 'metaphase', true)).toContain('line up in the middle of the cell');
     expect(summaryWithDescription('Atom (size 15, outline)', 'atom', true)).toBe('Atom (size 15, outline)');
+  });
+
+  describe('in another UI language', () => {
+    afterEach(async () => {
+      await i18n.changeLanguage('en');
+    });
+
+    it('names shapes in that language and finds them by translated or English name', async () => {
+      await i18n.changeLanguage('es');
+      expect(shapeLabel('heart')).toBe('Corazón');
+      const hits = searchGraphicsCatalog('corazón');
+      expect(hits.some(h => h.kind === 'shape' && h.shape.kind === 'heart')).toBe(true);
+      expect(hits.map(searchHitLabel)).toContain('Corazón');
+      expect(searchGraphicsCatalog('heart').some(h => h.kind === 'shape' && h.shape.kind === 'heart')).toBe(true);
+    });
+
+    it('matches part of a name in scripts without spaces, such as Chinese', async () => {
+      await i18n.changeLanguage('zh');
+      expect(searchGraphicsCatalog('显微').some(h => h.kind === 'shape' && h.shape.kind === 'microscope')).toBe(true);
+    });
+
+    it('translates the teaching description added to a summary', async () => {
+      await i18n.changeLanguage('fr');
+      expect(summaryWithDescription('x', 'metaphase', true)).toContain('s’alignent au milieu de la cellule');
+    });
   });
 });
