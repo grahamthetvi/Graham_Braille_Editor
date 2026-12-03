@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   GraphicCanvas,
@@ -49,6 +49,28 @@ const PREVIEW_PREF_KEY = 'graham-tactile-design-preview-visible';
 type InkGrid = (string | null)[][];
 
 type PhotoRotation = 0 | 90 | 180 | 270;
+
+/** One undo step: everything that makes up the drawing itself. */
+type HistorySnapshot = {
+  inkGrid: InkGrid;
+  objects: CanvasObject[];
+  widthCells: number;
+  heightCells: number;
+};
+
+const HISTORY_LIMIT = 100;
+/** Repeated edits of the same kind within this window become one undo step. */
+const HISTORY_MERGE_MS = 1000;
+
+/** True when the keyboard is in a text box, where Ctrl+Z should undo typing instead. */
+function isTextEntry(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  if (el.tagName !== 'INPUT') return false;
+  const type = (el as HTMLInputElement).type;
+  return type === 'text' || type === 'number' || type === 'search';
+}
 
 type DraftPayload = {
   widthCells: number;
@@ -846,9 +868,74 @@ export function TactileDesignCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [labelText, tool, brailleTable, mathCode, workerReady]);
 
+  // ── Undo / redo ──────────────────────────────────────────────────────────
+  const latestRef = useRef<HistorySnapshot>({ inkGrid, objects, widthCells, heightCells });
+  useLayoutEffect(() => {
+    latestRef.current = { inkGrid, objects, widthCells, heightCells };
+  });
+  const undoStackRef = useRef<HistorySnapshot[]>([]);
+  const redoStackRef = useRef<HistorySnapshot[]>([]);
+  const lastRecordRef = useRef<{ key: string; at: number } | null>(null);
+  /** Set while dragging an item with Pointer so the whole drag is one undo step. */
+  const dragRecordedRef = useRef(false);
+  const [historyCounts, setHistoryCounts] = useState({ undo: 0, redo: 0 });
+
+  const syncHistoryCounts = useCallback(() => {
+    setHistoryCounts({ undo: undoStackRef.current.length, redo: redoStackRef.current.length });
+  }, []);
+
+  /**
+   * Save the drawing as it is right now, before a change is made.
+   * Calls that share a `mergeKey` in quick succession (slider drags, arrow-key
+   * nudges, typing a grid size) are kept as a single step.
+   */
+  const recordHistory = useCallback(
+    (mergeKey?: string) => {
+      const now = Date.now();
+      const last = lastRecordRef.current;
+      lastRecordRef.current = mergeKey ? { key: mergeKey, at: now } : null;
+      if (mergeKey && last && last.key === mergeKey && now - last.at < HISTORY_MERGE_MS) return;
+      undoStackRef.current.push(latestRef.current);
+      if (undoStackRef.current.length > HISTORY_LIMIT) undoStackRef.current.shift();
+      redoStackRef.current = [];
+      syncHistoryCounts();
+    },
+    [syncHistoryCounts],
+  );
+
+  const restoreSnapshot = useCallback((snap: HistorySnapshot) => {
+    setWidthCells(snap.widthCells);
+    setHeightCells(snap.heightCells);
+    setInkGrid(snap.inkGrid);
+    setObjects(snap.objects);
+    setSelectedId((id) => (id && snap.objects.some((o) => o.id === id) ? id : null));
+    setLineStart(null);
+    setIsDrawing(false);
+    setDragOffset(null);
+  }, []);
+
+  const undo = useCallback(() => {
+    const previous = undoStackRef.current.pop();
+    if (!previous) return;
+    redoStackRef.current.push(latestRef.current);
+    lastRecordRef.current = null;
+    restoreSnapshot(previous);
+    syncHistoryCounts();
+  }, [restoreSnapshot, syncHistoryCounts]);
+
+  const redo = useCallback(() => {
+    const next = redoStackRef.current.pop();
+    if (!next) return;
+    undoStackRef.current.push(latestRef.current);
+    lastRecordRef.current = null;
+    restoreSnapshot(next);
+    syncHistoryCounts();
+  }, [restoreSnapshot, syncHistoryCounts]);
+
   const nudgeSelected = useCallback(
     (dx: number, dy: number) => {
       if (!selectedId) return;
+      recordHistory(`nudge-${selectedId}`);
       setObjects((list) =>
         list.map((obj) => {
           if (obj.id !== selectedId) return obj;
@@ -878,16 +965,29 @@ export function TactileDesignCanvas({
         }),
       );
     },
-    [selectedId],
+    [selectedId, recordHistory],
   );
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const key = e.key.toLowerCase();
+        const isUndo = key === 'z' && !e.shiftKey;
+        const isRedo = (key === 'z' && e.shiftKey) || key === 'y';
+        if ((isUndo || isRedo) && !isTextEntry(e.target)) {
+          e.preventDefault();
+          if (isUndo) undo();
+          else redo();
+        }
+        return;
+      }
+      // Leave keys alone while a form control (slider, text box, list) has focus.
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (selectedId) {
           e.preventDefault();
+          recordHistory();
           setObjects((list) => list.filter((o) => o.id !== selectedId));
           setSelectedId(null);
         }
@@ -915,12 +1015,13 @@ export function TactileDesignCanvas({
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, tool, nudgeSelected]);
+  }, [selectedId, tool, nudgeSelected, recordHistory, undo, redo]);
 
   const handlePointerDown = (coords: { x: number; y: number }) => {
     if (tool === 'pointer') {
       const hit = hitTest(coords.x, coords.y);
       setSelectedId(hit?.id ?? null);
+      dragRecordedRef.current = false;
       if (hit) {
         if (hit.kind === 'label') {
           setDragOffset({
@@ -940,6 +1041,7 @@ export function TactileDesignCanvas({
     }
 
     if (tool === 'stamp') {
+      recordHistory();
       setObjects((list) => [
         ...list,
         {
@@ -964,6 +1066,7 @@ export function TactileDesignCanvas({
       }
       const cellX = Math.floor(coords.x / 2);
       const cellY = Math.floor(coords.y / 3);
+      recordHistory();
       setObjects((list) => [
         ...list,
         {
@@ -982,6 +1085,7 @@ export function TactileDesignCanvas({
     }
 
     if (tool === 'raisedStamp') {
+      recordHistory();
       setObjects((list) => [
         ...list,
         {
@@ -1008,6 +1112,7 @@ export function TactileDesignCanvas({
     setIsDrawing(true);
     const mode = tool === 'pencil';
     setDrawMode(mode);
+    recordHistory();
     setInkGrid((current) => {
       const grid = cloneGrid(current);
       applyBrush(grid, coords.x, coords.y, mode ? lineColor : null);
@@ -1020,6 +1125,10 @@ export function TactileDesignCanvas({
     if (!isDrawing) return;
 
     if (tool === 'pointer' && selectedId && dragOffset) {
+      if (!dragRecordedRef.current) {
+        recordHistory();
+        dragRecordedRef.current = true;
+      }
       setObjects((list) =>
         list.map((obj) => {
           if (obj.id !== selectedId) return obj;
@@ -1073,6 +1182,7 @@ export function TactileDesignCanvas({
   const handlePointerUp = (coords: { x: number; y: number } | null) => {
     if (!isDrawing) return;
     if ((tool === 'line' || tool === 'leader') && lineStart && coords) {
+      recordHistory();
       if (tool === 'line') {
         setInkGrid((current) => {
           const grid = cloneGrid(current);
@@ -1144,12 +1254,14 @@ export function TactileDesignCanvas({
 
   const handleClear = () => {
     if (!window.confirm(t('graphics.tactile.clearConfirm'))) return;
+    recordHistory();
     setInkGrid(createBlankGrid(widthCells, heightCells));
     setObjects([]);
     setSelectedId(null);
   };
 
   const handleInvert = () => {
+    recordHistory();
     setInkGrid((current) => current.map((row) => row.map((cell) => (cell ? null : lineColor))));
   };
 
@@ -1190,6 +1302,7 @@ export function TactileDesignCanvas({
         if (bright < thresholdAssist) next[y][x] = lineColor;
       }
     }
+    recordHistory();
     setInkGrid(next);
   };
 
@@ -1211,6 +1324,7 @@ export function TactileDesignCanvas({
 
   const recolorSelected = (color: string, wantText: boolean) => {
     if (!selectedObject || isTextObject(selectedObject) !== wantText) return;
+    recordHistory(`color-${selectedObject.id}`);
     setObjects((list) => list.map((o) => (o.id === selectedObject.id ? { ...o, color } : o)));
   };
 
@@ -1260,6 +1374,7 @@ export function TactileDesignCanvas({
   const updateSelectedStamp = useCallback(
     (patch: Partial<{ size: number; filled: boolean; shape: InventoryShapeKind; crossParams: StampObject['crossParams'] }>) => {
       if (!selectedStamp) return;
+      recordHistory(`stamp-${selectedStamp.id}`);
       setObjects((list) =>
         list.map((obj) => {
           if (obj.id !== selectedStamp.id || obj.kind !== 'stamp') return obj;
@@ -1267,7 +1382,7 @@ export function TactileDesignCanvas({
         }),
       );
     },
-    [selectedStamp],
+    [selectedStamp, recordHistory],
   );
 
   // When pointer selects a stamp, mirror its settings into the inventory controls
@@ -1679,7 +1794,10 @@ export function TactileDesignCanvas({
               min={10}
               max={60}
               value={widthCells}
-              onChange={(e) => setWidthCells(parseInt(e.target.value, 10) || 40)}
+              onChange={(e) => {
+                recordHistory('grid-size');
+                setWidthCells(parseInt(e.target.value, 10) || 40);
+              }}
               aria-label={t('graphics.tactile.gridWidth')}
               style={{ width: '52px', fontSize: '0.75rem' }}
             />
@@ -1689,7 +1807,10 @@ export function TactileDesignCanvas({
               min={5}
               max={40}
               value={heightCells}
-              onChange={(e) => setHeightCells(parseInt(e.target.value, 10) || 20)}
+              onChange={(e) => {
+                recordHistory('grid-size');
+                setHeightCells(parseInt(e.target.value, 10) || 20);
+              }}
               aria-label={t('graphics.tactile.gridHeight')}
               style={{ width: '52px', fontSize: '0.75rem' }}
             />
@@ -1731,15 +1852,41 @@ export function TactileDesignCanvas({
           <span>
             {widthCells} × {heightCells} · {widthCells * 2} × {heightCells * 3} {t('graphics.tactile.dots')}
           </span>
-          <button
-            type="button"
-            className="toolbar-btn"
-            style={smallBtnStyle}
-            aria-pressed={previewVisible}
-            onClick={() => setPreviewVisible((v) => !v)}
-          >
-            {previewVisible ? t('graphics.tactile.hidePreview') : t('graphics.tactile.showPreview')}
-          </button>
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="toolbar-btn"
+              style={{ ...smallBtnStyle, fontSize: '0.85rem', padding: '4px 12px' }}
+              onClick={undo}
+              disabled={historyCounts.undo === 0}
+              title={t('graphics.tactile.undoTitle')}
+              aria-keyshortcuts="Control+Z Meta+Z"
+            >
+              <span aria-hidden="true">↶ </span>
+              {t('graphics.tactile.undo')}
+            </button>
+            <button
+              type="button"
+              className="toolbar-btn"
+              style={{ ...smallBtnStyle, fontSize: '0.85rem', padding: '4px 12px' }}
+              onClick={redo}
+              disabled={historyCounts.redo === 0}
+              title={t('graphics.tactile.redoTitle')}
+              aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
+            >
+              <span aria-hidden="true">↷ </span>
+              {t('graphics.tactile.redo')}
+            </button>
+            <button
+              type="button"
+              className="toolbar-btn"
+              style={{ ...smallBtnStyle, marginLeft: '0.5rem' }}
+              aria-pressed={previewVisible}
+              onClick={() => setPreviewVisible((v) => !v)}
+            >
+              {previewVisible ? t('graphics.tactile.hidePreview') : t('graphics.tactile.showPreview')}
+            </button>
+          </div>
         </div>
         <div
           ref={areaRef}
