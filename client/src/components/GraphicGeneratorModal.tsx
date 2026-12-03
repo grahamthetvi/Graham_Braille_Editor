@@ -91,6 +91,7 @@ export function GraphicGeneratorModal({
   const [section, setSection] = useState<GraphicsSection>(opened.section);
   const [shapesCategory, setShapesCategory] = useState<Exclude<ShapeCatalogCategory, 'math'>>('basics');
   const [searchQuery, setSearchQuery] = useState('');
+  const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [tactilePreview, setTactilePreview] = useState<GraphicResult>({ brf: '', summary: '' });
   const handleTactilePreview = useCallback((p: GraphicResult) => setTactilePreview(p), []);
 
@@ -353,21 +354,30 @@ export function GraphicGeneratorModal({
     onInsert(block);
   };
 
+  // The drawing canvas fills the whole browser page so there is as much room to draw as possible.
+  const fullPage = graphicType === 'photo';
+  const navCollapsed = fullPage && menuCollapsed;
+
   return (
-    <div className="welcome-overlay" onClick={onClose}>
-      <div 
-        className="welcome-modal" 
-        onClick={e => e.stopPropagation()} 
+    <div className="welcome-overlay" onClick={onClose} style={fullPage ? { padding: 0 } : undefined}>
+      <div
+        className="welcome-modal"
+        onClick={e => e.stopPropagation()}
         style={{
-          maxWidth: graphicType === 'photo' ? 'min(1400px, 98vw)' : '1000px',
-          width: graphicType === 'photo' ? '98vw' : undefined,
-          maxHeight: graphicType === 'photo' ? '96dvh' : undefined,
-          height: graphicType === 'photo' ? '96dvh' : undefined,
+          maxWidth: fullPage ? 'none' : '1000px',
+          width: fullPage ? '100%' : undefined,
+          maxHeight: fullPage ? 'none' : undefined,
+          height: fullPage ? '100%' : undefined,
+          borderRadius: fullPage ? 0 : undefined,
+          border: fullPage ? 'none' : undefined,
           display: 'flex',
           flexDirection: 'column',
         }}
       >
-        <header className="welcome-header" style={{ flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+        <header
+          className="welcome-header"
+          style={{ flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
+        >
           <h2 style={{ margin: 0, flex: '1 1 auto' }}>Tactile Graphics Generator</h2>
           <label style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '360px' }}>
             <span className="visually-hidden">Search graphics</span>
@@ -434,7 +444,34 @@ export function GraphicGeneratorModal({
 
         <div style={{ display: 'flex', flex: 1, minHeight: graphicType === 'photo' ? 0 : '400px', overflow: 'hidden' }}>
           {/* Sidebar: Math / Shapes / Drawing */}
-          <div style={{ width: '220px', borderRight: '1px solid var(--border-color)', padding: '1rem', overflowY: 'auto', flexShrink: 0 }}>
+          {navCollapsed ? (
+            <div style={{ width: '44px', borderRight: '1px solid var(--border-color)', padding: '0.5rem 0.35rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                className="toolbar-btn"
+                onClick={() => setMenuCollapsed(false)}
+                aria-label="Show graphics menu"
+                aria-expanded={false}
+                title="Show graphics menu"
+                style={{ width: '100%', padding: '6px 0', textTransform: 'none' }}
+              >
+                »
+              </button>
+            </div>
+          ) : (
+          <div style={{ width: '220px', borderRight: '1px solid var(--border-color)', padding: fullPage ? '0.75rem' : '1rem', overflowY: 'auto', flexShrink: 0 }}>
+            {fullPage && (
+              <button
+                type="button"
+                className="toolbar-btn"
+                onClick={() => setMenuCollapsed(true)}
+                aria-expanded={true}
+                title="Hide this menu to make the drawing page bigger"
+                style={{ width: '100%', marginBottom: '0.75rem', padding: '4px 8px', textTransform: 'none', fontSize: '0.8rem' }}
+              >
+                « Hide menu
+              </button>
+            )}
             <section style={{ marginBottom: '1.25rem' }}>
               <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Math</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
@@ -505,6 +542,7 @@ export function GraphicGeneratorModal({
               </div>
             </section>
           </div>
+          )}
 
           {/* Main Area */}
           {graphicType === 'chart' ? (
@@ -976,7 +1014,10 @@ export function GraphicGeneratorModal({
         </div>
 
         {graphicType !== 'chart' && (
-          <footer className="welcome-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+          <footer
+            className="welcome-footer"
+            style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
+          >
             <button className="welcome-btn-secondary" onClick={onClose}>Cancel</button>
             <button
               className="welcome-btn-primary"
