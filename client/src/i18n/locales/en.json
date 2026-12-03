@@ -319,10 +319,10 @@
       "timeSignature": "{{beats}}/{{unit}}",
       "keySignature": {
         "none": "C major / A minor",
-        "sharps": "{{count}} sharp",
-        "sharps_plural": "{{count}} sharps",
-        "flats": "{{count}} flat",
-        "flats_plural": "{{count}} flats"
+        "sharps_one": "{{count}} sharp",
+        "sharps_other": "{{count}} sharps",
+        "flats_one": "{{count}} flat",
+        "flats_other": "{{count}} flats"
       },
       "noteTerm": "{{term}} (cell {{index}})",
       "noteCell": "Cell {{index}}",
@@ -1384,6 +1384,39 @@
       "raisedPrintFilled": "Raised print text \"{{text}}\" (font size {{size}}, {{fillState}})",
       "fillStateFilled": "filled",
       "fillStateOutline": "outline"
+    },
+    "frame": {
+      "closeAriaLabel": "Close Tactile Graphics Generator",
+      "searchLabel": "Search graphics",
+      "searchPlaceholder": "Search tools and shapes…",
+      "searchResults": "Search results",
+      "noMatches": "No matches",
+      "showMenu": "Show graphics menu",
+      "hideMenu": "Hide menu",
+      "hideMenuTitle": "Hide this menu to make the drawing page bigger",
+      "sectionMath": "Math",
+      "sectionShapes": "Shapes",
+      "sectionDrawing": "Drawing",
+      "quickShapes": "Quick shapes",
+      "customPolygon": "Custom polygon",
+      "tools": {
+        "clock": "Clock",
+        "fraction": "Fraction",
+        "numberLine": "Number Line",
+        "base10": "Base-10",
+        "manipulatives": "Manipulatives",
+        "multiplicationChart": "Multiplication chart",
+        "graph": "Graphs",
+        "chart": "Charts (data)",
+        "photo": "Tactile Design",
+        "raisedPrintText": "Raised Print Text"
+      },
+      "categories": {
+        "basics": "Basics",
+        "science": "Science",
+        "history": "History",
+        "everyday": "Everyday"
+      }
     }
   },
 

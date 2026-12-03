@@ -3,7 +3,8 @@
     "brand": {
       "title": "Graham Braille Editor",
       "subtitle": "بریل ایڈیٹنگ اور ایمبوسنگ سویٹ",
-      "skipLink": "مرکزی مواد پر جائیں"
+      "skipLink": "مرکزی مواد پر جائیں",
+      "skipToPreview": "بریل پیش نظارہ پر جائیں"
     },
     "tabs": {
       "file": "فائل",
@@ -11,7 +12,8 @@
       "languagesCodes": "زبانیں اور کوڈز",
       "graphics": "گرافکس",
       "tools": "تدریسی آلات",
-      "help": "مدد اور سپورٹ"
+      "help": "مدد اور سپورٹ",
+      "listLabel": "ٹول بار"
     },
     "file": {
       "import": {
@@ -25,8 +27,14 @@
           "encrypted": "یہ Word فائل پاس ورڈ سے محفوظ ہے۔ Word میں پاس ورڈ ہٹائیں، .docx کے طور پر محفوظ کریں، پھر دوبارہ درآمد کریں۔",
           "empty": "اس Word دستاویز میں درآمد کے لیے قابلِ مطالعہ متن نہیں ہے۔",
           "legacyDoc": "پرانی .doc فائلیں معاون نہیں۔ Word میں فائل → اس نام سے محفوظ کریں → .docx منتخب کریں، پھر وہ فائل درآمد کریں۔",
-          "generic": "اس Word فائل کو درآمد نہیں کیا جا سکا。"
-        }
+          "generic": "اس Word فائل کو درآمد نہیں کیا جا سکا。",
+          "bbzTooLarge": "یہ BrailleBlaster فائل {{limitMb}} MB سے بڑی ہے، جو درآمد کی حد ہے۔",
+          "notBbz": "یہ فائل درست BrailleBlaster ‎.bbz آرکائیو نہیں ہے (bbx_location یا BBX دستاویز موجود نہیں)۔",
+          "invalidBbx": "اس BrailleBlaster آرکائیو میں ناقابلِ مطالعہ BBX دستاویز ہے۔",
+          "bbzEmpty": "اس BrailleBlaster دستاویز میں درآمد کے لیے کوئی قابلِ مطالعہ متن نہیں۔",
+          "bbzGeneric": "یہ BrailleBlaster فائل درآمد نہیں ہو سکی۔"
+        },
+        "bbzSuccess": "BrailleBlaster دستاویز ایڈیٹر کے متن کے طور پر درآمد ہو گئی۔"
       },
       "drafts": {
         "label": "ڈرافٹس",
@@ -156,18 +164,44 @@
         "label": "AI پرامپٹ کاپی کریں",
         "title": "ریاضی کو فارمیٹ کرنے کے لیے AI کا پرامپٹ کاپی کریں",
         "ariaLabel": "ریاضی کو فارمیٹ کرنے کے لیے AI کا پرامپٹ کاپی کریں",
-        "promptText": "بریل ترجمے کے مقصد کے لیے خام متن نکالیں۔ براہِ کرم میرے متن کو اس طرح دوبارہ فارمیٹ کریں کہ ہر ریاضیاتی اظہار، مساوات، اور حسابی عمل کو LaTeX نوٹیشن میں لپیٹا جائے: ان لائن ریاضی کے لیے \\(...\\) اور ڈسپلے مساوات کے لیے $$...$$۔ باقی تمام غیر ریاضیاتی متن جوں کا توں رہنے دیں۔"
+        "promptText": "بریل ترجمے کے مقصد کے لیے خام متن نکالیں۔ براہِ کرم میرے متن کو اس طرح دوبارہ فارمیٹ کریں کہ ہر ریاضیاتی اظہار، مساوات، اور حسابی عمل کو LaTeX نوٹیشن میں لپیٹا جائے: ان لائن ریاضی کے لیے \\(...\\) اور ڈسپلے مساوات کے لیے $$...$$۔ باقی تمام غیر ریاضیاتی متن جوں کا توں رہنے دیں۔",
+        "copiedAnnouncement": "AI کے لیے ہدایت کلپ بورڈ پر کاپی ہو گئی۔"
       },
       "copied": "کاپی ہو گیا!",
       "auditBrf": {
-        "label": "Audit BRF with AI",
-        "title": "Run a Music Braille structural audit (measure math, octave marks, corruption, hand alignment) and build an AI review payload",
-        "ariaLabel": "Open Audit BRF with AI linter"
+        "label": "میوزک BRF کی جانچ",
+        "title": "میوزک بریل کی ساختی جانچ چلائیں (ماپ کا حساب، آکٹیو نشانات، خرابی، ہاتھوں کی ترتیب) اور AI جائزے کے لیے پیکج تیار کریں۔ میوزک پلیئر موڈ آن ہونے اور ایڈیٹر میں مواد ہونے پر دستیاب ہے۔",
+        "ariaLabel": "میوزک BRF جانچ کا آلہ کھولیں"
       },
       "table": {
-        "label": "Table",
-        "title": "Insert a Braille Formats table (Simple, Listed, Stairstep, or Linear), with optional CSV import",
-        "ariaLabel": "Open Table Editor"
+        "label": "جدول",
+        "title": "بریل فارمیٹ میں جدول داخل کریں (سادہ، فہرست، سیڑھی نما یا لکیری)، اختیاری CSV درآمد کے ساتھ",
+        "ariaLabel": "جدول ایڈیٹر کھولیں"
+      },
+      "musicMode": {
+        "label": "میوزک پلیئر موڈ",
+        "title": "ایڈیٹر کے موجودہ مواد کو میوزک بریل BRF (ASCII یا Unicode) سمجھیں۔ یہ موڈ آن ہو تو درآمد ادبی الٹے ترجمے کو چھوڑ دیتی ہے؛ خانے دکھائے جاتے ہیں اور سُر Web Audio سے بجائے جاتے ہیں۔",
+        "ariaLabel": "میوزک بریل پلیئر موڈ آن یا آف کریں"
+      },
+      "graphicsMath": {
+        "label": "ریاضی",
+        "title": "ریاضی کے لمسی گرافکس کھولیں (گھڑی، کسر، عددی خط، گراف، چارٹ)",
+        "ariaLabel": "ریاضی کے لمسی گرافکس کھولیں"
+      },
+      "graphicsShapes": {
+        "label": "اشکال",
+        "title": "اشکال کا ذخیرہ اور اپنی مرضی کے کثیر الاضلاع کھولیں",
+        "ariaLabel": "اشکال کے لمسی گرافکس کھولیں"
+      },
+      "graphicsDrawing": {
+        "label": "ڈرائنگ",
+        "title": "تصویر اوورلے اور ابھرا ہوا پرنٹ متن کے ڈرائنگ ٹولز کھولیں",
+        "ariaLabel": "ڈرائنگ کے لمسی گرافکس کھولیں"
+      },
+      "wordDoc": {
+        "label": "Python سے Word",
+        "title": "Python (python-docx) سے Word ‏.docx بنائیں، بشمول Gemini کا لکھا ہوا اسکرپٹ",
+        "ariaLabel": "Python سے Word دستاویز کھولیں"
       }
     },
     "help": {
@@ -190,7 +224,12 @@
     },
     "panes": {
       "textInput": {
-        "title": "متن کا اندراج"
+        "title": "متن کا اندراج",
+        "brailleEditHint": "درآمد شدہ بریل میں 6 کلیدی اندراج سے ترمیم ہو رہی ہے (F D S = نقطے 1–3، J K L = نقطے 4–6)۔ اگر آپ نابینا یا کم بینا ہیں تو ریفریش ایبل بریل ڈسپلے کی سفارش کی جاتی ہے۔",
+        "importedLockedHint": "درآمد شدہ بریل دائیں جانب محفوظ ہے۔ پرنٹ یا بریل میں ترمیم کا انتخاب کرنے کے لیے ترمیم کی کوشش کریں۔",
+        "printUnlockedHint": "پرنٹ میں ترمیم کھل گئی — تبدیلیاں بریل پیش نظارہ دوبارہ بناتی ہیں۔",
+        "editorAriaLabel": "متن کے اندراج کا ایڈیٹر۔ ترجمے کے لیے پرنٹ متن لکھیں یا چسپاں کریں۔ Control+M دبا کر طے کریں کہ Tab کلید فوکس کو ایڈیٹر سے باہر لے جائے یا نہیں، یا رسائی کی مدد کے لیے Alt+F1 دبائیں۔",
+        "editorAriaLabelBraille": "بریل اندراج ایڈیٹر، 6 کلیدی اندراج: F D S نقطے 1 تا 3، J K L نقطے 4 تا 6 ہیں۔ Control+M دبا کر طے کریں کہ Tab کلید فوکس کو ایڈیٹر سے باہر لے جائے یا نہیں۔"
       },
       "brfPreview": {
         "title": "BRF پیش نظارہ",
@@ -215,7 +254,8 @@
         "title": "اگلے صفحے پر جائیں",
         "ariaLabel": "اگلا صفحہ"
       },
-      "pageOf": "صفحہ {{current}} از {{total}}"
+      "pageOf": "صفحہ {{current}} از {{total}}",
+      "groupLabel": "بریل صفحات میں نیویگیشن"
     },
     "layoutSettings": {
       "presets": {
@@ -230,7 +270,8 @@
         "custom": {
           "label": "حسبِ ضرورت",
           "title": "حسبِ ضرورت طول و عرض (نیچے سیلز اور سطریں مقرر کریں)"
-        }
+        },
+        "groupLabel": "کاغذ کا سائز"
       },
       "cellsPerRow": {
         "label": "سیلز / قطار",
@@ -254,7 +295,11 @@
         "matrixCellAriaLabel": "پہلی سطر کا سیل {{first}}، رن اوور سیل {{run}}",
         "quickLabel": "فوری:",
         "quickFlush": "1–1 (بلا وقفہ)",
-        "quickLiterary": "3–5 (ادبی)"
+        "quickLiterary": "3–5 (ادبی)",
+        "applyToSelection": "انتخاب پر لاگو کریں",
+        "applyToSelectionTitle": "پہلی سطر / اگلی سطروں کے منتخب خانے صرف موجودہ پرنٹ انتخاب پر لاگو کریں ({p:F-R} نشانات داخل کرتا ہے)۔ مجموعی لے آؤٹ کی طے شدہ ترتیب نہیں بدلتی۔",
+        "applyToSelectionAria": "منتخب پرنٹ متن پر پیراگراف کا حاشیہ لاگو کریں",
+        "selectionNote": "«انتخاب پر لاگو کریں» صرف منتخب پیراگراف کو {p:F-R} نشانات کے ذریعے حاشیہ دیتا ہے؛ اوپر والا خانہ جال اب بھی دستاویز کی طے شدہ ترتیب مقرر کرتا ہے۔"
       },
       "embosserPadding": {
         "ariaLabel": "ایمبوسر کنارے کی پیڈنگ",
@@ -282,7 +327,8 @@
         "displaySize": {
           "label": "ڈسپلے کا سائز",
           "ariaLabel": "بریل ڈسپلے سیل سائز سلائیڈر",
-          "valueSuffix": "{{px}}px"
+          "valueSuffix": "{{px}}px",
+          "fittedHint": "{{px}}px تک چھوٹا کیا گیا تاکہ پوری سطر اس اسکرین پر آ جائے۔ آپ کا {{preferred}}px سائز چوڑی ونڈو میں واپس آ جائے گا۔"
         },
         "showEmptyDots": {
           "label": "خالی نقطے دکھائیں",
@@ -292,6 +338,10 @@
           "label": "خالی نقطے کا سائز",
           "ariaLabel": "بریل ڈسپلے خالی نقطے کے سائز کا سلائیڈر",
           "value": "{{px}}px"
+        },
+        "cellStyle": {
+          "label": "ابھرے نقطوں والے خانے",
+          "ariaLabel": "Unicode حروف کی بجائے ابھرے نقطوں والے تفصیلی بریل خانے استعمال کریں"
         }
       },
       "placeholders": {
@@ -308,6 +358,105 @@
       "emptyCell": "خالی سیل",
       "withChar": "بریل '{{char}}' (نقطے {{dots}})",
       "dotsOnly": "بریل (نقطے {{dots}})"
+    },
+    "compact": {
+      "paneSwitchLabel": "منتخب کریں کہ ایڈیٹر اور پیش نظارہ اسکرین کا کتنا حصہ لیں",
+      "text": "متن",
+      "both": "دونوں",
+      "preview": "پیش نظارہ"
+    },
+    "musicPlayer": {
+      "ariaLabel": "میوزک بریل پلے بیک کنٹرول",
+      "previewTitle": "میوزک بریل پیش نظارہ",
+      "previewAriaLabel": "پلے بیک نمایاں کاری کے ساتھ میوزک بریل پیش نظارہ",
+      "previewPageLabel": "میوزک بریل اسکور",
+      "placeholder": "میوزک بریل کو ASCII BRF یا Unicode خانوں کی صورت میں لکھیں یا چسپاں کریں۔ ASCII مثال: \"?:$]\\[w  — یا Unicode: ⠐⠹⠱⠫⠻⠳⠪⠺",
+      "play": {
+        "label": "چلائیں",
+        "title": "میوزک بریل چلائیں",
+        "ariaLabel": "میوزک بریل چلائیں",
+        "titleCursor": "کرسر سے میوزک بریل چلائیں",
+        "ariaLabelCursor": "کرسر سے میوزک بریل چلائیں",
+        "titleDocument": "دستاویز کے شروع سے میوزک بریل چلائیں",
+        "ariaLabelDocument": "دستاویز کے شروع سے میوزک بریل چلائیں"
+      },
+      "resume": {
+        "label": "جاری رکھیں"
+      },
+      "pause": {
+        "label": "وقفہ",
+        "title": "پلے بیک روکیں",
+        "ariaLabel": "میوزک بریل پلے بیک روکیں"
+      },
+      "stop": {
+        "label": "بند کریں",
+        "title": "بند کریں اور شروع پر واپس جائیں",
+        "ariaLabel": "میوزک بریل پلے بیک بند کریں"
+      },
+      "stepPrev": {
+        "label": "پچھلا سُر",
+        "title": "پچھلے سُر پر جائیں اور اس کا نام سنائیں",
+        "ariaLabel": "پچھلا سُر، موسیقی کی اصطلاح سنائیں"
+      },
+      "stepNext": {
+        "label": "اگلا سُر",
+        "title": "اگلے سُر پر جائیں اور اس کا نام سنائیں",
+        "ariaLabel": "اگلا سُر، موسیقی کی اصطلاح سنائیں"
+      },
+      "musicStart": {
+        "label": "موسیقی کا آغاز",
+        "title": "پہلے پہچانے گئے سُروں سے چلائیں (عنوان کا ادبی متن چھوڑ دیتا ہے)",
+        "ariaLabel": "موسیقی کے آغاز سے چلائیں"
+      },
+      "fromCursor": {
+        "label": "کرسر سے",
+        "title": "آن ہونے پر، چلائیں ایڈیٹر کے کرسر سے شروع ہوتا ہے (طے شدہ)",
+        "ariaLabel": "کرسر سے چلانا آن یا آف کریں"
+      },
+      "tempo": {
+        "label": "رفتار {{bpm}} BPM",
+        "ariaLabel": "پلے بیک کی رفتار، دھڑکن فی منٹ میں",
+        "fromScore": "رفتار {{bpm}} BPM ({{label}})",
+        "fromUser": "رفتار {{bpm}} BPM (آپ کی مقرر کردہ)",
+        "fromDefault": "رفتار {{bpm}} BPM (اسکور میں نہیں ملی)",
+        "missingNotice": {
+          "title": "رفتار کا نشان نہیں ملا",
+          "body": "اس بریل اسکور میں میٹرونوم کا نشان یا رفتار کا لفظ نہیں ملا۔ پلے بیک {{bpm}} BPM پر شروع ہوگا — نیچے سے رفتار چنیں یا رفتار کا سلائیڈر استعمال کریں۔",
+          "slowExpressive": "آہستہ / پُراحساس · {{bpm}} BPM",
+          "slowExpressiveAria": "آہستہ یا پُراحساس دھنوں کے لیے رفتار {{bpm}} BPM مقرر کریں",
+          "moderateUpbeat": "درمیانی / پُرجوش · {{bpm}} BPM",
+          "moderateUpbeatAria": "درمیانی یا پُرجوش دھنوں کے لیے رفتار {{bpm}} BPM مقرر کریں",
+          "setMyself": "میں خود مقرر کروں گا",
+          "setMyselfAria": "{{bpm}} BPM برقرار رکھیں اور بند کریں؛ رفتار کا سلائیڈر خود ایڈجسٹ کریں"
+        }
+      },
+      "restClicks": {
+        "label": "وقفے پر کلک",
+        "titleOn": "وقفے پر کلک آن ہیں — وقفوں پر ہلکی کلک بجتی ہے",
+        "titleOff": "وقفے پر کلک آف ہیں — وقفے خاموش رہتے ہیں",
+        "ariaLabel": "پلے بیک کے دوران وقفوں پر ہلکی کلک آن یا آف کریں"
+      },
+      "measure": "ماپ {{current}} / {{total}}",
+      "timeSignature": "{{beats}}/{{unit}}",
+      "keySignature": {
+        "none": "C میجر / A مائنر",
+        "sharps": "شارپ: {{count}}",
+        "flats": "فلیٹ: {{count}}"
+      },
+      "noteTerm": "{{term}} (خانہ {{index}})",
+      "noteCell": "خانہ {{index}}",
+      "noteIdle": "تیار",
+      "stepOf": "سُر {{current}} / {{total}}",
+      "events": "سُر: {{count}}",
+      "musicStartCell": "موسیقی خانہ {{index}} سے",
+      "pianoHands": {
+        "yes": "پیانو کے ہاتھ: {{count}}",
+        "no": "پیانو کے ہاتھ: کوئی نہیں"
+      },
+      "errors": {
+        "webAudioUnavailable": "موسیقی چلانے کے لیے Web Audio درکار ہے، جو یہ براؤزر سپورٹ نہیں کرتا۔",
+        "playbackFailed": "موسیقی شروع نہیں ہو سکی۔ دوبارہ کوشش کریں یا کوئی دوسرا براؤزر استعمال کریں۔"
+      }
     }
   },
   "tts": {
@@ -418,6 +567,10 @@
         "customElements": "حسبِ ضرورت عناصر: اس میں پینٹ برش، پھول/ڈیزی کے پھول (تضاد کے لیے ہمیشہ بھرے ہوئے مراکز کے ساتھ رینڈر کیے جاتے ہیں)، اور ویمپائر کے دانت جیسی تفصیلات شامل ہیں۔",
         "dotPatternPreview": "ڈاٹ پیٹرن پیش نظارہ: ایڈیٹر کینوس کی شکلوں کو حقیقی وقت میں طبعی بریل ڈاٹ گرڈز کے طور پر ظاہر کرتا ہے۔",
         "stlNote": "اضافی طور پر، گرافکس ٹیب کے تحت Door Sign (STL) پر کلک کر کے اپنے صفحہ بند بریل لے آؤٹ کو معیاری BANA مڈپوائنٹ ڈاٹ اسپیسنگ کے ساتھ 3D پرنٹ ایبل STL فائل کے طور پر ایکسپورٹ کریں۔"
+      },
+      "music": {
+        "heading": "میوزک بریل",
+        "body": "Graham ابھی شیٹ میوزک کو خودکار طور پر میوزک بریل میں تبدیل نہیں کرتا۔ میوزک بریل کے لیے، میوزک BRF چسپاں یا درآمد کرنے سے پہلے تدریسی آلات میں میوزک پلیئر موڈ آن کریں، یا مدد اور سپورٹ میں میوزک بریل گائیڈ کھولیں۔ ہم تجویز کرتے ہیں کہ MuseScore میں MusicXML بنائیں یا برآمد کریں، اسے Sao Mai Braille (SMB ڈیسک ٹاپ یا آن لائن) سے تبدیل کریں، پھر میوزک پلیئر موڈ آن کر کے ‎.brf یہاں درآمد کریں تاکہ پیش نظارہ یا ایمبوس کر سکیں۔ آپ «ترجمے کے صفحے میں شامل کریں» سے خود ہدایات کو بھی بریل میں ایمبوس کر سکتے ہیں۔"
       }
     },
     "footer": {
@@ -426,8 +579,12 @@
     },
     "buttons": {
       "getStarted": "شروع کریں",
-      "closeGuide": "گائیڈ بند کریں"
-    }
+      "closeGuide": "گائیڈ بند کریں",
+      "previous": "پچھلا",
+      "next": "اگلا"
+    },
+    "stepIndicator": "سلائیڈ {{current}} از {{total}}",
+    "goToSlide": "سلائیڈ {{n}} پر جائیں"
   },
   "privacy": {
     "ariaLabel": "پرائیویسی پالیسی بند کریں",
@@ -443,7 +600,8 @@
       "embosserBridge": "ایمبوسر برج: اگر آپ مقامی پرنٹنگ برج ایپ استعمال کرتے ہیں تو فائلیں آپ کے اپنے کمپیوٹر/نیٹ ورک پر براہِ راست ایمبوسر تک جاتی ہیں، انٹرنیٹ پر نہیں۔ اختیاری شیئر موڈ LAN پر اُن Graham Bridges سے جاب قبول کرتا ہے جو آپ کا شیئر کوڈ جانتے ہوں — بغیر کلاؤڈ ریلے۔",
       "emailBrf": "ای میل BRF: اگر آپ ای میل BRF استعمال کریں تو Graham .brf آپ کے کمپیوٹر پر ڈاؤن لوڈ کرتا ہے اور براؤزر میں Gmail کھولتا ہے۔ Graham ای میل نہیں بھیجتا، فائل منسلک نہیں کرتا، اور دستاویز اپ لوڈ نہیں کرتا۔ آپ اپنے Gmail اکاؤنٹ سے خود منسلک کر کے بھیجتے ہیں۔",
       "inboxFolder": "ان باکس فولڈر: اختیاری Bridge ان باکس ایمبوسر کمپیوٹر کے فولڈر سے .brf پڑھتا ہے (اکثر rclone یا Drive for desktop بھرتا ہے)۔ Graham Google Drive تک نہیں جاتا؛ اسکول کا اکاؤنٹ اور ٹولز کرتے ہیں۔",
-      "noTracking": "کوئی ٹریکنگ نہیں: ہم اینالیٹکس، ٹریکرز، یا اشتہاری کوکیز استعمال نہیں کرتے۔ آپ ایڈیٹر میں جو بھی کرتے ہیں وہ مکمل طور پر آپ کا ذاتی معاملہ ہے۔"
+      "noTracking": "کوئی ٹریکنگ نہیں: ہم اینالیٹکس، ٹریکرز، یا اشتہاری کوکیز استعمال نہیں کرتے۔ آپ ایڈیٹر میں جو بھی کرتے ہیں وہ مکمل طور پر آپ کا ذاتی معاملہ ہے۔",
+      "wordFromPython": "Python سے Word: اختیاری۔ پہلی بار استعمال پر Python انجن اور python-docx لائبریری ڈاؤن لوڈ ہوتی ہے۔ آپ کا چسپاں کردہ اسکرپٹ اور بننے والی Word فائل آپ کے براؤزر میں رہتی ہے اور اپ لوڈ نہیں ہوتی۔"
     },
     "readFullPolicy": "مکمل پرائیویسی پالیسی پڑھیں",
     "effectiveDate": "نفاذ کی تاریخ: مئی 2026",
@@ -491,7 +649,8 @@
       "section8": {
         "heading": "8. رابطہ کی معلومات",
         "body": "اگر آپ کے اس پرائیویسی پالیسی یا آپ کے ڈیٹا کو کیسے سنبھالا جاتا ہے اس بارے میں کوئی سوالات یا خدشات ہیں، تو براہِ کرم ہم سے اس پتے پر رابطہ کریں: grahamthetvi@icloud.com"
-      }
+      },
+      "wordFromPython": "Python سے Word آپ کا چسپاں کردہ اسکرپٹ آپ کے براؤزر کے اندر چلاتا ہے۔ پہلی بار چلانے پر Pyodide اور python-docx ایک عوامی مواد نیٹ ورک سے ڈاؤن لوڈ ہوتے ہیں تاکہ لائبریری فائل بنا سکے۔ Graham کو نہ اسکرپٹ ملتا ہے نہ Word دستاویز۔"
     },
     "closingLine": "آپ کی پرائیویسی ہماری ترجیح ہے۔",
     "closeButton": "بند کریں"
@@ -706,7 +865,8 @@
       "enterPrinterName": "براہِ کرم پرنٹر کا نام درج کریں۔",
       "noContent": "پرنٹ کرنے کے لیے کوئی بریل مواد نہیں ہے۔ پہلے کچھ ٹائپ کریں۔",
       "invalidRange": "غلط حسبِ ضرورت صفحہ رینج یا کوئی صفحہ مماثل نہیں ہے۔",
-      "unknown": "نامعلوم خرابی"
+      "unknown": "نامعلوم خرابی",
+      "usbAccessDenied": "USB رسائی مسترد: ChromeOS نے ViewPlus Max کو سسٹم پرنٹر کے طور پر لے لیا ہے۔ جانچ اور بھول جائیں USB پورٹ واپس نہیں لے سکتے۔ یہ ٹیب کھلا رکھیں، Max کو نکالیں، نکلی ہوئی حالت میں ترتیبات ← پرنٹ ← پرنٹرز سے اسے ہٹائیں، پھر دوبارہ لگائیں تاکہ Graham پورٹ لے کر رکھ سکے۔ کام کرنے کے بعد اسے نہ نکالیں اور یہ ٹیب بند نہ کریں۔"
     },
     "viewPlusNotice": {
       "body": "سنگل شیٹ فیڈنگ اور ڈرائیور مارجن ماڈل کے مطابق مختلف ہوتے ہیں۔ اگر آپ اپنے کاغذ کے لیے لے آؤٹ ٹیون کریں اور جو کام کرے اسے شیئر کرنا چاہیں، تو grahamthetvi@icloud.com پر ای میل کریں۔",
@@ -732,7 +892,8 @@
       },
       "debug": {
         "title": "برج ڈیبگ ڈیش بورڈ کھولیں",
-        "label": "ڈیبگ"
+        "label": "ڈیبگ",
+        "usbTitle": "ویب سائٹ کی WebUSB ڈیبگ کھولیں (ChromeOS، بغیر Bridge)"
       },
       "sent": "✓ بھیج دیا گیا",
       "settings": {
@@ -761,7 +922,8 @@
       "errorPrefix": "خرابی: {{error}}",
       "sharedHint": "Bridge کی ترتیبات میں جوڑنے کے بعد مشترکہ ایمبوسر نظر آتے ہیں — نیچے ترتیبات کا بٹن یا ٹرے آئیکن استعمال کریں۔",
       "bridgeSettings": "Bridge کی ترتیبات",
-      "bridgeSettingsTitle": "Bridge کی ترتیبات کھولیں (شیئر / جوڑیں)"
+      "bridgeSettingsTitle": "Bridge کی ترتیبات کھولیں (شیئر / جوڑیں)",
+      "usbDebugDashboard": "USB ڈیبگ"
     }
   },
   "statusBar": {
@@ -1026,6 +1188,124 @@
       "raisedPrintFilled": "ابھرا ہوا پرنٹ متن \"{{text}}\" (فونٹ سائز {{size}}، {{fillState}})",
       "fillStateFilled": "بھرا ہوا",
       "fillStateOutline": "خاکہ"
+    },
+    "tactile": {
+      "photo": "تصویر:",
+      "opacity": "دھندلاپن",
+      "tool": "آلہ",
+      "brush": "برش",
+      "stampSize": "مہر کا سائز",
+      "fill": "بھرائی",
+      "labelText": "بریل لیبل:",
+      "labelPlaceholder": "مثلاً تنا، پنکھڑی، جڑ",
+      "translate": "ترجمہ کریں",
+      "labelEmpty": "ترجمے کے لیے لیبل کا متن درج کریں۔",
+      "labelWaiting": "بریل انجن کا انتظار…",
+      "labelTranslating": "ترجمہ ہو رہا ہے…",
+      "labelReady": "لیبل رکھنے کے لیے کینوس پر کلک کریں۔",
+      "labelError": "ترجمہ ناکام رہا۔ دوبارہ کوشش کریں۔",
+      "labelNeedText": "پہلے لیبل کا ترجمہ کریں، پھر رکھنے کے لیے کلک کریں۔",
+      "fontSize": "سائز",
+      "grid": "گرڈ:",
+      "hideGrid": "گرڈ چھپائیں",
+      "showGrid": "گرڈ دکھائیں",
+      "clear": "صاف کریں",
+      "invert": "الٹ دیں",
+      "tracePhoto": "تصویر کا خاکہ بنائیں",
+      "clearDraft": "مسودہ صاف کریں",
+      "threshold": "خاکے کی حد",
+      "hint": "«پوائنٹر» لیبل/مہریں منتقل کرتا ہے؛ «بریل لیبل» ادبی بریل رکھتا ہے؛ «اشاری لکیر» وضاحتی لکیریں کھینچتی ہے۔",
+      "defaultLayout": "طے شدہ لے آؤٹ سائز: {{cells}} خانے × {{lines}} سطریں",
+      "guidePhoto": "رہنما تصویر",
+      "rotateLeft": "بائیں گھمائیں",
+      "rotateRight": "دائیں گھمائیں",
+      "rotationStatus": "{{deg}}° گھمایا گیا",
+      "sectionTool": "ڈرائنگ کا آلہ",
+      "sectionColors": "رنگ",
+      "sectionPage": "صفحہ",
+      "gridWidth": "چوڑائی بریل خانوں میں",
+      "gridHeight": "اونچائی بریل سطروں میں",
+      "lineColor": "لکیر کا رنگ",
+      "textColor": "متن کا رنگ",
+      "colorsHint": "رنگ صرف اسکرین کے لیے ہیں (مثلاً تصویر پر نمایاں ہونے کے لیے)۔ ایمبوس شدہ بریل پر کوئی اثر نہیں پڑتا۔",
+      "colorsSelectedHint": "رنگ بدلنے سے منتخب چیز کا رنگ بھی بدل جاتا ہے۔",
+      "colors": {
+        "blue": "نیلا",
+        "green": "سبز",
+        "yellow": "پیلا",
+        "orange": "نارنجی",
+        "red": "سرخ",
+        "pink": "گلابی",
+        "purple": "جامنی",
+        "white": "سفید",
+        "black": "سیاہ",
+        "custom": "اپنی مرضی کا"
+      },
+      "showPreview": "بریل پیش نظارہ دکھائیں",
+      "hidePreview": "بریل پیش نظارہ چھپائیں",
+      "undo": "کالعدم کریں",
+      "redo": "دوبارہ کریں",
+      "undoTitle": "آخری تبدیلی کالعدم کریں (Ctrl+Z، یا Mac پر ⌘Z)",
+      "redoTitle": "کالعدم کی گئی تبدیلی دوبارہ کریں (Ctrl+Y، یا Mac پر ⌘⇧Z)",
+      "preview": "بریل پیش نظارہ",
+      "dots": "نقطے",
+      "clearConfirm": "ڈرائنگ اور تمام لیبل/مہریں صاف کر دیں؟",
+      "pdfError": "PDF نہیں کھل سکی۔",
+      "traceNeedPhoto": "خاکہ بنانے کے لیے پہلے تصویر اپ لوڈ کریں۔",
+      "tools": {
+        "pointer": "پوائنٹر",
+        "pencil": "پنسل",
+        "eraser": "ربڑ",
+        "line": "لکیر",
+        "leader": "اشاری لکیر",
+        "stamp": "اشکال کا ذخیرہ",
+        "label": "بریل لیبل",
+        "raisedStamp": "ابھرے پرنٹ کی مہر"
+      },
+      "inventoryHeading": "اشکال کا ذخیرہ",
+      "inventoryHint": "شکل چنیں، سائز اور بھرائی مقرر کریں، پھر رکھنے کے لیے کینوس پر کلک کریں۔ رکھی گئی اشکال کو منتقل یا حذف کرنے کے لیے پوائنٹر استعمال کریں۔",
+      "sizeRadius": "سائز (نصف قطر نقطوں میں)",
+      "filledSolid": "بھری ہوئی (ٹھوس)",
+      "selectedShape": "منتخب: {{label}}",
+      "crossParams": "صلیب کی ترتیبات",
+      "crossHLen": "افقی پٹی کی لمبائی",
+      "crossVThick": "عمودی پٹی کی موٹائی",
+      "crossHThick": "افقی پٹی کی موٹائی",
+      "crossRatio": "آڑی پٹی کی اونچائی کا تناسب",
+      "editSelectedStamp": "منتخب مہر میں ترمیم ہو رہی ہے — تبدیلیاں فوراً لاگو ہوتی ہیں۔"
+    },
+    "frame": {
+      "closeAriaLabel": "ٹیکٹائل گرافکس جنریٹر بند کریں",
+      "searchLabel": "گرافکس تلاش کریں",
+      "searchPlaceholder": "آلات اور اشکال تلاش کریں…",
+      "searchResults": "تلاش کے نتائج",
+      "noMatches": "کوئی نتیجہ نہیں",
+      "showMenu": "گرافکس مینو دکھائیں",
+      "hideMenu": "مینو چھپائیں",
+      "hideMenuTitle": "ڈرائنگ کا صفحہ بڑا کرنے کے لیے یہ مینو چھپائیں",
+      "sectionMath": "ریاضی",
+      "sectionShapes": "اشکال",
+      "sectionDrawing": "ڈرائنگ",
+      "quickShapes": "فوری اشکال",
+      "customPolygon": "اپنی مرضی کا کثیر الاضلاع",
+      "tools": {
+        "clock": "گھڑی",
+        "fraction": "کسر",
+        "numberLine": "عددی خط",
+        "base10": "بیس 10 بلاکس",
+        "manipulatives": "تدریسی اشیاء",
+        "multiplicationChart": "پہاڑوں کا چارٹ",
+        "graph": "گراف",
+        "chart": "چارٹ (ڈیٹا)",
+        "photo": "لمسی ڈیزائن",
+        "raisedPrintText": "ابھرا ہوا پرنٹ متن"
+      },
+      "categories": {
+        "basics": "بنیادی",
+        "science": "سائنس",
+        "history": "تاریخ",
+        "everyday": "روزمرہ"
+      }
     }
   },
   "chart": {
@@ -1151,53 +1431,101 @@
     }
   },
   "tableEditor": {
-    "ariaLabel": "Table Editor",
-    "title": "Table Editor",
-    "close": "Close",
-    "rows": "Rows",
-    "columns": "Columns",
+    "ariaLabel": "جدول ایڈیٹر",
+    "title": "جدول ایڈیٹر",
+    "close": "بند کریں",
+    "rows": "قطاریں",
+    "columns": "کالم",
     "format": {
-      "label": "Table type",
-      "auto": "Auto",
-      "simple": "Simple",
-      "listed": "Listed",
-      "stairstep": "Stairstep",
-      "linear": "Linear"
+      "label": "جدول کی قسم",
+      "auto": "خودکار",
+      "simple": "سادہ",
+      "listed": "فہرست",
+      "stairstep": "سیڑھی نما",
+      "linear": "لکیری"
     },
-    "tableTitle": "Table title (optional)",
-    "firstRowHeadings": "First row is column headings",
-    "columnGap": "Column gap (Simple)",
-    "gap1": "1 cell",
-    "gap2": "2 cells",
-    "guideDots": "Guide dots",
-    "transcriberNote": "Transcriber's note",
-    "tnAutoHint": "Filled automatically for Auto when an alternate format is chosen",
-    "blankCellNote": "Blank-cell note",
-    "cellAria": "Row {{row}}, column {{col}}",
+    "tableTitle": "جدول کا عنوان (اختیاری)",
+    "firstRowHeadings": "پہلی قطار کالموں کے عنوانات ہیں",
+    "columnGap": "کالموں کا فاصلہ (سادہ)",
+    "gap1": "1 خانہ",
+    "gap2": "2 خانے",
+    "guideDots": "رہنما نقطے",
+    "transcriberNote": "ٹرانسکرائبر کا نوٹ",
+    "tnAutoHint": "متبادل فارمیٹ چننے پر خودکار میں خود بخود بھر جاتا ہے",
+    "blankCellNote": "خالی خانے کا نوٹ",
+    "cellAria": "قطار {{row}}، کالم {{col}}",
     "csv": {
-      "pasteHint": "Paste CSV (comma, semicolon, or tab), or load a Word .docx table",
-      "pastePlaceholder": "Animal,Size\ncat,small\ndog,large",
-      "loadFromPaste": "Load from pasted text",
-      "loadFile": "Load CSV or Word…",
-      "readError": "Could not read that file.",
-      "noTables": "That Word file has no tables to import.",
-      "legacyDoc": "Legacy .doc files are not supported. In Word, choose File → Save As → .docx, then load that file.",
-      "tooLarge": "This Word file is larger than the import limit.",
-      "encrypted": "This Word file is password-protected. Remove the password in Word, save as .docx, and try again.",
-      "notDocx": "This file is not a valid Word .docx document.",
-      "tooManyColumns": "Too many columns (maximum {{max}}).",
-      "tooManyRows": "Too many rows (maximum {{max}})."
+      "pasteHint": "CSV چسپاں کریں (کوما، سیمی کولن یا ٹیب)، یا Word ‏.docx سے جدول لوڈ کریں",
+      "pastePlaceholder": "جانور,سائز\nبلی,چھوٹا\nکتا,بڑا",
+      "loadFromPaste": "چسپاں کیے گئے متن سے لوڈ کریں",
+      "loadFile": "CSV یا Word لوڈ کریں…",
+      "readError": "وہ فائل پڑھی نہیں جا سکی۔",
+      "noTables": "اس Word فائل میں درآمد کے لیے کوئی جدول نہیں۔",
+      "legacyDoc": "پرانی ‎.doc فائلیں سپورٹ نہیں ہوتیں۔ Word میں فائل ← اس نام سے محفوظ کریں ← ‎.docx چنیں، پھر وہ فائل لوڈ کریں۔",
+      "tooLarge": "یہ Word فائل درآمد کی حد سے بڑی ہے۔",
+      "encrypted": "یہ Word فائل پاس ورڈ سے محفوظ ہے۔ Word میں پاس ورڈ ہٹائیں، ‎.docx کے طور پر محفوظ کریں اور دوبارہ کوشش کریں۔",
+      "notDocx": "یہ فائل درست Word ‏.docx دستاویز نہیں ہے۔",
+      "tooManyColumns": "بہت زیادہ کالم (زیادہ سے زیادہ {{max}})۔",
+      "tooManyRows": "بہت زیادہ قطاریں (زیادہ سے زیادہ {{max}})۔"
     },
-    "preview": "Braille preview",
-    "previewEmpty": "Enter cell text to preview the table.",
-    "updating": "Updating…",
-    "cancel": "Cancel",
-    "insert": "Insert table",
+    "preview": "بریل پیش نظارہ",
+    "previewEmpty": "جدول کا پیش نظارہ دیکھنے کے لیے خانوں میں متن درج کریں۔",
+    "updating": "اپ ڈیٹ ہو رہا ہے…",
+    "cancel": "منسوخ کریں",
+    "insert": "جدول داخل کریں",
     "errors": {
-      "invalid": "Table is not valid.",
-      "workerNotReady": "Braille engine is still loading. Try again in a moment.",
-      "previewFailed": "Could not build the table preview.",
-      "noPreview": "Nothing to insert yet."
+      "invalid": "جدول درست نہیں ہے۔",
+      "workerNotReady": "بریل انجن ابھی لوڈ ہو رہا ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
+      "previewFailed": "جدول کا پیش نظارہ نہیں بن سکا۔",
+      "noPreview": "ابھی داخل کرنے کے لیے کچھ نہیں۔"
     }
+  },
+  "backTranslatedEdit": {
+    "ariaLabel": "الٹا ترجمہ شدہ دستاویز میں ترمیم کے اختیارات",
+    "title": "الٹا ترجمہ شدہ بریل دستاویز میں ترمیم",
+    "closeAriaLabel": "درآمد شدہ بریل کو محفوظ رکھیں",
+    "body": "یہ دستاویز درآمد یا چسپاں کیے گئے بریل سے الٹا ترجمہ کی گئی ہے۔ دائیں جانب اب بھی اصل بریل دکھائی دیتا ہے۔ پرنٹ (بائیں) میں ترمیم کرنے سے ترجمہ چلنے پر وہ اصل بدل یا تبدیل ہو سکتا ہے۔",
+    "refreshableNote": "اگر آپ نابینا یا کم بینا ہیں تو عموماً ریفریش ایبل بریل ڈسپلے سے براہِ راست بریل میں ترمیم بہتر رہتی ہے۔",
+    "sixKeyHint": "بریل میں ترمیم 6 کلیدی اندراج کو بھی سپورٹ کرتی ہے: F D S = نقطے 1–3، J K L = نقطے 4–6 (Braille Blaster انداز)۔ اسپیس خالی خانہ داخل کرتا ہے۔",
+    "cancel": "منسوخ کریں",
+    "editPrint": "پرنٹ میں ترمیم کریں (الٹا ترجمہ)",
+    "editBraille": "بریل میں ترمیم کریں (6 کلیدیں)"
+  },
+  "wordDocGenerator": {
+    "ariaLabel": "Python سے Word دستاویز",
+    "title": "Python سے Word دستاویز",
+    "close": "بند کریں",
+    "intro": "Gemini کسی Word فائل کے لیے Python لکھ سکتا ہے، لیکن چیٹ ‎.docx منسلک نہیں کر سکتی۔ وہ Python یہاں چسپاں کریں۔ Graham اسے آپ کے براؤزر میں python-docx کے ساتھ چلاتا ہے اور Word دستاویز ڈاؤن لوڈ کرتا ہے۔",
+    "privacyNote": "پہلی بار چلانے پر Python انجن اور python-docx ڈاؤن لوڈ ہوتے ہیں۔ آپ کا اسکرپٹ اور دستاویز اسی ڈیوائس پر رہتے ہیں اور اپ لوڈ نہیں ہوتے۔ اسکرپٹ نیٹ ورک استعمال نہیں کر سکتا۔",
+    "codeLabel": "Python اسکرپٹ",
+    "example": "مثال لوڈ کریں",
+    "copyPrompt": "Gemini کی ہدایت کاپی کریں",
+    "copied": "کاپی ہو گیا",
+    "generate": "Word دستاویز بنائیں",
+    "generating": "بن رہی ہے…",
+    "downloadAgain": "{{name}} ڈاؤن لوڈ کریں",
+    "openInEditor": "متن ایڈیٹر میں کھولیں",
+    "openInEditorHint": "فارمیٹنگ Word فائل میں رہتی ہے۔ ایڈیٹر کو قابلِ مطالعہ متن ملتا ہے تاکہ آپ اس کا بریل میں ترجمہ کر سکیں۔",
+    "outputLabel": "اسکرپٹ کا آؤٹ پٹ",
+    "status": {
+      "loadingRuntime": "Python انجن ڈاؤن لوڈ ہو رہا ہے (صرف پہلی بار)…",
+      "installingLibrary": "python-docx انسٹال ہو رہی ہے…",
+      "running": "آپ کا اسکرپٹ چل رہا ہے…",
+      "success": "{{name}} محفوظ ہو گئی۔",
+      "successMany": "محفوظ شدہ Word دستاویزات: {{count}}۔"
+    },
+    "errors": {
+      "empty": "پہلے Python اسکرپٹ چسپاں کریں۔",
+      "tooLong": "یہ اسکرپٹ {{limit}} حروف سے لمبا ہے۔",
+      "noDocx": "اسکرپٹ ‎.docx فائل محفوظ کیے بغیر ختم ہو گیا۔ اسے doc.save(\"document.docx\") پر ختم کریں۔",
+      "outputTooLarge": "Word فائل {{limitMb}} MB سے بڑی ہے۔",
+      "timeout": "اسکرپٹ نے بہت زیادہ وقت لیا اور روک دیا گیا۔",
+      "loadFailed": "Python انجن ڈاؤن لوڈ نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+      "generic": "Word دستاویز نہیں بن سکی۔",
+      "script": "اسکرپٹ میں خرابی پیش آئی۔",
+      "importEmpty": "Word فائل بن گئی، لیکن اس میں ایڈیٹر میں رکھنے کے لیے کوئی متن نہیں۔ اس کی بجائے ‎.docx ڈاؤن لوڈ کریں۔",
+      "importFailed": "Word فائل بن گئی، لیکن اس کا متن ایڈیٹر میں نہیں کھل سکا۔ اس کی بجائے ‎.docx ڈاؤن لوڈ کریں۔"
+    },
+    "geminiPrompt": "ایک واحد Python اسکرپٹ لکھیں جو python-docx لائبریری کے ذریعے Microsoft Word دستاویز بنائے۔\n\nتقاضے:\n- `from docx import Document` استعمال کریں اور فائل `doc = Document()` سے بنائیں۔\n- ضرورت کے مطابق عنوانات، پیراگراف، جدول اور فارمیٹنگ استعمال کریں۔\n- فائل doc.save(\"document.docx\") سے محفوظ کریں۔\n- صرف Python سورس کوڈ کے ساتھ جواب دیں۔ کوئی وضاحت نہیں اور markdown کوڈ بلاک نہیں۔\n- نیٹ ورک استعمال نہ کریں اور اس ‎.docx کے علاوہ کوئی فائل نہ پڑھیں نہ لکھیں۔\n\nبنائی جانے والی دستاویز:\n[یہاں دستاویز کی وضاحت کریں]"
   }
 }

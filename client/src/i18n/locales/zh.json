@@ -3,7 +3,8 @@
     "brand": {
       "title": "Graham Braille Editor",
       "subtitle": "盲文编辑与压印套件",
-      "skipLink": "跳转到主要内容"
+      "skipLink": "跳转到主要内容",
+      "skipToPreview": "跳转到盲文预览"
     },
     "tabs": {
       "file": "文件",
@@ -11,7 +12,8 @@
       "languagesCodes": "语言与代码",
       "graphics": "图形",
       "tools": "教学工具",
-      "help": "帮助与支持"
+      "help": "帮助与支持",
+      "listLabel": "工具栏"
     },
     "file": {
       "import": {
@@ -25,8 +27,14 @@
           "encrypted": "此 Word 文件已加密。请在 Word 中取消密码，另存为 .docx，然后再次导入。",
           "empty": "此 Word 文档没有可导入的可读文本。",
           "legacyDoc": "不支持旧版 .doc 文件。请在 Word 中选择“文件 → 另存为 → .docx”，然后导入该文件。",
-          "generic": "无法导入此 Word 文件。"
-        }
+          "generic": "无法导入此 Word 文件。",
+          "bbzTooLarge": "此 BrailleBlaster 文件超过 {{limitMb}} MB 的导入上限。",
+          "notBbz": "此文件不是有效的 BrailleBlaster .bbz 压缩包（缺少 bbx_location 或 BBX 文档）。",
+          "invalidBbx": "此 BrailleBlaster 压缩包中的 BBX 文档无法读取。",
+          "bbzEmpty": "此 BrailleBlaster 文档没有可导入的文本。",
+          "bbzGeneric": "无法导入此 BrailleBlaster 文件。"
+        },
+        "bbzSuccess": "已将 BrailleBlaster 文档导入为编辑器文本。"
       },
       "drafts": {
         "label": "草稿",
@@ -156,18 +164,44 @@
         "label": "复制 AI 提示词",
         "title": "复制用于格式化数学内容的 AI 提示词",
         "ariaLabel": "复制用于格式化数学内容的 AI 提示词",
-        "promptText": "为盲文翻译目的提取原始文本。请重新格式化我的文本，使每个数学表达式、方程式和算术运算都用 LaTeX 表示法括起来：行内数学使用 \\(...\\)，展示公式使用 $$...$$。所有非数学的普通文字保持不变。"
+        "promptText": "为盲文翻译目的提取原始文本。请重新格式化我的文本，使每个数学表达式、方程式和算术运算都用 LaTeX 表示法括起来：行内数学使用 \\(...\\)，展示公式使用 $$...$$。所有非数学的普通文字保持不变。",
+        "copiedAnnouncement": "AI 提示词已复制到剪贴板。"
       },
       "copied": "已复制！",
       "auditBrf": {
-        "label": "Audit BRF with AI",
-        "title": "Run a Music Braille structural audit (measure math, octave marks, corruption, hand alignment) and build an AI review payload",
-        "ariaLabel": "Open Audit BRF with AI linter"
+        "label": "检查盲文乐谱 BRF",
+        "title": "对盲文乐谱进行结构检查（小节计算、八度记号、损坏、双手对齐），并生成供 AI 审阅的数据包。在音乐播放模式开启且编辑器有内容时可用。",
+        "ariaLabel": "打开盲文乐谱 BRF 检查工具"
       },
       "table": {
-        "label": "Table",
-        "title": "Insert a Braille Formats table (Simple, Listed, Stairstep, or Linear), with optional CSV import",
-        "ariaLabel": "Open Table Editor"
+        "label": "表格",
+        "title": "插入盲文格式表格（简单、列表、阶梯或线性），可选导入 CSV",
+        "ariaLabel": "打开表格编辑器"
+      },
+      "musicMode": {
+        "label": "音乐播放模式",
+        "title": "将当前编辑器内容视为盲文乐谱 BRF（ASCII 或 Unicode）。开启此模式时，导入会跳过文学回译；预览盲文方并用 Web Audio 播放音符。",
+        "ariaLabel": "切换盲文乐谱播放模式"
+      },
+      "graphicsMath": {
+        "label": "数学",
+        "title": "打开数学触觉图形（时钟、分数、数轴、函数图、统计图）",
+        "ariaLabel": "打开数学触觉图形"
+      },
+      "graphicsShapes": {
+        "label": "形状",
+        "title": "打开形状库和自定义多边形",
+        "ariaLabel": "打开形状触觉图形"
+      },
+      "graphicsDrawing": {
+        "label": "绘图",
+        "title": "打开照片叠加和凸起印刷文字绘图工具",
+        "ariaLabel": "打开绘图触觉图形"
+      },
+      "wordDoc": {
+        "label": "用 Python 生成 Word",
+        "title": "用 Python（python-docx）生成 Word .docx，包括由 Gemini 编写的脚本",
+        "ariaLabel": "打开用 Python 生成 Word 文档"
       }
     },
     "help": {
@@ -190,7 +224,12 @@
     },
     "panes": {
       "textInput": {
-        "title": "文本输入"
+        "title": "文本输入",
+        "brailleEditHint": "正在用六键输入编辑导入的盲文（F D S = 第 1–3 点，J K L = 第 4–6 点）。如果您是盲人或视障者，建议使用盲文点显器。",
+        "importedLockedHint": "右侧导入的盲文受到保护。尝试编辑即可选择编辑明眼文字或盲文。",
+        "printUnlockedHint": "已解锁明眼文字编辑——更改会重新生成盲文预览。",
+        "editorAriaLabel": "文本输入编辑器。输入或粘贴要翻译的明眼文字。按 Control+M 切换 Tab 键是否将焦点移出编辑器，按 Alt+F1 获取无障碍帮助。",
+        "editorAriaLabelBraille": "盲文输入编辑器，六键输入：F D S 为第 1 至 3 点，J K L 为第 4 至 6 点。按 Control+M 切换 Tab 键是否将焦点移出编辑器。"
       },
       "brfPreview": {
         "title": "BRF 预览",
@@ -215,7 +254,8 @@
         "title": "跳转到下一页",
         "ariaLabel": "下一页"
       },
-      "pageOf": "第 {{current}} 页，共 {{total}} 页"
+      "pageOf": "第 {{current}} 页，共 {{total}} 页",
+      "groupLabel": "盲文页面导航"
     },
     "layoutSettings": {
       "presets": {
@@ -230,7 +270,8 @@
         "custom": {
           "label": "自定义",
           "title": "自定义尺寸（在下方设置单元格数和行数）"
-        }
+        },
+        "groupLabel": "纸张尺寸"
       },
       "cellsPerRow": {
         "label": "单元格 / 行",
@@ -254,7 +295,11 @@
         "matrixCellAriaLabel": "首行单元格 {{first}}，续行单元格 {{run}}",
         "quickLabel": "快速：",
         "quickFlush": "1–1（顶格）",
-        "quickLiterary": "3–5（文学格式）"
+        "quickLiterary": "3–5（文学格式）",
+        "applyToSelection": "应用到所选内容",
+        "applyToSelectionTitle": "仅将所选的首行 / 续行起始方应用到当前选中的明眼文字（插入 {p:F-R} 标记）。不会更改全局版式默认值。",
+        "applyToSelectionAria": "将段落缩进应用到所选明眼文字",
+        "selectionNote": "“应用到所选内容”只通过 {p:F-R} 标记缩进所选段落；上方的矩阵仍设定文档默认值。"
       },
       "embosserPadding": {
         "ariaLabel": "点显机边缘留白",
@@ -282,7 +327,8 @@
         "displaySize": {
           "label": "显示大小",
           "ariaLabel": "盲文显示单元格大小滑块",
-          "valueSuffix": "{{px}}px"
+          "valueSuffix": "{{px}}px",
+          "fittedHint": "已缩小到 {{px}}px，使整行能显示在此屏幕上。在更宽的窗口中会恢复您设定的 {{preferred}}px。"
         },
         "showEmptyDots": {
           "label": "显示空点",
@@ -292,6 +338,10 @@
           "label": "空点大小",
           "ariaLabel": "盲文显示空点大小滑块",
           "value": "{{px}}px"
+        },
+        "cellStyle": {
+          "label": "凸点盲文方",
+          "ariaLabel": "使用详细的凸点盲文方代替 Unicode 字形"
         }
       },
       "placeholders": {
@@ -308,6 +358,105 @@
       "emptyCell": "空白单元格",
       "withChar": "盲文“{{char}}”（点位 {{dots}}）",
       "dotsOnly": "盲文（点位 {{dots}}）"
+    },
+    "compact": {
+      "paneSwitchLabel": "选择编辑器和预览占用的屏幕比例",
+      "text": "文本",
+      "both": "两者",
+      "preview": "预览"
+    },
+    "musicPlayer": {
+      "ariaLabel": "盲文乐谱播放控制",
+      "previewTitle": "盲文乐谱预览",
+      "previewAriaLabel": "带播放高亮的盲文乐谱预览",
+      "previewPageLabel": "盲文乐谱",
+      "placeholder": "以 ASCII BRF 或 Unicode 盲文方输入或粘贴盲文乐谱。ASCII 示例：\"?:$]\\[w  —— 或 Unicode：⠐⠹⠱⠫⠻⠳⠪⠺",
+      "play": {
+        "label": "播放",
+        "title": "播放盲文乐谱",
+        "ariaLabel": "播放盲文乐谱",
+        "titleCursor": "从光标处播放盲文乐谱",
+        "ariaLabelCursor": "从光标处播放盲文乐谱",
+        "titleDocument": "从文档开头播放盲文乐谱",
+        "ariaLabelDocument": "从文档开头播放盲文乐谱"
+      },
+      "resume": {
+        "label": "继续"
+      },
+      "pause": {
+        "label": "暂停",
+        "title": "暂停播放",
+        "ariaLabel": "暂停盲文乐谱播放"
+      },
+      "stop": {
+        "label": "停止",
+        "title": "停止并回到开头",
+        "ariaLabel": "停止盲文乐谱播放"
+      },
+      "stepPrev": {
+        "label": "上一个音符",
+        "title": "跳到上一个音符并朗读其名称",
+        "ariaLabel": "上一个音符，朗读音乐术语"
+      },
+      "stepNext": {
+        "label": "下一个音符",
+        "title": "跳到下一个音符并朗读其名称",
+        "ariaLabel": "下一个音符，朗读音乐术语"
+      },
+      "musicStart": {
+        "label": "乐曲开头",
+        "title": "从检测到的第一个音符开始播放（跳过标题文字）",
+        "ariaLabel": "从乐曲开头播放"
+      },
+      "fromCursor": {
+        "label": "从光标处",
+        "title": "开启后，播放从编辑器光标处开始（默认）",
+        "ariaLabel": "切换从光标处播放"
+      },
+      "tempo": {
+        "label": "速度 {{bpm}} BPM",
+        "ariaLabel": "播放速度（每分钟拍数）",
+        "fromScore": "速度 {{bpm}} BPM（{{label}}）",
+        "fromUser": "速度 {{bpm}} BPM（您设定）",
+        "fromDefault": "速度 {{bpm}} BPM（乐谱中未找到）",
+        "missingNotice": {
+          "title": "未找到速度标记",
+          "body": "此盲文乐谱中没有找到节拍器标记或速度术语。播放将以 {{bpm}} BPM 开始——请在下方选择速度，或使用速度滑块。",
+          "slowExpressive": "慢速 / 抒情 · {{bpm}} BPM",
+          "slowExpressiveAria": "将速度设为 {{bpm}} BPM，适合慢速或抒情的乐曲",
+          "moderateUpbeat": "中速 / 欢快 · {{bpm}} BPM",
+          "moderateUpbeatAria": "将速度设为 {{bpm}} BPM，适合中速或欢快的乐曲",
+          "setMyself": "我自己设置",
+          "setMyselfAria": "保持 {{bpm}} BPM 并关闭；请自行调整速度滑块"
+        }
+      },
+      "restClicks": {
+        "label": "休止符提示音",
+        "titleOn": "休止符提示音已开启——休止处播放轻柔的咔嗒声",
+        "titleOff": "休止符提示音已关闭——休止处保持安静",
+        "ariaLabel": "切换播放时休止符处的轻柔咔嗒声"
+      },
+      "measure": "第 {{current}} / {{total}} 小节",
+      "timeSignature": "{{beats}}/{{unit}}",
+      "keySignature": {
+        "none": "C 大调 / a 小调",
+        "sharps": "升号：{{count}}",
+        "flats": "降号：{{count}}"
+      },
+      "noteTerm": "{{term}}（第 {{index}} 方）",
+      "noteCell": "第 {{index}} 方",
+      "noteIdle": "就绪",
+      "stepOf": "音符 {{current}} / {{total}}",
+      "events": "音符数：{{count}}",
+      "musicStartCell": "乐曲始于第 {{index}} 方",
+      "pianoHands": {
+        "yes": "钢琴声部：{{count}}",
+        "no": "钢琴声部：无"
+      },
+      "errors": {
+        "webAudioUnavailable": "音乐播放需要 Web Audio，此浏览器不支持。",
+        "playbackFailed": "无法开始播放音乐。请重试或换用其他浏览器。"
+      }
     }
   },
   "tts": {
@@ -418,6 +567,10 @@
         "customElements": "自定义元素：包括画笔、雏菊花朵（始终以实心中心渲染以增强对比度）和吸血鬼獠牙等细节。",
         "dotPatternPreview": "点阵预览：编辑器会实时将画布形状显示为实际的盲文点阵网格。",
         "stlNote": "此外，点击“图形”标签下的“门牌 (STL)”可将分页盲文布局导出为符合 BANA 中点间距标准的 3D 可打印 STL 文件。"
+      },
+      "music": {
+        "heading": "盲文乐谱",
+        "body": "Graham 目前还不能自动把五线谱转换为盲文乐谱。处理盲文乐谱时，请在粘贴或导入乐谱 BRF 之前，在“教学工具”中开启“音乐播放模式”，或在“帮助与支持”中打开“盲文乐谱指南”。我们建议在 MuseScore 中创建或导出 MusicXML，用 Sao Mai Braille（SMB 桌面版或在线版）转换，然后在开启音乐播放模式的情况下把 .brf 导入这里进行预览或凸印。您也可以使用“添加到翻译页面”，把这些说明本身凸印成盲文。"
       }
     },
     "footer": {
@@ -426,8 +579,12 @@
     },
     "buttons": {
       "getStarted": "开始使用",
-      "closeGuide": "关闭指南"
-    }
+      "closeGuide": "关闭指南",
+      "previous": "上一张",
+      "next": "下一张"
+    },
+    "stepIndicator": "第 {{current}} 张，共 {{total}} 张",
+    "goToSlide": "转到第 {{n}} 张"
   },
   "privacy": {
     "ariaLabel": "关闭隐私政策",
@@ -443,7 +600,8 @@
       "embosserBridge": "点显机 Bridge：如果您使用本地打印 Bridge 应用，文件会通过您自己的计算机/网络直接传至点显机，而不会经过互联网。可选的共享模式会接受局域网中知道共享码的其他 Graham Bridge 发来的任务——仍然没有云端中继。",
       "emailBrf": "邮件发送 BRF：若使用“邮件发送 BRF”，Graham 会将 .brf 下载到您的电脑并在浏览器中打开 Gmail 撰写窗口。Graham 不会代发邮件、不会添加附件、也不会上传文档。您需用自己的 Gmail 账号自行附加并发送。",
       "inboxFolder": "收件箱文件夹：可选的 Bridge 收件箱会从点显机电脑上的文件夹读取 .brf（通常由 rclone 或 Drive for desktop 放入）。Graham 不会访问 Google Drive；由学校账号和工具完成。",
-      "noTracking": "无追踪：我们不使用分析工具、追踪器或广告 Cookie。您在编辑器中所做的一切完全属于您个人的事情。"
+      "noTracking": "无追踪：我们不使用分析工具、追踪器或广告 Cookie。您在编辑器中所做的一切完全属于您个人的事情。",
+      "wordFromPython": "用 Python 生成 Word：可选功能。首次使用时会下载 Python 引擎和 python-docx 库。您粘贴的脚本和生成的 Word 文件都保留在浏览器中，不会上传。"
     },
     "readFullPolicy": "阅读完整隐私政策",
     "effectiveDate": "生效日期：2026 年 5 月",
@@ -491,7 +649,8 @@
       "section8": {
         "heading": "8. 联系信息",
         "body": "如果您对本隐私政策或您的数据处理方式有任何疑问或顾虑，请通过以下方式联系我们：grahamthetvi@icloud.com"
-      }
+      },
+      "wordFromPython": "“用 Python 生成 Word”会在您的浏览器中运行您粘贴的脚本。首次运行时会从公共内容分发网络下载 Pyodide 和 python-docx，以便该库生成文件。Graham 不会收到脚本或 Word 文档。"
     },
     "closingLine": "您的隐私是我们的首要任务。",
     "closeButton": "关闭"
@@ -706,7 +865,8 @@
       "enterPrinterName": "请输入打印机名称。",
       "noContent": "没有可打印的盲文内容。请先输入一些内容。",
       "invalidRange": "自定义页面范围无效，或没有匹配的页面。",
-      "unknown": "未知错误"
+      "unknown": "未知错误",
+      "usbAccessDenied": "USB 访问被拒绝：ChromeOS 已将 ViewPlus Max 占用为系统打印机。“探测”和“忘记”无法夺回 USB 端口。请保持此标签页打开，拔下 Max，在拔下状态下到“设置 → 打印 → 打印机”中将其移除，然后重新插上，让 Graham 获取并保持该端口。成功后，请不要拔下设备，也不要关闭此标签页。"
     },
     "viewPlusNotice": {
       "body": "单张进纸和驱动程序边距因型号而异。如果您为您的纸张调整了布局并想分享有效的设置，请发送电子邮件至 grahamthetvi@icloud.com。",
@@ -732,7 +892,8 @@
       },
       "debug": {
         "title": "打开桥接调试仪表板",
-        "label": "调试"
+        "label": "调试",
+        "usbTitle": "打开网站 WebUSB 调试（ChromeOS，无需 Bridge）"
       },
       "sent": "✓ 已发送",
       "settings": {
@@ -761,7 +922,8 @@
       "errorPrefix": "错误：{{error}}",
       "sharedHint": "在 Bridge 设置中配对后，共享点显机会出现在列表中 — 使用下方“设置”按钮或系统托盘。",
       "bridgeSettings": "Bridge 设置",
-      "bridgeSettingsTitle": "打开 Bridge 设置（共享 / 连接）"
+      "bridgeSettingsTitle": "打开 Bridge 设置（共享 / 连接）",
+      "usbDebugDashboard": "USB 调试"
     }
   },
   "statusBar": {
@@ -1026,6 +1188,124 @@
       "raisedPrintFilled": "凸起印刷文字“{{text}}”（字体大小 {{size}}，{{fillState}}）",
       "fillStateFilled": "填充",
       "fillStateOutline": "轮廓"
+    },
+    "tactile": {
+      "photo": "照片：",
+      "opacity": "不透明度",
+      "tool": "工具",
+      "brush": "画笔",
+      "stampSize": "图章大小",
+      "fill": "填充",
+      "labelText": "盲文标签：",
+      "labelPlaceholder": "例如：茎、花瓣、根",
+      "translate": "翻译",
+      "labelEmpty": "请输入要翻译的标签文字。",
+      "labelWaiting": "正在等待盲文引擎…",
+      "labelTranslating": "正在翻译…",
+      "labelReady": "点击画布放置标签。",
+      "labelError": "翻译失败，请重试。",
+      "labelNeedText": "请先翻译标签，再点击放置。",
+      "fontSize": "大小",
+      "grid": "网格：",
+      "hideGrid": "隐藏网格",
+      "showGrid": "显示网格",
+      "clear": "清除",
+      "invert": "反转",
+      "tracePhoto": "描摹照片",
+      "clearDraft": "清除草稿",
+      "threshold": "描摹阈值",
+      "hint": "“指针”可移动标签/图章；“盲文标签”放置文学盲文；“引线”绘制标注线。",
+      "defaultLayout": "默认版面大小：{{cells}} 方 × {{lines}} 行",
+      "guidePhoto": "参考照片",
+      "rotateLeft": "向左旋转",
+      "rotateRight": "向右旋转",
+      "rotationStatus": "已旋转 {{deg}}°",
+      "sectionTool": "绘图工具",
+      "sectionColors": "颜色",
+      "sectionPage": "页面",
+      "gridWidth": "宽度（盲文方）",
+      "gridHeight": "高度（盲文行）",
+      "lineColor": "线条颜色",
+      "textColor": "文字颜色",
+      "colorsHint": "颜色仅用于屏幕显示（例如在照片上更醒目），不影响凸印的盲文。",
+      "colorsSelectedHint": "更改颜色也会同时改变所选项目的颜色。",
+      "colors": {
+        "blue": "蓝色",
+        "green": "绿色",
+        "yellow": "黄色",
+        "orange": "橙色",
+        "red": "红色",
+        "pink": "粉色",
+        "purple": "紫色",
+        "white": "白色",
+        "black": "黑色",
+        "custom": "自定义"
+      },
+      "showPreview": "显示盲文预览",
+      "hidePreview": "隐藏盲文预览",
+      "undo": "撤销",
+      "redo": "重做",
+      "undoTitle": "撤销上一次更改（Ctrl+Z，Mac 上为 ⌘Z）",
+      "redoTitle": "重做已撤销的更改（Ctrl+Y，Mac 上为 ⌘⇧Z）",
+      "preview": "盲文预览",
+      "dots": "点",
+      "clearConfirm": "清除绘图以及所有标签/图章？",
+      "pdfError": "无法打开 PDF。",
+      "traceNeedPhoto": "请先上传照片再进行描摹。",
+      "tools": {
+        "pointer": "指针",
+        "pencil": "铅笔",
+        "eraser": "橡皮擦",
+        "line": "直线",
+        "leader": "引线",
+        "stamp": "形状库",
+        "label": "盲文标签",
+        "raisedStamp": "凸起文字图章"
+      },
+      "inventoryHeading": "形状库",
+      "inventoryHint": "选择一个形状，设置大小和填充，然后点击画布放置。使用“指针”移动或删除已放置的形状。",
+      "sizeRadius": "大小（半径，单位为点）",
+      "filledSolid": "填充（实心）",
+      "selectedShape": "已选：{{label}}",
+      "crossParams": "十字参数",
+      "crossHLen": "横杆长度",
+      "crossVThick": "竖杆粗细",
+      "crossHThick": "横杆粗细",
+      "crossRatio": "横杆高度比例",
+      "editSelectedStamp": "正在编辑所选图章——更改会立即生效。"
+    },
+    "frame": {
+      "closeAriaLabel": "关闭触觉图形生成器",
+      "searchLabel": "搜索图形",
+      "searchPlaceholder": "搜索工具和形状…",
+      "searchResults": "搜索结果",
+      "noMatches": "没有匹配项",
+      "showMenu": "显示图形菜单",
+      "hideMenu": "隐藏菜单",
+      "hideMenuTitle": "隐藏此菜单以放大绘图页面",
+      "sectionMath": "数学",
+      "sectionShapes": "形状",
+      "sectionDrawing": "绘图",
+      "quickShapes": "快速形状",
+      "customPolygon": "自定义多边形",
+      "tools": {
+        "clock": "时钟",
+        "fraction": "分数",
+        "numberLine": "数轴",
+        "base10": "十进制方块",
+        "manipulatives": "操作教具",
+        "multiplicationChart": "乘法表",
+        "graph": "函数图",
+        "chart": "统计图（数据）",
+        "photo": "触觉设计",
+        "raisedPrintText": "凸起印刷文字"
+      },
+      "categories": {
+        "basics": "基础",
+        "science": "科学",
+        "history": "历史",
+        "everyday": "日常"
+      }
     }
   },
   "chart": {
@@ -1151,53 +1431,101 @@
     }
   },
   "tableEditor": {
-    "ariaLabel": "Table Editor",
-    "title": "Table Editor",
-    "close": "Close",
-    "rows": "Rows",
-    "columns": "Columns",
+    "ariaLabel": "表格编辑器",
+    "title": "表格编辑器",
+    "close": "关闭",
+    "rows": "行数",
+    "columns": "列数",
     "format": {
-      "label": "Table type",
-      "auto": "Auto",
-      "simple": "Simple",
-      "listed": "Listed",
-      "stairstep": "Stairstep",
-      "linear": "Linear"
+      "label": "表格类型",
+      "auto": "自动",
+      "simple": "简单",
+      "listed": "列表",
+      "stairstep": "阶梯",
+      "linear": "线性"
     },
-    "tableTitle": "Table title (optional)",
-    "firstRowHeadings": "First row is column headings",
-    "columnGap": "Column gap (Simple)",
-    "gap1": "1 cell",
-    "gap2": "2 cells",
-    "guideDots": "Guide dots",
-    "transcriberNote": "Transcriber's note",
-    "tnAutoHint": "Filled automatically for Auto when an alternate format is chosen",
-    "blankCellNote": "Blank-cell note",
-    "cellAria": "Row {{row}}, column {{col}}",
+    "tableTitle": "表格标题（可选）",
+    "firstRowHeadings": "第一行为列标题",
+    "columnGap": "列间距（简单）",
+    "gap1": "1 方",
+    "gap2": "2 方",
+    "guideDots": "引导点",
+    "transcriberNote": "转写者注",
+    "tnAutoHint": "选择“自动”且采用替代格式时自动填写",
+    "blankCellNote": "空单元格说明",
+    "cellAria": "第 {{row}} 行，第 {{col}} 列",
     "csv": {
-      "pasteHint": "Paste CSV (comma, semicolon, or tab), or load a Word .docx table",
-      "pastePlaceholder": "Animal,Size\ncat,small\ndog,large",
-      "loadFromPaste": "Load from pasted text",
-      "loadFile": "Load CSV or Word…",
-      "readError": "Could not read that file.",
-      "noTables": "That Word file has no tables to import.",
-      "legacyDoc": "Legacy .doc files are not supported. In Word, choose File → Save As → .docx, then load that file.",
-      "tooLarge": "This Word file is larger than the import limit.",
-      "encrypted": "This Word file is password-protected. Remove the password in Word, save as .docx, and try again.",
-      "notDocx": "This file is not a valid Word .docx document.",
-      "tooManyColumns": "Too many columns (maximum {{max}}).",
-      "tooManyRows": "Too many rows (maximum {{max}})."
+      "pasteHint": "粘贴 CSV（逗号、分号或制表符分隔），或从 Word .docx 载入表格",
+      "pastePlaceholder": "动物,大小\n猫,小\n狗,大",
+      "loadFromPaste": "从粘贴的文本载入",
+      "loadFile": "载入 CSV 或 Word…",
+      "readError": "无法读取该文件。",
+      "noTables": "该 Word 文件中没有可导入的表格。",
+      "legacyDoc": "不支持旧版 .doc 文件。请在 Word 中选择“文件 → 另存为 → .docx”，然后载入该文件。",
+      "tooLarge": "此 Word 文件超过导入上限。",
+      "encrypted": "此 Word 文件受密码保护。请在 Word 中移除密码，另存为 .docx 后重试。",
+      "notDocx": "此文件不是有效的 Word .docx 文档。",
+      "tooManyColumns": "列数过多（最多 {{max}} 列）。",
+      "tooManyRows": "行数过多（最多 {{max}} 行）。"
     },
-    "preview": "Braille preview",
-    "previewEmpty": "Enter cell text to preview the table.",
-    "updating": "Updating…",
-    "cancel": "Cancel",
-    "insert": "Insert table",
+    "preview": "盲文预览",
+    "previewEmpty": "在单元格中输入文字即可预览表格。",
+    "updating": "正在更新…",
+    "cancel": "取消",
+    "insert": "插入表格",
     "errors": {
-      "invalid": "Table is not valid.",
-      "workerNotReady": "Braille engine is still loading. Try again in a moment.",
-      "previewFailed": "Could not build the table preview.",
-      "noPreview": "Nothing to insert yet."
+      "invalid": "表格无效。",
+      "workerNotReady": "盲文引擎仍在加载，请稍后再试。",
+      "previewFailed": "无法生成表格预览。",
+      "noPreview": "还没有可插入的内容。"
     }
+  },
+  "backTranslatedEdit": {
+    "ariaLabel": "回译文档的编辑选项",
+    "title": "编辑回译的盲文文档",
+    "closeAriaLabel": "继续保护导入的盲文",
+    "body": "此文档是从导入或粘贴的盲文回译得到的。右侧仍显示原始盲文。编辑左侧的明眼文字后，翻译运行时可能会更改或替换原始盲文。",
+    "refreshableNote": "如果您是盲人或视障者，通常更适合用盲文点显器直接编辑盲文。",
+    "sixKeyHint": "盲文编辑也支持六键输入：F D S = 第 1–3 点，J K L = 第 4–6 点（Braille Blaster 方式）。空格键插入空方。",
+    "cancel": "取消",
+    "editPrint": "编辑明眼文字（回译）",
+    "editBraille": "编辑盲文（六键）"
+  },
+  "wordDocGenerator": {
+    "ariaLabel": "用 Python 生成 Word 文档",
+    "title": "用 Python 生成 Word 文档",
+    "close": "关闭",
+    "intro": "Gemini 可以编写生成 Word 文件的 Python，但聊天中无法附带 .docx。请把这段 Python 粘贴到这里。Graham 会在您的浏览器中用 python-docx 运行它，并下载 Word 文档。",
+    "privacyNote": "首次运行时会下载 Python 引擎和 python-docx。您的脚本和文档都保留在此设备上，不会上传。脚本无法访问网络。",
+    "codeLabel": "Python 脚本",
+    "example": "载入示例",
+    "copyPrompt": "复制 Gemini 提示词",
+    "copied": "已复制",
+    "generate": "生成 Word 文档",
+    "generating": "正在生成…",
+    "downloadAgain": "下载 {{name}}",
+    "openInEditor": "在编辑器中打开文本",
+    "openInEditorHint": "格式保留在 Word 文件中。编辑器会收到可读文本，便于您将其翻译成盲文。",
+    "outputLabel": "脚本输出",
+    "status": {
+      "loadingRuntime": "正在下载 Python 引擎（仅首次）…",
+      "installingLibrary": "正在安装 python-docx…",
+      "running": "正在运行您的脚本…",
+      "success": "已保存 {{name}}。",
+      "successMany": "已保存 {{count}} 个 Word 文档。"
+    },
+    "errors": {
+      "empty": "请先粘贴 Python 脚本。",
+      "tooLong": "该脚本超过 {{limit}} 个字符。",
+      "noDocx": "脚本运行结束，但没有保存 .docx 文件。请在结尾使用 doc.save(\"document.docx\")。",
+      "outputTooLarge": "Word 文件超过 {{limitMb}} MB。",
+      "timeout": "脚本运行时间过长，已被停止。",
+      "loadFailed": "无法下载 Python 引擎。请检查网络连接后重试。",
+      "generic": "无法生成 Word 文档。",
+      "script": "脚本运行出错。",
+      "importEmpty": "已生成 Word 文件，但其中没有可放入编辑器的文本。请改为下载 .docx。",
+      "importFailed": "已生成 Word 文件，但无法在编辑器中打开其文本。请改为下载 .docx。"
+    },
+    "geminiPrompt": "请编写一个 Python 脚本，使用 python-docx 库创建 Microsoft Word 文档。\n\n要求：\n- 使用 `from docx import Document`，并通过 `doc = Document()` 创建文件。\n- 根据需要使用标题、段落、表格和格式。\n- 用 doc.save(\"document.docx\") 保存文件。\n- 只回复 Python 源代码，不要解释，也不要使用 markdown 代码块。\n- 不要访问网络，除该 .docx 外不要读写任何文件。\n\n要创建的文档：\n[在此描述文档]"
   }
 }

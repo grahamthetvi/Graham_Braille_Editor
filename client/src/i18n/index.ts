@@ -2,8 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import {
   applyDocumentLocale,
-  DEFAULT_UI_LOCALE,
-  isUiLocaleId,
+  readStoredUiLocale,
   type UiLocaleId,
 } from './locales';
 import en from './locales/en.json';
@@ -28,18 +27,7 @@ const resources = {
   ur: { translation: ur },
 } as const;
 
-function initialLocale(): UiLocaleId {
-  if (typeof localStorage === 'undefined') return DEFAULT_UI_LOCALE;
-  try {
-    const v = localStorage.getItem('graham-braille-ui-locale');
-    if (v && isUiLocaleId(v)) return v;
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_UI_LOCALE;
-}
-
-const startLocale = initialLocale();
+const startLocale = readStoredUiLocale();
 
 void i18n.use(initReactI18next).init({
   resources,

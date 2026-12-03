@@ -8,7 +8,7 @@ import {
   readStoredUiLocale,
   readStoredAutoPairTable,
   defaultTableForLocale,
-  UI_LOCALE_STORAGE_KEY,
+  persistUiLocaleChoice,
   AUTO_PAIR_TABLE_STORAGE_KEY,
   applyDocumentLocale,
 } from './i18n/locales';
@@ -371,11 +371,6 @@ export default function App() {
   const [autoPairTable, setAutoPairTable] = useState<boolean>(() => readStoredAutoPairTable());
 
   useEffect(() => {
-    try {
-      localStorage.setItem(UI_LOCALE_STORAGE_KEY, uiLocale);
-    } catch {
-      /* ignore */
-    }
     void changeUiLocale(uiLocale);
     applyDocumentLocale(uiLocale);
   }, [uiLocale]);
@@ -389,6 +384,7 @@ export default function App() {
   }, [autoPairTable]);
 
   function handleLanguageChange(id: UiLocaleId) {
+    persistUiLocaleChoice(id);
     setUiLocale(id);
     if (autoPairTable) {
       setSelectedTable(defaultTableForLocale(id));

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { ChartGenerator } from './ChartGenerator';
 import type { MathCode } from '../hooks/useBraille';
@@ -87,6 +88,7 @@ export function GraphicGeneratorModal({
   onClose
 }: GraphicGeneratorModalProps) {
   const opened = defaultsForSection(initialSection);
+  const { t } = useTranslation();
   const [graphicType, setGraphicType] = useState<GraphicType>(opened.graphicType);
   const [section, setSection] = useState<GraphicsSection>(opened.section);
   const [shapesCategory, setShapesCategory] = useState<Exclude<ShapeCatalogCategory, 'math'>>('basics');
@@ -393,15 +395,14 @@ export function GraphicGeneratorModal({
           className="welcome-header"
           style={{ flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
         >
-          <h2 id="graphic-gen-title" style={{ margin: 0, flex: '1 1 auto' }}>Tactile Graphics Generator</h2>
+          <h2 id="graphic-gen-title" style={{ margin: 0, flex: '1 1 auto' }}>{t('graphics.title')}</h2>
           <label style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '360px' }}>
-            <span className="visually-hidden">Search graphics</span>
+            <span className="visually-hidden">{t('graphics.frame.searchLabel')}</span>
             <input
               type="search"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search tools and shapes…"
-              aria-label="Search tools and shapes"
+              placeholder={t('graphics.frame.searchPlaceholder')}
               style={{
                 width: '100%',
                 padding: '8px 10px',
@@ -413,11 +414,11 @@ export function GraphicGeneratorModal({
               }}
             />
           </label>
-          <button type="button" className="welcome-close" onClick={onClose} aria-label="Close Tactile Graphics Generator">✕</button>
+          <button type="button" className="welcome-close" onClick={onClose} aria-label={t('graphics.frame.closeAriaLabel')}>✕</button>
           {searchQuery.trim() && (
             <div
               role="listbox"
-              aria-label="Search results"
+              aria-label={t('graphics.frame.searchResults')}
               style={{
                 flex: '1 1 100%',
                 maxHeight: '160px',
@@ -429,7 +430,7 @@ export function GraphicGeneratorModal({
               }}
             >
               {searchHits.length === 0 ? (
-                <div style={{ padding: '0.5rem', opacity: 0.75 }}>No matches</div>
+                <div style={{ padding: '0.5rem', opacity: 0.75 }}>{t('graphics.frame.noMatches')}</div>
               ) : (
                 searchHits.map((hit, i) => (
                   <button
@@ -465,9 +466,9 @@ export function GraphicGeneratorModal({
                 type="button"
                 className="toolbar-btn"
                 onClick={() => setMenuCollapsed(false)}
-                aria-label="Show graphics menu"
+                aria-label={t('graphics.frame.showMenu')}
                 aria-expanded={false}
-                title="Show graphics menu"
+                title={t('graphics.frame.showMenu')}
                 style={{ width: '100%', padding: '6px 0', textTransform: 'none' }}
               >
                 »
@@ -481,14 +482,14 @@ export function GraphicGeneratorModal({
                 className="toolbar-btn"
                 onClick={() => setMenuCollapsed(true)}
                 aria-expanded={true}
-                title="Hide this menu to make the drawing page bigger"
+                title={t('graphics.frame.hideMenuTitle')}
                 style={{ width: '100%', marginBottom: '0.75rem', padding: '4px 8px', textTransform: 'none', fontSize: '0.8rem' }}
               >
-                « Hide menu
+                « {t('graphics.frame.hideMenu')}
               </button>
             )}
             <section style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Math</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionMath')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {MATH_TOOLS.map(tool => (
                   <button
@@ -498,7 +499,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectMathTool(tool.id)}
                     style={navBtnStyle(section === 'math' && graphicType === tool.id)}
                   >
-                    {tool.label}
+                    {t(`graphics.frame.tools.${tool.id}`, { defaultValue: tool.label })}
                   </button>
                 ))}
                 <button
@@ -510,13 +511,13 @@ export function GraphicGeneratorModal({
                   }}
                   style={navBtnStyle(showingMathQuickShapes)}
                 >
-                  Quick shapes
+                  {t('graphics.frame.quickShapes')}
                 </button>
               </div>
             </section>
 
             <section style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Shapes</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionShapes')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {SHAPES_SECTION_CATEGORIES.map(cat => (
                   <button
@@ -526,7 +527,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectShapesCategory(cat)}
                     style={navBtnStyle(showingShapesCatalog && shapesCategory === cat)}
                   >
-                    {SHAPE_CATEGORY_LABELS[cat]}
+                    {t(`graphics.frame.categories.${cat}`, { defaultValue: SHAPE_CATEGORY_LABELS[cat] })}
                   </button>
                 ))}
                 <button
@@ -535,13 +536,13 @@ export function GraphicGeneratorModal({
                   onClick={selectCustomShape}
                   style={navBtnStyle(section === 'shapes' && graphicType === 'customShape')}
                 >
-                  Custom polygon
+                  {t('graphics.frame.customPolygon')}
                 </button>
               </div>
             </section>
 
             <section>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>Drawing</h3>
+              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase', opacity: 0.75 }}>{t('graphics.frame.sectionDrawing')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {DRAWING_TOOLS.map(tool => (
                   <button
@@ -551,7 +552,7 @@ export function GraphicGeneratorModal({
                     onClick={() => selectDrawingTool(tool.id)}
                     style={navBtnStyle(section === 'drawing' && graphicType === tool.id)}
                   >
-                    {tool.label}
+                    {t(`graphics.frame.tools.${tool.id}`, { defaultValue: tool.label })}
                   </button>
                 ))}
               </div>
@@ -1033,13 +1034,13 @@ export function GraphicGeneratorModal({
             className="welcome-footer"
             style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', ...(fullPage ? { padding: '0.5rem 1rem' } : {}) }}
           >
-            <button className="welcome-btn-secondary" onClick={onClose}>Cancel</button>
+            <button className="welcome-btn-secondary" onClick={onClose}>{t('graphics.cancel')}</button>
             <button
               className="welcome-btn-primary"
               onClick={handleInsert}
               disabled={!preview.brf || (graphicType === 'graph' && !!graphPreview?.error)}
             >
-              Insert Graphic
+              {t('graphics.insert')}
             </button>
           </footer>
         )}

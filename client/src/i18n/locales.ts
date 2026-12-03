@@ -49,14 +49,63 @@ export function defaultTableForLocale(id: UiLocaleId): string {
   return getUiLocale(id).defaultTable;
 }
 
+/**
+ * Set only when the user explicitly picks a language in the Languages menu.
+ * Older builds wrote the locale on every visit, so a stored "en" without
+ * this flag means "never chosen" and browser detection may still apply.
+ */
+export const UI_LOCALE_CHOSEN_STORAGE_KEY = 'graham-braille-ui-locale-chosen';
+
+/**
+ * Pick the first supported UI language from the browser's preference list
+ * (navigator.languages), matching on the primary subtag: "es-MX" → es,
+ * "pt-BR" → pt, "zh-Hant-TW" → zh. Returns null when none are supported.
+ */
+export function detectBrowserLocale(languages: readonly string[]): UiLocaleId | null {
+  for (const tag of languages) {
+    if (!tag) continue;
+    const primary = tag.trim().toLowerCase().split(/[-_]/)[0];
+    if (isUiLocaleId(primary)) return primary;
+  }
+  return null;
+}
+
+function browserLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    return navigator.languages;
+  }
+  return navigator.language ? [navigator.language] : [];
+}
+
+/**
+ * UI language to start with: the user's explicit choice if they made one,
+ * otherwise the browser / device language when supported, otherwise English.
+ * Does not touch the braille table — that stays on its own saved setting.
+ */
 export function readStoredUiLocale(): UiLocaleId {
+  let stored: string | null = null;
+  let chosen = false;
   try {
-    const v = localStorage.getItem(UI_LOCALE_STORAGE_KEY);
-    if (v && isUiLocaleId(v)) return v;
+    stored = localStorage.getItem(UI_LOCALE_STORAGE_KEY);
+    chosen = localStorage.getItem(UI_LOCALE_CHOSEN_STORAGE_KEY) === 'true';
   } catch {
     /* ignore */
   }
-  return DEFAULT_UI_LOCALE;
+  if (stored && isUiLocaleId(stored) && (chosen || stored !== DEFAULT_UI_LOCALE)) {
+    return stored;
+  }
+  return detectBrowserLocale(browserLanguages()) ?? DEFAULT_UI_LOCALE;
+}
+
+/** Remember a language the user picked themselves. */
+export function persistUiLocaleChoice(id: UiLocaleId): void {
+  try {
+    localStorage.setItem(UI_LOCALE_STORAGE_KEY, id);
+    localStorage.setItem(UI_LOCALE_CHOSEN_STORAGE_KEY, 'true');
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Auto-pair defaults to ON when unset. */
