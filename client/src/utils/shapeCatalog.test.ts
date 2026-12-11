@@ -52,6 +52,17 @@ describe('shapeCatalog', () => {
     expect(searchGraphicsCatalog('cell division').length).toBeGreaterThanOrEqual(order.length);
   });
 
+  it('lists balloons and confetti under Everyday and finds both by "party" or "birthday"', () => {
+    const everyday = shapesInCategory('everyday').map(s => s.kind as string);
+    expect(everyday).toContain('balloons');
+    expect(everyday).toContain('confetti');
+    for (const q of ['party', 'birthday', 'celebration']) {
+      const kinds = searchGraphicsCatalog(q).map(h => (h.kind === 'shape' ? h.shape.kind : ''));
+      expect(kinds).toEqual(expect.arrayContaining(['balloons', 'confetti']));
+    }
+    expect(searchGraphicsCatalog('balloon').some(h => h.kind === 'shape' && h.shape.kind === 'balloons')).toBe(true);
+  });
+
   it('adds the teaching description to the summary only when opted in', () => {
     const base = 'Metaphase (Mitosis) (size 15, outline)';
     expect(summaryWithDescription(base, 'metaphase', false)).toBe(base);

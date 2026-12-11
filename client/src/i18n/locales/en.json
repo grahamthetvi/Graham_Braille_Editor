@@ -1620,6 +1620,10 @@
         "label": "Apple",
         "short": "Apple"
       },
+      "balloons": {
+        "label": "Balloons",
+        "short": "Balloons"
+      },
       "beach": {
         "label": "Beach",
         "short": "Beach"
@@ -1643,6 +1647,10 @@
       "cat": {
         "label": "Cat",
         "short": "Cat"
+      },
+      "confetti": {
+        "label": "Confetti",
+        "short": "Confetti"
       },
       "dog": {
         "label": "Dog",

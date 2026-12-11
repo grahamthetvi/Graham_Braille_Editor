@@ -1509,6 +1509,10 @@
         "label": "Apfel",
         "short": "Apfel"
       },
+      "balloons": {
+        "label": "Luftballons",
+        "short": "Ballons"
+      },
       "beach": {
         "label": "Strand",
         "short": "Strand"
@@ -1532,6 +1536,10 @@
       "cat": {
         "label": "Katze",
         "short": "Katze"
+      },
+      "confetti": {
+        "label": "Konfetti",
+        "short": "Konfetti"
       },
       "dog": {
         "label": "Hund",

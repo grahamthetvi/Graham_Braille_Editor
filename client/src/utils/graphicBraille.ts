@@ -2270,6 +2270,148 @@ export class GraphicCanvas extends GridCanvas {
     }
   }
 
+  // ── Celebration shapes ──
+
+  /**
+   * Balloons: a bunch of three egg-shaped balloons, each with a tied knot, whose strings gather at
+   * one point below. The balloons never touch each other, so each one can be traced on its own.
+   * `filled` makes the balloons and bow solid; knots are always solid and strings are raised lines.
+   */
+  drawBalloons(cx: number, cy: number, radius: number, filled = false) {
+    if (radius <= 0) return;
+    const r = radius;
+    const a = r * 0.27; // balloon half-width
+    const b = r * 0.35; // balloon half-height
+    const gatherX = cx;
+    const gatherY = cy + r * 0.92;
+    const balloons = [
+      { x: cx - r * 0.66, y: cy - r * 0.32, bend: -1 },
+      { x: cx, y: cy - r * 0.56, bend: 0 },
+      { x: cx + r * 0.66, y: cy - r * 0.32, bend: 1 },
+    ];
+
+    for (const bl of balloons) {
+      // Egg outline: slightly narrower toward the knot at the bottom.
+      const steps = Math.max(40, Math.ceil(Math.max(a, b) * 6));
+      const verts: { x: number; y: number }[] = [];
+      for (let i = 0; i < steps; i++) {
+        const t = (i / steps) * 2 * Math.PI;
+        const s = Math.sin(t);
+        verts.push({ x: bl.x + a * Math.cos(t) * (1 - 0.18 * s), y: bl.y + b * s });
+      }
+      this.strokeClosedPoly(verts, filled);
+
+      // Knot: a small triangle hanging under the balloon.
+      const knotTop = bl.y + b;
+      const knotW = Math.max(1.5, r * 0.07);
+      const knotH = Math.max(1.5, r * 0.08);
+      this.strokeClosedPoly(
+        [
+          { x: bl.x, y: knotTop },
+          { x: bl.x + knotW, y: knotTop + knotH },
+          { x: bl.x - knotW, y: knotTop + knotH },
+        ],
+        true,
+      );
+
+      // String: a gentle curve from the knot down to the gathering point.
+      const sx = bl.x;
+      const sy = knotTop + knotH;
+      const qx = (sx + gatherX) / 2 + bl.bend * r * 0.12;
+      const qy = (sy + gatherY) / 2;
+      const segs = Math.max(12, Math.ceil(Math.hypot(gatherX - sx, gatherY - sy)));
+      let p = { x: sx, y: sy };
+      for (let i = 1; i <= segs; i++) {
+        const n = quadPoint(i / segs, sx, sy, qx, qy, gatherX, gatherY);
+        this.drawLine(p.x, p.y, n.x, n.y);
+        p = n;
+      }
+    }
+
+    // Small bow where the strings are held together.
+    const bow = Math.max(1.5, r * 0.09);
+    this.strokeClosedPoly(
+      [
+        { x: gatherX, y: gatherY },
+        { x: gatherX - bow * 1.4, y: gatherY - bow * 0.7 },
+        { x: gatherX - bow * 1.4, y: gatherY + bow * 0.7 },
+      ],
+      filled,
+    );
+    this.strokeClosedPoly(
+      [
+        { x: gatherX, y: gatherY },
+        { x: gatherX + bow * 1.4, y: gatherY - bow * 0.7 },
+        { x: gatherX + bow * 1.4, y: gatherY + bow * 0.7 },
+      ],
+      filled,
+    );
+  }
+
+  /**
+   * Confetti: a scatter of separate paper pieces (squares, dots, triangles and curly streamers)
+   * spread over a round area. Pieces are spaced apart so each one reads as its own bit by touch.
+   * `filled` makes squares, dots and triangles solid; streamers are always raised lines.
+   */
+  drawConfetti(cx: number, cy: number, radius: number, filled = false) {
+    if (radius <= 0) return;
+    const r = radius;
+    type Piece = { t: 'square' | 'dot' | 'triangle' | 'streamer'; x: number; y: number; rot: number };
+    // Fixed layout (unit coordinates inside a circle) so the same graphic is produced every time.
+    const pieces: Piece[] = [
+      { t: 'square', x: -0.52, y: -0.68, rot: 0.25 },
+      { t: 'streamer', x: 0.32, y: -0.72, rot: -0.35 },
+      { t: 'dot', x: -0.84, y: -0.12, rot: 0 },
+      { t: 'triangle', x: -0.12, y: -0.18, rot: -0.3 },
+      { t: 'square', x: 0.72, y: -0.12, rot: 0.12 },
+      { t: 'streamer', x: -0.5, y: 0.42, rot: 0.55 },
+      { t: 'dot', x: 0.26, y: 0.3, rot: 0 },
+      { t: 'triangle', x: 0.72, y: 0.62, rot: 0.5 },
+      { t: 'square', x: -0.02, y: 0.82, rot: -0.3 },
+    ];
+    const size = Math.max(2.5, r * 0.17);
+
+    for (const pc of pieces) {
+      const x = cx + pc.x * r;
+      const y = cy + pc.y * r;
+      const rotate = (px: number, py: number) => ({
+        x: x + px * Math.cos(pc.rot) - py * Math.sin(pc.rot),
+        y: y + px * Math.sin(pc.rot) + py * Math.cos(pc.rot),
+      });
+      switch (pc.t) {
+        case 'square': {
+          const h = size * 0.85;
+          this.strokeClosedPoly([rotate(-h, -h), rotate(h, -h), rotate(h, h), rotate(-h, h)], filled);
+          break;
+        }
+        case 'triangle': {
+          const h = size;
+          this.strokeClosedPoly([rotate(0, -h), rotate(h * 0.95, h * 0.7), rotate(-h * 0.95, h * 0.7)], filled);
+          break;
+        }
+        case 'dot': {
+          const dr = Math.max(1, Math.round(size * 0.7));
+          this.drawCircle(Math.round(x), Math.round(y), dr, filled);
+          break;
+        }
+        case 'streamer': {
+          // A short wavy ribbon: one full wave along a rotated axis.
+          const len = size * 3;
+          const amp = size * 0.5;
+          const steps = Math.max(16, Math.ceil(len * 3));
+          let prev = rotate(-len / 2, 0);
+          for (let i = 1; i <= steps; i++) {
+            const u = i / steps;
+            const n = rotate(-len / 2 + u * len, amp * Math.sin(u * 2 * Math.PI));
+            this.drawLine(prev.x, prev.y, n.x, n.y);
+            prev = n;
+          }
+          break;
+        }
+      }
+    }
+  }
+
   /** Stroke a closed polygon; optionally fill first. */
   private strokeClosedPoly(verts: { x: number; y: number }[], filled: boolean) {
     if (verts.length < 2) return;
@@ -3389,6 +3531,7 @@ export type InventoryShapeKind =
   | 'apple'
   | 'atom'
   | 'axe'
+  | 'balloons'
   | 'beach'
   | 'beaker'
   | 'bed'
@@ -3402,6 +3545,7 @@ export type InventoryShapeKind =
   | 'cloud'
   | 'cloudLightning'
   | 'compassRose'
+  | 'confetti'
   | 'cone'
   | 'coordinateAxes'
   | 'cross'
@@ -3480,9 +3624,17 @@ export function paintInventoryShape(
       canvas.drawActingMask(cx, cy, r, filled);
       label = 'Acting Mask';
       break;
+    case 'balloons':
+      canvas.drawBalloons(cx, cy, r, filled);
+      label = 'Balloons';
+      break;
     case 'beach':
       canvas.drawBeach(cx, cy, r, filled);
       label = 'Beach';
+      break;
+    case 'confetti':
+      canvas.drawConfetti(cx, cy, r, filled);
+      label = 'Confetti';
       break;
     case 'bed':
       canvas.drawBed(cx, cy, r, filled);
@@ -3759,6 +3911,12 @@ export function generateInventoryShape(
     spanX = r * 2.2;
     spanY = r * 2.2;
   } else if (kind === 'axe') {
+    spanX = r * 2.2;
+    spanY = r * 2.2;
+  } else if (kind === 'balloons') {
+    spanX = r * 2.2;
+    spanY = r * 2.4;
+  } else if (kind === 'confetti') {
     spanX = r * 2.2;
     spanY = r * 2.2;
   } else if (kind === 'beach') {
