@@ -4,6 +4,7 @@ import { ViewPlusEmbosser } from './ViewPlusEmbosser';
 import { EnablingTechnologiesEmbosser } from './EnablingTechnologiesEmbosser';
 import { IndexBrailleEmbosser } from './IndexBrailleEmbosser';
 import { BrailloEmbosser } from './BrailloEmbosser';
+import { ViewPlusTigerEmbosser } from './ViewPlusTigerEmbosser';
 
 export interface EmbosserDefinition {
     id: string;
@@ -51,6 +52,13 @@ export const EMBOSSER_LIST: EmbosserDefinition[] = [
         id: 'viewplus',
         name: 'ViewPlus (Rogue / Max / Premier)',
         creator: () => new ViewPlusEmbosser('viewplus', 'ViewPlus', 16)
+    },
+    {
+        // Sends a dot raster in the ViewPlus Tiger driver's own format instead of BRF text.
+        // US Letter portrait only for now; not picked automatically from the printer name.
+        id: 'viewplus-tiger',
+        name: 'ViewPlus Max / Cub, Tiger dot mode (experimental, US Letter)',
+        creator: () => new ViewPlusTigerEmbosser()
     }
 ];
 
