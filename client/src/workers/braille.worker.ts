@@ -272,6 +272,7 @@ import {
 } from '../types/table';
 import { flattenPrintTable, formatTableSpecToBrf } from '../utils/tableBraille';
 import { DEFAULT_TABLE } from '../utils/tableRegistry';
+import { documentChunkRegex, fenceBodyLines, mathOnlyRegex } from '../utils/blockFences';
 import { parseTypeformMarkup, serializeTypeformMarkup } from '../utils/typeformMarkup';
 import {
   encodeParagraphIndentBrfPrefix,
@@ -515,7 +516,7 @@ async function translateDocumentWithMathAndPositions(
   if (!liblouis) return { result: '', outputPos: [] };
 
   const outputPos = new Array<number>(text.length).fill(-1);
-  const chunkRegex = /(\$\$(.*?)\$\$)|(\\\((.*?)\\\))|(:::chart\n([\s\S]*?)\n:::)|(:::graphic\n([\s\S]*?)\n:::)|(:::table([^\n]*)\n([\s\S]*?)\n:::)|(:::jumbo([^\n]*)\n([\s\S]*?)\n:::)/gs;
+  const chunkRegex = documentChunkRegex();
 
   let result = '';
   let lastIndex = 0;
@@ -542,7 +543,7 @@ async function translateDocumentWithMathAndPositions(
       const params = match[13] ?? '';
       const sizeMatch = params.match(/size\s*=\s*(\d+)/);
       const jumboSize = sizeMatch ? sizeMatch[1] : '48';
-      const lines = match[14].split('\n');
+      const lines = fenceBodyLines(match[14]);
       const translatedLines: string[] = [];
       for (const l of lines) {
         if (!l.trim()) {
@@ -562,7 +563,7 @@ async function translateDocumentWithMathAndPositions(
     } else if (match[9] !== undefined) {
       const tableContent = await previewTableFence(
         match[10] ?? '',
-        match[11] ?? '',
+        fenceBodyLines(match[11] ?? '').join('\n'),
         textTable,
         cellsPerRow,
       );
@@ -571,14 +572,14 @@ async function translateDocumentWithMathAndPositions(
       }
       result += tableContent;
     } else if (match[7] !== undefined) {
-      const lines = match[8].split('\n');
+      const lines = fenceBodyLines(match[8]);
       const graphicContent = '\n' + lines.map(l => '\u0001' + l).join('\n') + '\n';
       for (let i = 0; i < matchLen; i++) {
         outputPos[matchStart + i] = result.length + Math.floor(i * graphicContent.length / matchLen);
       }
       result += graphicContent;
     } else if (match[5] !== undefined) {
-      const lines = match[6].split('\n');
+      const lines = fenceBodyLines(match[6]);
       const chartContent = '\n' + lines.map(l => '\u0001' + l).join('\n') + '\n';
       for (let i = 0; i < matchLen; i++) {
         outputPos[matchStart + i] = result.length + Math.floor(i * chartContent.length / matchLen);
@@ -799,7 +800,7 @@ function backTranslateBrfRespectingNemethPassages(brf: string, textTable: string
  */
 async function convertMathOnly(text: string, mathCode: MathCode): Promise<string> {
   // Regex to match block math $$...$$, inline math \(...\), and chart/graphic/table/jumbo blocks
-  const mathRegex = /(\$\$(.*?)\$\$)|(\\\((.*?)\\\))|(:::chart\n[\s\S]*?\n:::)|(:::graphic\n[\s\S]*?\n:::)|(:::table[^\n]*\n[\s\S]*?\n:::)|(:::jumbo[^\n]*\n[\s\S]*?\n:::)/gs;
+  const mathRegex = mathOnlyRegex();
 
   let result = '';
   let lastIndex = 0;
