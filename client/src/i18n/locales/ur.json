@@ -1509,6 +1509,10 @@
         "label": "سیب",
         "short": "سیب"
       },
+      "balloons": {
+        "label": "غبارے",
+        "short": "غبارے"
+      },
       "beach": {
         "label": "ساحل",
         "short": "ساحل"
@@ -1532,6 +1536,10 @@
       "cat": {
         "label": "بلی",
         "short": "بلی"
+      },
+      "confetti": {
+        "label": "رنگین کاغذ کے ٹکڑے",
+        "short": "کنفیٹی"
       },
       "dog": {
         "label": "کتا",

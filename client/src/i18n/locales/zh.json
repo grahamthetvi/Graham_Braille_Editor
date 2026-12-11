@@ -1509,6 +1509,10 @@
         "label": "苹果",
         "short": "苹果"
       },
+      "balloons": {
+        "label": "气球",
+        "short": "气球"
+      },
       "beach": {
         "label": "海滩",
         "short": "海滩"
@@ -1532,6 +1536,10 @@
       "cat": {
         "label": "猫",
         "short": "猫"
+      },
+      "confetti": {
+        "label": "五彩纸屑",
+        "short": "纸屑"
       },
       "dog": {
         "label": "狗",

@@ -17,7 +17,7 @@ function countInteriorDiscDots(
   return count;
 }
 
-const NEW_SHAPES: InventoryShapeKind[] = ['flower', 'iceSkates', 'vampireFangs', 'paintbrush', 'hiking', 'axe', 'beach', 'birdHouse', 'bowling', 'movieProjector', 'candle', 'cloudLightning', 'actingMask', 'mustache', 'dog', 'cat', 'house', 'bed'];
+const NEW_SHAPES: InventoryShapeKind[] = ['flower', 'iceSkates', 'vampireFangs', 'paintbrush', 'hiking', 'axe', 'beach', 'birdHouse', 'bowling', 'movieProjector', 'candle', 'cloudLightning', 'actingMask', 'mustache', 'dog', 'cat', 'house', 'bed', 'balloons', 'confetti'];
 
 const EDUCATIONAL_SHAPES: InventoryShapeKind[] = [
   'atom', 'dna', 'leaf', 'fish', 'butterfly', 'earth', 'sun', 'volcano', 'magnet', 'thermometer', 'beaker', 'microscope',
@@ -144,5 +144,73 @@ describe('mitosis stage shapes', () => {
     }
     // Only the top and bottom pinch points cross the centre line (no wall passes through it).
     expect(waist).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('celebration shapes — balloons and confetti', () => {
+  /** Count separate raised pieces (8-connected groups of dots). */
+  function countPieces(canvas: GraphicCanvas): number {
+    const seen = canvas.data.map(row => row.map(() => false));
+    let pieces = 0;
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        if (!canvas.data[y][x] || seen[y][x]) continue;
+        pieces++;
+        const stack = [[x, y]];
+        seen[y][x] = true;
+        while (stack.length) {
+          const [px, py] = stack.pop()!;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = px + dx;
+              const ny = py + dy;
+              if (canvas.data[ny]?.[nx] && !seen[ny][nx]) {
+                seen[ny][nx] = true;
+                stack.push([nx, ny]);
+              }
+            }
+          }
+        }
+      }
+    }
+    return pieces;
+  }
+
+  function paint(kind: InventoryShapeKind, r: number, filled: boolean, spanX: number, spanY: number) {
+    const cellsW = Math.ceil((r * spanX) / 2) + 2;
+    const cellsH = Math.ceil((r * spanY) / 3) + 2;
+    const canvas = new GraphicCanvas(cellsW, cellsH);
+    paintInventoryShape(canvas, kind, cellsW, cellsH * 1.5, r, filled);
+    return canvas;
+  }
+
+  it('keeps every confetti piece separate so each can be found by touch', () => {
+    for (const r of [15, 20, 30]) {
+      for (const filled of [false, true]) {
+        expect(countPieces(paint('confetti', r, filled, 2.2, 2.2))).toBe(9);
+      }
+    }
+  });
+
+  it('ties the balloon bunch together with its strings', () => {
+    for (const r of [15, 20, 30]) {
+      expect(countPieces(paint('balloons', r, false, 2.2, 2.4))).toBe(1);
+    }
+  });
+
+  it('keeps both shapes inside the canvas margin at several sizes', () => {
+    for (const [kind, sx, sy] of [['balloons', 2.2, 2.4], ['confetti', 2.2, 2.2]] as const) {
+      for (const r of [10, 15, 20, 30]) {
+        const canvas = paint(kind, r, true, sx, sy);
+        let edgeDots = 0;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const nearEdge = x < 1 || y < 1 || x >= canvas.width - 1 || y >= canvas.height - 1;
+            if (nearEdge && canvas.data[y][x]) edgeDots++;
+          }
+        }
+        expect(edgeDots).toBe(0);
+      }
+    }
   });
 });

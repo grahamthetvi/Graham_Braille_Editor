@@ -1509,6 +1509,10 @@
         "label": "Manzana",
         "short": "Manzana"
       },
+      "balloons": {
+        "label": "Globos",
+        "short": "Globos"
+      },
       "beach": {
         "label": "Playa",
         "short": "Playa"
@@ -1532,6 +1536,10 @@
       "cat": {
         "label": "Gato",
         "short": "Gato"
+      },
+      "confetti": {
+        "label": "Confeti",
+        "short": "Confeti"
       },
       "dog": {
         "label": "Perro",

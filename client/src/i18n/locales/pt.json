@@ -1509,6 +1509,10 @@
         "label": "Maçã",
         "short": "Maçã"
       },
+      "balloons": {
+        "label": "Balões",
+        "short": "Balões"
+      },
       "beach": {
         "label": "Praia",
         "short": "Praia"
@@ -1532,6 +1536,10 @@
       "cat": {
         "label": "Gato",
         "short": "Gato"
+      },
+      "confetti": {
+        "label": "Confete",
+        "short": "Confete"
       },
       "dog": {
         "label": "Cachorro",
