@@ -187,7 +187,7 @@ export function PrintPanel({
         activeBrf = selectedPageNums.map(n => allPages[n - 1]).join('\f');
       }
 
-      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0) {
+      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0 && selectedDriverId !== 'viewplus-tiger') {
         if (viewPlusLeftPadCells > 0) {
           const pad = ' '.repeat(viewPlusLeftPadCells);
           activeBrf = activeBrf.split(/\r?\n/).map(line => pad + line).join('\n');
@@ -226,7 +226,7 @@ export function PrintPanel({
     try {
       let activeBrf = testBrf;
 
-      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0) {
+      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0 && selectedDriverId !== 'viewplus-tiger') {
         if (viewPlusLeftPadCells > 0) {
           const pad = ' '.repeat(viewPlusLeftPadCells);
           activeBrf = activeBrf.split(/\r?\n/).map(line => pad + line).join('\n');
@@ -256,9 +256,21 @@ export function PrintPanel({
   }
 
   const renderViewPlusNotice = () => {
-    if (selectedDriverId !== 'viewplus' && selectedDriverId !== 'viewplus-embraille') return null;
-
     const style = { fontSize: '0.8rem', marginTop: '0.4rem', lineHeight: 1.35 };
+
+    if (selectedDriverId === 'viewplus-tiger') {
+      return (
+        <div style={compact ? { flexBasis: '100%', marginTop: '0.35rem' } : undefined}>
+          <div style={{ ...style, color: '#0369a1' }}>
+            {t('print.viewPlusTigerNotice', {
+              defaultValue: 'Experimental: sends dots in the ViewPlus Tiger format, laid out like the Windows driver (US Letter, up to 33 cells and 31 lines). The left padding setting is not used. Try the boundary test page first.',
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    if (selectedDriverId !== 'viewplus' && selectedDriverId !== 'viewplus-embraille') return null;
 
     return (
       <div style={compact ? { flexBasis: '100%', marginTop: '0.35rem' } : undefined}>
