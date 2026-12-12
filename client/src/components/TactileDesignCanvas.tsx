@@ -15,6 +15,14 @@ import {
   shapesInCategory,
   type ShapeCatalogCategory,
 } from '../utils/shapeCatalog';
+// pdfjs-dist is pinned to 3.11.174 (client/package.json) on purpose:
+// - pdf.js 4.x's default build calls Promise.withResolvers (Chrome 119+), so
+//   PDF import would break on school Chromebooks past their update cutoff.
+// - pdf.js < 4.2.67 has CVE-2024-4367 (a crafted PDF font can run script).
+//   loadPdfJs callers must keep `isEvalSupported: false` in getDocument;
+//   that is the advisory's mitigation for 3.x.
+// Before upgrading, check old-Chromebook support. Once on >= 4.2.67, the
+// flag is no longer needed for the CVE.
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { asciiToUnicodeBraille } from '../utils/braille';
 import { BrailleCell } from './BrailleCell';
@@ -1221,8 +1229,9 @@ export function TactileDesignCanvas({
       try {
         const pdfjsLib = await loadPdfJs();
         const buffer = await file.arrayBuffer();
-        // isEvalSupported: false closes CVE-2024-4367 (script execution from a
-        // crafted font) in pdf.js 3.x; it only costs some font-rendering speed.
+        // Keep isEvalSupported: false while on pdfjs-dist 3.x: it closes
+        // CVE-2024-4367 (script execution from a crafted font) and only costs
+        // some font-rendering speed. See the note at the pdfjs-dist import.
         const pdf = await pdfjsLib.getDocument({ data: buffer, isEvalSupported: false }).promise;
         const page = await pdf.getPage(1);
         const viewport = page.getViewport({ scale: 1.5 });
