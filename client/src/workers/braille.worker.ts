@@ -24,7 +24,9 @@
  *   { type: 'CONVERT_MATH_ONLY', text, mathCode? }
  *   { type: 'BACK_TRANSLATE', text: brf, table? }
  *
- * Math: LaTeX → KaTeX MathML → Speech Rule Engine (not liblouis MathML tables).
+ * Math: LaTeX → KaTeX MathML, then
+ *   Nemeth → Speech Rule Engine, wrapped in UEB Nemeth indicators;
+ *   UEB    → utils/uebMath linear form → liblouis en-ueb-g1/g2 (en-ueb-math.ctb).
  *
  * Message protocol  (worker → main):
  *   { type: 'READY' }
@@ -264,10 +266,11 @@ import {
 import {
   isMathCode,
   NEMETH_BACK_TRANSLATE_TABLE,
-  sreSetupForMathCode,
+  SRE_NEMETH_SETUP,
   wrapMathBrailleForLiteraryContext,
   type MathCode,
 } from '../utils/mathBraille';
+import { mathmlToUebLinear, uebMathTableFor } from '../utils/uebMath';
 import {
   isPrintTableFenceParams,
   parsePrintTableFence,
@@ -284,18 +287,13 @@ import { restoreUebOpenQuoteFromHis } from '../utils/uebBackTranslate';
 
 const DEFAULT_CELLS_PER_ROW = 40;
 
-// Initialize SRE for Nemeth or UEB Braille output (not liblouis MathML tables).
-let currentMathCode: MathCode | '' = '';
+// SRE produces Nemeth only; UEB math goes through liblouis (translateUebMath).
+let sreNemethReady = false;
 
-async function ensureSreReady(mathCode: MathCode) {
-  if (currentMathCode === mathCode) return;
-  const { domain, locale } = sreSetupForMathCode(mathCode);
-  await sre.setupEngine({
-    domain,
-    modality: 'braille',
-    locale,
-  });
-  currentMathCode = mathCode;
+async function ensureSreNemethReady() {
+  if (sreNemethReady) return;
+  await sre.setupEngine({ ...SRE_NEMETH_SETUP });
+  sreNemethReady = true;
 }
 
 // ─── Math Pipeline Helpers ──────────────────────────────────────────────────
@@ -314,12 +312,26 @@ function cleanMathML(mathml: string): string {
 }
 
 /**
- * Translates LaTeX math into Nemeth or UEB math Braille via KaTeX + SRE.
- * liblouis `nemeth.ctb` is not used here (back-translate only).
+ * UEB math: KaTeX MathML → linear form with en-ueb-math.ctb markers →
+ * liblouis, using the document's UEB grade so grade 1 indicators match.
  */
-async function translateMath(latex: string, mathCode: MathCode): Promise<string> {
+function translateUebMath(latex: string, textTable: string): string {
+  const mathml = katex.renderToString(latex, { output: 'mathml', throwOnError: false });
+  const linear = mathmlToUebLinear(mathml);
+  if (!linear) return `[Math Error: ${latex}]`;
+  if (!linear.text) return '';
+  const braille = liblouis!.translateString(uebMathTableFor(textTable), linear.text, false, linear.typeform);
+  return braille ?? `[Math Error: ${latex}]`;
+}
+
+/**
+ * Translates LaTeX math into Nemeth (KaTeX + SRE) or UEB (KaTeX + liblouis).
+ * liblouis `nemeth.ctb` is not used for forward Nemeth (back-translate only).
+ */
+async function translateMath(latex: string, mathCode: MathCode, textTable: string): Promise<string> {
   try {
-    await ensureSreReady(mathCode);
+    if (mathCode === 'ueb') return translateUebMath(latex, textTable);
+    await ensureSreNemethReady();
 
     // 1. Convert LaTeX to MathML string
     const katexHtml = katex.renderToString(latex, {
@@ -330,9 +342,9 @@ async function translateMath(latex: string, mathCode: MathCode): Promise<string>
     // 2. Clean the MathML (KaTeX still mixes some HTML in the output sometimes, or at least wrapper spans)
     const cleanXml = cleanMathML(katexHtml);
 
-    // 3. Translate using Speech Rule Engine (Nemeth or UEB), not lou_translate
+    // 3. Translate using Speech Rule Engine (Nemeth), not lou_translate
     const result = sre.toSpeech(cleanXml);
-    return wrapMathBrailleForLiteraryContext(result || '', mathCode);
+    return wrapMathBrailleForLiteraryContext(result || '', 'nemeth');
   } catch (err) {
     console.warn('[braille-worker] Math translation failed:', err, latex);
     return `[Math Error: ${latex}]`;
@@ -589,7 +601,7 @@ async function translateDocumentWithMathAndPositions(
       result += chartContent;
     } else {
       const latex = match[2] !== undefined ? match[2] : match[4];
-      const mathResult = await translateMath(latex, mathCode);
+      const mathResult = await translateMath(latex, mathCode, textTable);
       for (let i = 0; i < matchLen; i++) {
         outputPos[matchStart + i] = result.length + Math.floor(i * mathResult.length / matchLen);
       }
@@ -800,7 +812,7 @@ function backTranslateBrfRespectingNemethPassages(brf: string, textTable: string
  * Extracts math blocks, translates them to Braille ASCII, and replaces the math
  * blocks in the original text, leaving the non-math text untouched.
  */
-async function convertMathOnly(text: string, mathCode: MathCode): Promise<string> {
+async function convertMathOnly(text: string, mathCode: MathCode, textTable: string): Promise<string> {
   // Regex to match block math $$...$$, inline math \(...\), and chart/graphic/table/jumbo blocks
   const mathRegex = mathOnlyRegex();
 
@@ -829,7 +841,7 @@ async function convertMathOnly(text: string, mathCode: MathCode): Promise<string
       const latex = match[2] !== undefined ? match[2] : match[4];
 
       // Translate the math
-      const mathResult = await translateMath(latex, mathCode);
+      const mathResult = await translateMath(latex, mathCode, textTable);
       result += mathResult;
     }
 
@@ -898,7 +910,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
 
   try {
     if (type === 'CONVERT_MATH_ONLY') {
-      const result = await convertMathOnly(text, mathCode);
+      const result = await convertMathOnly(text, mathCode, table);
       self.postMessage({ type: 'CONVERT_MATH_RESULT', result });
     } else if (text.length <= CHUNK_THRESHOLD) {
       const { result, outputPos } = await translateDocumentWithMathAndPositions(text, table, mathCode, cellsPerRow);

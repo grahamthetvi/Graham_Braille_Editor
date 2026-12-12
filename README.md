@@ -196,7 +196,8 @@ currently **3.39.0**). Artifacts live in `client/public/wasm/` and tables in
 `client/public/tables/` (math tables `nemeth`/`marburg`/`ukmaths`/`wiskunde`
 are pulled from [liblouisutdml](https://github.com/liblouis/liblouisutdml) for
 back-translate / literary selection; live `$$…$$` math is KaTeX + Speech Rule
-Engine — see [`MATH_STRATEGY.md`](MATH_STRATEGY.md)).
+Engine for Nemeth and KaTeX + liblouis's own UEB tables (`en-ueb-math.ctb`) for
+UEB — see [`MATH_STRATEGY.md`](MATH_STRATEGY.md)).
 
 ### Emphasis markup
 
