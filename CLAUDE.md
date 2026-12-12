@@ -27,7 +27,7 @@ npm test -- -t "name of test"               # tests whose name matches
 - `npm run lint` currently fails with ~15 pre-existing errors (`no-explicit-any` in tests, `no-control-regex` in `brailleFormat.ts`/`paragraphIndent.ts`). CI does not run lint; tests and `npm run build` are the real gates.
 - Tests are only `src/**/*.test.ts` (no `.tsx` component tests) and run in the `node` environment, so testable logic is kept in `utils/`, `services/`, and `*Model.ts` files rather than in components.
 
-Installing in a restricted-network sandbox: `onnxruntime-node` (transitive, unused by the browser build) tries to download CUDA binaries at install; set `ONNXRUNTIME_NODE_INSTALL=skip`. `scripts/setup-piper-phonemize.js` falls back to cdn.jsdelivr.net when `public/piper/` is empty; the same files are in the npm package `@diffusionstudio/piper-wasm@1.0.0` (`build/piper_phonemize.{wasm,data}`).
+Installing in a restricted-network sandbox: `onnxruntime-node` (transitive, unused by the browser build) tries to download CUDA binaries at install; set `ONNXRUNTIME_NODE_INSTALL=skip`. `scripts/setup-piper-phonemize.js` copies `piper_phonemize.{wasm,data}` into `public/piper/` from the `@diffusionstudio/piper-wasm` devDependency, so no CDN is needed; it only downloads from cdn.jsdelivr.net if that package is missing (e.g. `npm ci --omit=dev`). `pdfjs-dist` 3.x has node-canvas as an optional dependency: its install tries a GitHub binary, then a source build that fails without Cairo, printing `gyp ERR!` lines. npm skips it, and the browser build never uses it.
 
 Bridge (`bridge/`; `go.mod` asks for Go 1.25, and an older `go` auto-downloads that toolchain):
 

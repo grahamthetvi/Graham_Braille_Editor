@@ -15,6 +15,7 @@ import {
   shapesInCategory,
   type ShapeCatalogCategory,
 } from '../utils/shapeCatalog';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { asciiToUnicodeBraille } from '../utils/braille';
 import { BrailleCell } from './BrailleCell';
 import { useBraille, type MathCode } from '../hooks/useBraille';
@@ -1220,7 +1221,9 @@ export function TactileDesignCanvas({
       try {
         const pdfjsLib = await loadPdfJs();
         const buffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        // isEvalSupported: false closes CVE-2024-4367 (script execution from a
+        // crafted font) in pdf.js 3.x; it only costs some font-rendering speed.
+        const pdf = await pdfjsLib.getDocument({ data: buffer, isEvalSupported: false }).promise;
         const page = await pdf.getPage(1);
         const viewport = page.getViewport({ scale: 1.5 });
         const offscreen = document.createElement('canvas');
@@ -2023,37 +2026,24 @@ export function TactileDesignCanvas({
   );
 }
 
-type PdfJsLib = {
-  getDocument: (src: { data: ArrayBuffer } | Uint8Array) => {
-    promise: Promise<{
-      getPage: (n: number) => Promise<{
-        getViewport: (opts: { scale: number }) => { width: number; height: number };
-        render: (opts: {
-          canvasContext: CanvasRenderingContext2D;
-          viewport: { width: number; height: number };
-        }) => { promise: Promise<void> };
-      }>;
-    }>;
-  };
-  GlobalWorkerOptions: { workerSrc: string };
-};
+type PdfJsLib = typeof import('pdfjs-dist');
 
+let pdfJsPromise: Promise<PdfJsLib> | null = null;
+
+/**
+ * pdf.js is bundled from the pdfjs-dist package and its worker is served from
+ * this site (precached by the service worker), so PDF import works offline and
+ * on networks that block CDNs. Loaded on first use to keep it out of startup.
+ */
 const loadPdfJs = (): Promise<PdfJsLib> => {
-  return new Promise((resolve, reject) => {
-    const existing = (window as unknown as { pdfjsLib?: PdfJsLib }).pdfjsLib;
-    if (existing) {
-      resolve(existing);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-    script.onload = () => {
-      const pdfjsLib = (window as unknown as { pdfjsLib: PdfJsLib }).pdfjsLib;
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      resolve(pdfjsLib);
-    };
-    script.onerror = () => reject(new Error('Failed to load PDF.js'));
-    document.head.appendChild(script);
-  });
+  pdfJsPromise ??= import('pdfjs-dist')
+    .then((pdfjsLib) => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+      return pdfjsLib;
+    })
+    .catch((err: unknown) => {
+      pdfJsPromise = null;
+      throw err;
+    });
+  return pdfJsPromise;
 };
