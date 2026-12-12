@@ -24,12 +24,18 @@ bridge/rpmbuild/SRPMS/
 # Generated Windows resources (go-winres)
 bridge/*.syso
 
-# Go binaries
+# Go binaries (built by bridge/build*.sh, build.ps1, npm run bridge:build:*, and release CI)
 bridge/bridge
-bridge/bridge-linux
-bridge/bridge-mac
-bridge/bridge-mac-arm64
+bridge/bridge-*
 bridge/bridge.exe
+bridge/graham-bridge-linux-*
+bridge/graham-bridge-darwin-*
+bridge/graham-bridge-amd64
+bridge/graham-bridge-arm64
+
+# Stray logs and command output
+*.log
+out*.txt
 
 # OS / editor artefacts
 .DS_Store

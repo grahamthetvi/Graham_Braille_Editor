@@ -10,7 +10,7 @@ Graham Braille Editor is a fully client-side braille editor (React 19 + TypeScri
 
 ## Commands
 
-npm workspaces: the root `package.json` proxies to `client/`. `npm install` / `npm ci` runs a `postinstall` in `client/` that copies liblouis, ONNX Runtime, and Piper phonemize assets into `client/public/`.
+npm workspaces: the root `package.json` proxies to `client/`. `npm install` / `npm ci` runs a `postinstall` in `client/` that copies liblouis, ONNX Runtime, and Piper phonemize assets into `client/public/` (`public/ort/` and `public/piper/` are gitignored and regenerated).
 
 ```bash
 npm run dev                 # Vite dev server on :5173 (sends COOP/COEP headers)
@@ -20,19 +20,23 @@ npm run lint                # eslint in client/
 cd client
 npm test                                    # vitest run (all src/**/*.test.ts, node env)
 npm test -- src/utils/brailleFormat.test.ts # single file
-npm test -- -t "name of test"               # single test by name
+npm test -- -t "name of test"               # tests whose name matches
 ```
 
-Tests are only `src/**/*.test.ts` (no `.tsx` component tests) and run in the `node` environment, so testable logic is kept in `utils/`, `services/`, and `*Model.ts` files rather than in components.
+- Don't pass flags through the root scripts (`npm run dev -- --port 1234`): npm swallows them and Vite receives a bare `1234` as its root folder, serving a blank page. Run `npx vite --port 1234` inside `client/` instead.
+- `npm run lint` currently fails with ~15 pre-existing errors (`no-explicit-any` in tests, `no-control-regex` in `brailleFormat.ts`/`paragraphIndent.ts`). CI does not run lint; tests and `npm run build` are the real gates.
+- Tests are only `src/**/*.test.ts` (no `.tsx` component tests) and run in the `node` environment, so testable logic is kept in `utils/`, `services/`, and `*Model.ts` files rather than in components.
 
-Bridge (Go 1.25, `bridge/`):
+Installing in a restricted-network sandbox: `onnxruntime-node` (transitive, unused by the browser build) tries to download CUDA binaries at install; set `ONNXRUNTIME_NODE_INSTALL=skip`. `scripts/setup-piper-phonemize.js` falls back to cdn.jsdelivr.net when `public/piper/` is empty; the same files are in the npm package `@diffusionstudio/piper-wasm@1.0.0` (`build/piper_phonemize.{wasm,data}`).
+
+Bridge (`bridge/`; `go.mod` asks for Go 1.25, and an older `go` auto-downloads that toolchain):
 
 ```bash
 cd bridge && go test ./...   # brf_layout, inbox, share, update tests
 cd bridge && go run .        # or: npm run bridge:dev
 ```
 
-The bridge uses `fyne.io/systray` (cgo); Linux builds need `libgtk-3-dev` and `libayatana-appindicator3-dev`. Release builds are done by `.github/workflows/build-bridge.yml` on `v*` tags.
+`fyne.io/systray` talks to the Linux tray over D-Bus, so the bridge builds on Linux without cgo or GTK headers (the RPM still declares GTK/appindicator as runtime deps). Release binaries come only from `.github/workflows/build-bridge.yml` on `v*` tags; build outputs in `bridge/` are gitignored and must not be committed (`build-rpm.sh` packages whatever binary it finds there).
 
 Rebuilding liblouis WASM (needs podman or docker):
 
@@ -55,7 +59,7 @@ Commit `public/wasm/*`, `public/tables/*`, `tableRegistry.ts`, and `VERSION` tog
 ### Document markup (the editor is plain text)
 The source text embeds several mini-languages that the worker and preview must both understand:
 - **Fenced blocks** `:::graphic`, `:::chart`, `:::table <params>`, `:::jumbo <params>` … `:::`. The canonical regexes are in `utils/blockFences.ts` — use them rather than writing new fence regexes. Fences must accept `\r\n` (Windows-saved files keep CRLF in the editor).
-- **Math**: `$$…$$` (display) and `\(…\)` (inline). Forward math is KaTeX → MathML → Speech Rule Engine → Nemeth/UEB, **not** liblouis MathML tables; `nemeth.ctb` is only used to back-translate. This is a deliberate product decision (see `MATH_STRATEGY.md`); constants live in `utils/mathBraille.ts`.
+- **Math**: `$$…$$` (display) and `\(…\)` (inline). Forward math is KaTeX → MathML → Speech Rule Engine → Nemeth/UEB, **not** liblouis MathML tables; `nemeth.ctb` is only used to back-translate. This is a deliberate product decision (see `MATH_STRATEGY.md`); constants live in `utils/mathBraille.ts`. SRE is set up in the worker (`ensureSreReady`) without a local rules path, so it fetches its `mathmaps/*.json` from cdn.jsdelivr.net at runtime; where that host is blocked the page logs `Unexpected end of JSON input` from SRE.
 - **Emphasis**: `{i:…}`, `{b:…}`, `{u:…}`, `{c:…}` and combinations like `{bi:…}`, converted to liblouis typeform (`utils/typeformMarkup.ts`) and restored on back-translation.
 - **Soft line breaks**: `SOFT_LINE_BREAK_CHAR` (`\r` alone) in `brailleFormat.ts` marks visual wrap rows; `\n` is a real paragraph break. The worker turns a lone `\r` into a space before liblouis. Be careful when touching line-ending handling: a lone `\r` and CRLF mean different things.
 
@@ -68,13 +72,15 @@ The source text embeds several mini-languages that the worker and preview must b
 - `App.tsx` (~2600 lines) is the root: toolbar tabs, panels, modals, and most app state.
 
 ### Printing
-- `services/embossers/`: TypeScript drivers implementing `Embosser`, registered in `EmbosserFactory.ts` (Generic text, Enabling Technologies, Index Braille, Braillo, ViewPlus-experimental). They produce the raw byte stream.
+- `services/embossers/`: TypeScript drivers implementing `Embosser`, registered in `EmbosserFactory.ts` (Generic text, Enabling Technologies, Index Braille, Braillo, ViewPlus EmBraille — the README calls ViewPlus support experimental). They produce the raw byte stream.
 - That stream goes either to `services/webusb-client.ts` (ChromeOS WebUSB; it deliberately keeps the USB port open after a grab — see the README) or to `services/bridge-client.ts` → Bridge `POST /print` on `127.0.0.1:8080`.
 - **Bridge** (`bridge/`): `main.go` sets up the tray and the localhost HTTP API (`/status`, `/print`, `/printers`, `/settings/*`, `/debug`). CORS is an allowlist of editor origins; `/print` bodies are capped at 5 MB. `share.go`/`peer.go` provide optional LAN Share mode on `:8081` (pair with a 6-digit code → token). `inbox.go` + `brf_layout.go` watch a folder and re-wrap/re-paginate `.brf` files before printing. `update*.go` does self-update from GitHub Releases. Printing is OS-specific in `print_unix.go` / `print_windows.go`.
 
 ### i18n
 UI strings are in `client/src/i18n/locales/*.json` (en, ar, de, es, fr, pt, ru, ur, zh; ar/ur are RTL). `translations.test.ts` checks every locale has every English key with the same `{{placeholders}}` and formatting tags, so **any new UI string must be added to all nine locale files**. Monaco's built-in UI strings are localized via a Vite transform in `vite.config.ts` plus `src/i18n/monacoNls.ts`. Braille table names stay in English on purpose.
 
+## Driving the app in a headless browser
+On a fresh profile a welcome guide and then a privacy notice (both `.welcome-overlay`) cover the editor; press Escape until neither is visible. The app polls the Bridge at `127.0.0.1:8080/status` every few seconds, so Playwright's `networkidle` never settles (wait for `load` plus `.monaco-editor .view-lines`), and the resulting `ERR_CONNECTION_REFUSED` console errors are expected when no Bridge is running. Type into the editor by clicking `.monaco-editor .view-lines`; the braille preview appears in the right pane after the debounce.
+
 ## Repo conventions
 - When launching subagents (from `.cursor/rules`): if you would pick Sonnet 4.5, use Sonnet 5.5 instead.
-- The committed `bridge/*-amd64*` binaries, `out.log`, `scratch/`, `scratch.html`, `tmp_viewer.css`, and `client/out*.txt` are leftovers, not sources of truth.
