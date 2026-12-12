@@ -29,12 +29,14 @@
     "monaco-editor": "^0.52.2",
     "onnxruntime-web": "^1.27.0",
     "opentype.js": "^2.0.0",
+    "pdfjs-dist": "3.11.174",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-i18next": "^17.0.11",
     "speech-rule-engine": "^5.0.0-beta.6"
   },
   "devDependencies": {
+    "@diffusionstudio/piper-wasm": "1.0.0",
     "@eslint/js": "^9.39.1",
     "@types/earcut": "^3.0.0",
     "@types/katex": "^0.16.8",

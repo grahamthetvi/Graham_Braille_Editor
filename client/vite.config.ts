@@ -31,7 +31,7 @@ function monacoLocalization(): Plugin {
 /**
  * COEP `credentialless` enables SharedArrayBuffer / multi-threaded WASM in
  * Chromium and Firefox 119+ without requiring CORP on every CDN subresource
- * (pdf.js from cdnjs, Hugging Face model fetches). `require-corp` would block
+ * (Hugging Face model fetches). `require-corp` would block
  * those. Safari still needs `require-corp` for isolation; GitHub Pages cannot
  * set these headers at all.
  */
@@ -60,6 +60,8 @@ export default defineConfig({
       injectRegister: 'auto',
       workbox: {
         // Math braille rules for the locales the worker uses (UEB = en, Nemeth), so $$…$$ works offline.
+        // `**/*.js` also covers pdf.js (the lazy pdfjs-dist chunk and its pdf.worker.min-*.js),
+        // so PDF import in the tactile canvas works offline.
         globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,ctb,txt}', 'sre/mathmaps/{base,en,nemeth}.json'],
         // Large on-demand TTS runtimes — fetched only when exporting MP3.
         globIgnores: ['**/ort-*.wasm', '**/espeak-ng-*.wasm', '**/piper_phonemize*'],
