@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   isMathCode,
-  MATH_FORWARD_ENGINE,
+  mathForwardEngine,
   NEMETH_BACK_TRANSLATE_TABLE,
-  sreSetupForMathCode,
+  SRE_NEMETH_SETUP,
   wrapMathBrailleForLiteraryContext,
   type MathCode,
 } from './mathBraille';
@@ -14,34 +14,22 @@ import {
 } from './braille';
 
 describe('math path invariants', () => {
-  it('keeps Speech Rule Engine as the forward math engine', () => {
-    expect(MATH_FORWARD_ENGINE).toBe('sre');
+  it('keeps Speech Rule Engine for Nemeth and liblouis for UEB', () => {
+    expect(mathForwardEngine('nemeth')).toBe('sre');
+    expect(mathForwardEngine('ueb')).toBe('liblouis');
+    expect(SRE_NEMETH_SETUP).toEqual({ domain: 'nemeth', modality: 'braille', locale: 'nemeth' });
   });
 
   it('uses nemeth.ctb only as the Nemeth back-translate table', () => {
     expect(NEMETH_BACK_TRANSLATE_TABLE).toBe('nemeth.ctb');
   });
 
-  it('narrows MathCode and maps SRE setups exhaustively', () => {
+  it('narrows MathCode', () => {
     expect(isMathCode('nemeth')).toBe(true);
     expect(isMathCode('ueb')).toBe(true);
     expect(isMathCode('marburg')).toBe(false);
-
     const codes: MathCode[] = ['nemeth', 'ueb'];
-    for (const code of codes) {
-      switch (code) {
-        case 'nemeth':
-          expect(sreSetupForMathCode(code)).toEqual({ domain: 'nemeth', locale: 'nemeth' });
-          break;
-        case 'ueb':
-          expect(sreSetupForMathCode(code)).toEqual({ domain: 'default', locale: 'en' });
-          break;
-        default: {
-          const _exhaustive: never = code;
-          throw new Error(String(_exhaustive));
-        }
-      }
-    }
+    expect(codes.map(mathForwardEngine)).toEqual(['sre', 'liblouis']);
   });
 
   it('wraps SRE Nemeth in UEB passage indicators and leaves UEB math bare', () => {

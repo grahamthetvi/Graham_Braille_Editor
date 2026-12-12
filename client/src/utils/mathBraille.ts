@@ -1,10 +1,13 @@
 /**
  * Math braille path (forward + Nemeth back-translate).
  *
- * Decision: keep Speech Rule Engine for *forward* math. The worker does
- * LaTeX → KaTeX MathML → SRE (Nemeth or UEB). liblouis `nemeth.ctb` /
- * `en-ueb-math.ctb` are not used for that path — they expect liblouisutdml
- * semantic MathML, not raw KaTeX MathML via `lou_translate`.
+ * Forward math starts as LaTeX → KaTeX MathML, then splits by code:
+ *  - Nemeth: Speech Rule Engine (`modality: 'braille'`), wrapped in UEB
+ *    Nemeth passage indicators for literary context.
+ *  - UEB: `utils/uebMath.ts` turns the MathML into liblouis's "common linear
+ *    format" (the private-use markers of `en-ueb-math.ctb`), translated by the
+ *    document's UEB table. SRE 5 has no UEB braille rules; its "UEB" path ran
+ *    English *speech* rules and produced text like `plusplusx212`.
  *
  * `nemeth.ctb` is used only to back-translate SRE Nemeth passages that were
  * wrapped with UEB Nemeth indicators. See MATH_STRATEGY.md.
@@ -18,28 +21,15 @@ import {
 
 export type MathCode = 'nemeth' | 'ueb';
 
-/** Forward math engine. Do not route $$…$$ through lou_translate. */
-export const MATH_FORWARD_ENGINE = 'sre' as const;
+export type MathForwardEngine = 'sre' | 'liblouis';
 
-/** Liblouis table for Nemeth *body* back-translation (matches tableRegistry). */
-export const NEMETH_BACK_TRANSLATE_TABLE = 'nemeth.ctb';
-
-export function isMathCode(value: string): value is MathCode {
-  return value === 'nemeth' || value === 'ueb';
-}
-
-export type SreBrailleSetup = {
-  domain: string;
-  locale: string;
-};
-
-/** SRE domain/locale for a math-code choice. */
-export function sreSetupForMathCode(mathCode: MathCode): SreBrailleSetup {
+/** Forward math engine for a code. Never route Nemeth $$…$$ through lou_translate. */
+export function mathForwardEngine(mathCode: MathCode): MathForwardEngine {
   switch (mathCode) {
     case 'nemeth':
-      return { domain: 'nemeth', locale: 'nemeth' };
+      return 'sre';
     case 'ueb':
-      return { domain: 'default', locale: 'en' };
+      return 'liblouis';
     default: {
       const _exhaustive: never = mathCode;
       return _exhaustive;
@@ -47,9 +37,19 @@ export function sreSetupForMathCode(mathCode: MathCode): SreBrailleSetup {
   }
 }
 
+/** Liblouis table for Nemeth *body* back-translation (matches tableRegistry). */
+export const NEMETH_BACK_TRANSLATE_TABLE = 'nemeth.ctb';
+
+/** Speech Rule Engine setup for Nemeth braille (the only code SRE produces). */
+export const SRE_NEMETH_SETUP = { domain: 'nemeth', modality: 'braille', locale: 'nemeth' } as const;
+
+export function isMathCode(value: string): value is MathCode {
+  return value === 'nemeth' || value === 'ueb';
+}
+
 /**
  * Wrap SRE Nemeth output in UEB Nemeth passage indicators so literary tables
- * can surround it. UEB math from SRE is already literary-context UEB.
+ * can surround it. UEB math (from liblouis) is already literary-context UEB.
  */
 export function wrapMathBrailleForLiteraryContext(braille: string, mathCode: MathCode): string {
   switch (mathCode) {
