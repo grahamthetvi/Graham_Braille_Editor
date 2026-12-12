@@ -10,7 +10,7 @@ Graham Braille Editor is a fully client-side braille editor (React 19 + TypeScri
 
 ## Commands
 
-npm workspaces: the root `package.json` proxies to `client/`. `npm install` / `npm ci` runs a `postinstall` in `client/` that copies liblouis, ONNX Runtime, and Piper phonemize assets into `client/public/` (`public/ort/` and `public/piper/` are gitignored and regenerated).
+npm workspaces: the root `package.json` proxies to `client/`. `npm install` / `npm ci` runs a `postinstall` in `client/` that copies liblouis, ONNX Runtime, Piper phonemize, and Speech Rule Engine math-rule assets into `client/public/` (`public/ort/`, `public/piper/`, and `public/sre/` are gitignored and regenerated). The Vite dev server only notices a newly created `public/` folder after a restart.
 
 ```bash
 npm run dev                 # Vite dev server on :5173 (sends COOP/COEP headers)
@@ -59,7 +59,7 @@ Commit `public/wasm/*`, `public/tables/*`, `tableRegistry.ts`, and `VERSION` tog
 ### Document markup (the editor is plain text)
 The source text embeds several mini-languages that the worker and preview must both understand:
 - **Fenced blocks** `:::graphic`, `:::chart`, `:::table <params>`, `:::jumbo <params>` … `:::`. The canonical regexes are in `utils/blockFences.ts` — use them rather than writing new fence regexes. Fences must accept `\r\n` (Windows-saved files keep CRLF in the editor).
-- **Math**: `$$…$$` (display) and `\(…\)` (inline). Forward math is KaTeX → MathML → Speech Rule Engine → Nemeth/UEB, **not** liblouis MathML tables; `nemeth.ctb` is only used to back-translate. This is a deliberate product decision (see `MATH_STRATEGY.md`); constants live in `utils/mathBraille.ts`. SRE is set up in the worker (`ensureSreReady`) without a local rules path, so it fetches its `mathmaps/*.json` from cdn.jsdelivr.net at runtime; where that host is blocked the page logs `Unexpected end of JSON input` from SRE.
+- **Math**: `$$…$$` (display) and `\(…\)` (inline). Forward math is KaTeX → MathML → Speech Rule Engine → Nemeth/UEB, **not** liblouis MathML tables; `nemeth.ctb` is only used to back-translate. This is a deliberate product decision (see `MATH_STRATEGY.md`); constants live in `utils/mathBraille.ts`. SRE's rule files (`mathmaps/*.json`) are served from the app's own `public/sre/mathmaps/` (copied by `scripts/setup-sre-mathmaps.js`) rather than SRE's default cdn.jsdelivr.net, which school networks block. `workers/sreConfig.ts` sets the global `SREfeature` and must stay imported **before** `speech-rule-engine`: SRE starts loading `base.json` on import and never retries a failed load. Only `base`, `en`, and `nemeth` are used and precached for offline use (`vite.config.ts`). SRE 5.0.0-beta.6 ships braille rules only for Nemeth (and Euro); the "UEB" math code runs SRE's English *speech* rules through `modality: 'braille'` and yields garbage like `plusplusx212` for `x^2+\frac{1}{2}`.
 - **Emphasis**: `{i:…}`, `{b:…}`, `{u:…}`, `{c:…}` and combinations like `{bi:…}`, converted to liblouis typeform (`utils/typeformMarkup.ts`) and restored on back-translation.
 - **Soft line breaks**: `SOFT_LINE_BREAK_CHAR` (`\r` alone) in `brailleFormat.ts` marks visual wrap rows; `\n` is a real paragraph break. The worker turns a lone `\r` into a space before liblouis. Be careful when touching line-ending handling: a lone `\r` and CRLF mean different things.
 

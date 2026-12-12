@@ -251,6 +251,8 @@ async function init(): Promise<void> {
 
 // ─── KaTeX & SRE Imports ──────────────────────────────────────────────────────
 import katex from 'katex';
+// Must come before speech-rule-engine: points SRE at public/sre/mathmaps/.
+import './sreConfig';
 // @ts-expect-error - no types available for speech-rule-engine
 import * as sre from 'speech-rule-engine';
 import {
