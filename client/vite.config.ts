@@ -59,7 +59,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,ctb,txt}'],
+        // Math braille rules for the locales the worker uses (UEB = en, Nemeth), so $$…$$ works offline.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,ctb,txt}', 'sre/mathmaps/{base,en,nemeth}.json'],
         // Large on-demand TTS runtimes — fetched only when exporting MP3.
         globIgnores: ['**/ort-*.wasm', '**/espeak-ng-*.wasm', '**/piper_phonemize*'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
