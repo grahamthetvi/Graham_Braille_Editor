@@ -1,182 +1,152 @@
 /**
- * Joins translated document pieces (plain text, inline/display math, fenced
- * blocks) into one braille string plus a source → braille position map.
+ * Translates a document split into text, math and fenced blocks into one
+ * braille string plus a source → braille position map.
  *
- * Why text next to math needs context
- * ────────────────────────────────────
- * Text and math are translated by separate liblouis calls. Text that touches
- * math with no space, such as `; ok.` in `If \(x\); ok.`, would otherwise be
- * translated as if it started a line, so liblouis treats the `;` as standing
- * alone (a lone ⠆ reads as "be") and adds a grade 1 indicator: ⠰⠆. The same
- * thing turns a closing `"` after math into an opening ⠦, and the mirror case
- * (`He said "\(x\)`, `can\(x\)`) gets a closing ⠴ or the wordsign ⠉.
+ * Math goes through liblouis in the same call as the text around it
+ * ──────────────────────────────────────────────────────────────────
+ * Punctuation, quotes, wordsigns and capitals next to math depend on what they
+ * touch. Translated on its own, the `; ok.` in `If \(x\); ok.` looks like the
+ * start of a line, so liblouis reads the `;` as standing alone (a lone ⠆ is
+ * "be") and adds a grade 1 indicator: ⠰⠆. So with a UEB text table, each line
+ * is one liblouis call with the math in place:
  *
- * So text that touches math is translated with a one-character stand-in for
- * the math on that side (see contextAfterMath / contextBeforeMath), and the
- * stand-in's braille is then cut back out using liblouis's outputPos. For UEB math this gives the same braille as the plain text
- * `If x; ok.`; after the Nemeth terminator ⠸⠱ the punctuation is likewise
- * written without a grade 1 indicator (⠸⠱⠆).
+ * - UEB math as its linear form (utils/uebMath.ts), which `en-ueb-g1/g2`
+ *   translate themselves. `If \(x\); ok.` is then simply `If x; ok.`
+ * - Nemeth as finished Unicode braille cells, which those tables pass through.
+ *
+ * What the braille looks like where text meets math is liblouis's decision
+ * (as in BrailleBlaster); do not add special cases to override it. The two
+ * adjustments in positionedTranslation.ts only supply what liblouis cannot see
+ * in finished cells: numeric mode after a simple fraction, and quote direction
+ * around Nemeth.
  */
-import { unicodeBrailleToAscii } from './braille';
-import type { MathCode } from './mathBraille';
-import type { TextWithPositions } from './positionedTranslation';
+import { asciiToUnicodeBraille, unicodeBrailleToAscii } from './braille';
+import {
+  MATH_PLACEHOLDER,
+  type EmbeddedMath,
+  type TextWithPositions,
+} from './positionedTranslation';
+import type { UebMathLinear } from './uebMath';
 
 export type DocumentPiece =
-  /** Print text, translated by `translateText` when joined. */
+  /** Print text, translated by `translateText`. */
   | { kind: 'text'; source: string }
-  /** `$$…$$` or `\(…\)`, already translated (Unicode or ASCII braille). */
-  | { kind: 'math'; source: string; braille: string }
-  /** A fenced block (graphic, chart, table, jumbo), already rendered. */
-  | { kind: 'block'; source: string; braille: string };
+  /** Math that liblouis translates together with the text around it. */
+  | { kind: 'math'; source: string; embed: EmbeddedMath }
+  /** Finished braille that liblouis must not see: fenced blocks, math errors, math in a non-UEB document. */
+  | { kind: 'braille'; source: string; braille: string };
 
-export type TranslateText = (text: string) => TextWithPositions;
-
-/** Stand-in for a letter: after Nemeth math and most UEB math. */
-const LETTER_CONTEXT = 'x';
-/** Stand-in for a number: after UEB math ending in numeric mode, and before math. */
-const DIGIT_CONTEXT = '1';
+/** Translates text holding one MATH_PLACEHOLDER per entry of `math`, in order. */
+export type TranslateText = (text: string, math: readonly EmbeddedMath[]) => TextWithPositions;
 
 /**
- * UEB math braille ending in numeric mode: ⠼ followed only by digits a–j,
- * the decimal point ⠲, the comma ⠂ and the simple-fraction line ⠌. A letter
- * a–j after it then needs ⠰ (`\(5\)b` → ⠼⠑⠰⠃), as in plain `5b`.
+ * Text tables that define the en-ueb-math.ctb characters and pass Unicode
+ * braille through. Any other table could silently drop embedded math.
  */
-const ENDS_IN_NUMERIC_MODE = /#[a-j14/]*[a-j]$/i;
-
-/** Text that liblouis should read as coming right after this math. */
-export function contextAfterMath(mathBraille: string, mathCode: MathCode): string {
-  if (mathCode !== 'ueb') return LETTER_CONTEXT;
-  return ENDS_IN_NUMERIC_MODE.test(unicodeBrailleToAscii(mathBraille))
-    ? DIGIT_CONTEXT
-    : LETTER_CONTEXT;
+export function canEmbedMath(textTable: string): boolean {
+  return textTable === 'en-ueb-g1.ctb' || textTable === 'en-ueb-g2.ctb';
 }
 
 /**
- * Text that liblouis should read as coming right before this math.
- *
- * A digit is the neutral choice: like any symbol it keeps the preceding word
- * from standing alone (`can\(x\)` spells c-a-n, not the wordsign ⠉) and makes a
- * `"` before it an opening quote, but it does not end a capitals word, which
- * the Nemeth opening indicator ⠸⠩ or a UEB number already does. Only UEB math
- * that starts with a lowercase letter uses `x`, so `ABC\(x\)` gets the
- * capitals terminator ⠠⠄ exactly as plain `ABCx` does.
+ * UEB math for the document's own line. Only runs of two or more letters (`sin`,
+ * `xy`) need marking "do not contract", and only in Grade 2. Marking a lone `x`
+ * as well makes liblouis treat it as separate from the text it touches: `"x"`
+ * loses its closing ⠴ and `x,y` the ⠰ that keeps ⠂ from reading as "ea".
  */
-export function contextBeforeMath(mathBraille: string, mathCode: MathCode): string {
-  if (mathCode !== 'ueb') return DIGIT_CONTEXT;
-  return /^;*[a-z]/.test(unicodeBrailleToAscii(mathBraille)) ? LETTER_CONTEXT : DIGIT_CONTEXT;
-}
-
-function touchesAtStart(text: string): boolean {
-  return text.length > 0 && !/\s/.test(text[0]);
-}
-
-function touchesAtEnd(text: string): boolean {
-  return text.length > 0 && !/\s/.test(text[text.length - 1]);
-}
-
-/**
- * Translates `text` as if `before` came directly before it and `after`
- * directly after it, returning only the braille for `text`. Falls back to
- * translating `text` alone when liblouis's output cannot be split cleanly
- * (for example, a contraction spanning the stand-in and the text).
- */
-export function translateTextWithContext(
-  text: string,
-  before: string,
-  after: string,
-  translateText: TranslateText,
-): TextWithPositions {
-  if (!text || (!before && !after)) return translateText(text);
-
-  const full = translateText(before + text + after);
-  const lo = before.length;
-  const hi = lo + text.length;
-  const pos = full.outputPos;
-  const fallback = () => translateText(text);
-
-  let firstTextCell = Infinity;
-  let lastTextCell = -1;
-  for (let i = lo; i < hi; i++) {
-    if (pos[i] >= 0) {
-      firstTextCell = Math.min(firstTextCell, pos[i]);
-      lastTextCell = Math.max(lastTextCell, pos[i]);
+export function embedUebMath(linear: UebMathLinear, textTable: string): EmbeddedMath {
+  const typeform = new Array<number>(linear.text.length).fill(0);
+  if (textTable !== 'en-ueb-g1.ctb') {
+    for (const run of linear.text.matchAll(/[A-Za-z]{2,}/g)) {
+      for (let i = run.index; i < run.index + run[0].length; i++) typeform[i] = linear.typeform[i];
     }
   }
+  return { text: linear.text, typeform, endsInRawNumeric: linear.endsInRawNumeric, cellsOnly: false };
+}
 
-  let start = 0;
-  if (before) {
-    if (firstTextCell === Infinity) return fallback();
-    for (let i = 0; i < lo; i++) {
-      if (pos[i] >= firstTextCell) return fallback();
-    }
-    start = firstTextCell;
-  }
-
-  let end = full.output.length;
-  if (after) {
-    end = pos[hi] ?? -1;
-    if (end < start || lastTextCell >= end) return fallback();
-    for (let i = hi + 1; i < pos.length; i++) {
-      if (pos[i] >= 0 && pos[i] < end) return fallback();
-    }
-  }
-
-  const outputPos = new Array<number>(text.length).fill(-1);
-  for (let i = 0; i < text.length; i++) {
-    const p = pos[lo + i];
-    if (p >= 0) outputPos[i] = p - start;
-  }
-  return { output: full.output.slice(start, end), outputPos };
+/** Finished Nemeth (with its ⠸⠩ … ⠸⠱) as braille cells, or null if it holds anything else. */
+export function embedNemeth(braille: string): EmbeddedMath | null {
+  const cells = asciiToUnicodeBraille(unicodeBrailleToAscii(braille)).replaceAll(' ', '\u2800');
+  if (!/^[\u2800-\u283F]+$/.test(cells)) return null;
+  return {
+    text: cells,
+    typeform: new Array<number>(cells.length).fill(0),
+    endsInRawNumeric: false,
+    cellsOnly: true,
+  };
 }
 
 /**
- * Translates the text pieces (with math context where they touch math) and
- * concatenates everything. `outputPos[i]` is the index in `result` of the
- * braille for source character `i` of the pieces joined together; math and
- * block pieces are mapped proportionally across their braille. The result
- * keeps whatever mix of Unicode and ASCII braille the pieces had.
+ * Translates the pieces and concatenates them. `outputPos[i]` is the index in
+ * `result` of the braille for source character `i` of the pieces joined
+ * together (-1 for none); math and blocks are mapped proportionally across
+ * their braille. The result keeps whatever mix of Unicode and ASCII braille
+ * the pieces had.
  */
 export function joinDocumentPieces(
   pieces: readonly DocumentPiece[],
   translateText: TranslateText,
-  mathCode: MathCode,
 ): { result: string; outputPos: number[] } {
   const totalLength = pieces.reduce((n, p) => n + p.source.length, 0);
   const outputPos = new Array<number>(totalLength).fill(-1);
   let result = '';
   let srcOffset = 0;
 
-  for (let k = 0; k < pieces.length; k++) {
-    const piece = pieces[k];
-    const len = piece.source.length;
+  const spread = (srcStart: number, len: number, start: number, cells: number) => {
+    for (let i = 0; i < len; i++) outputPos[srcStart + i] = start + Math.floor((i * cells) / len);
+  };
 
-    if (piece.kind === 'text') {
-      if (len) {
-        const prev = pieces[k - 1];
-        const next = pieces[k + 1];
-        const before =
-          prev?.kind === 'math' && prev.braille && touchesAtStart(piece.source)
-            ? contextAfterMath(prev.braille, mathCode)
-            : '';
-        const after =
-          next?.kind === 'math' && next.braille && touchesAtEnd(piece.source)
-            ? contextBeforeMath(next.braille, mathCode)
-            : '';
-        const seg = translateTextWithContext(piece.source, before, after, translateText);
-        for (let i = 0; i < len; i++) {
-          if (seg.outputPos[i] >= 0) outputPos[srcOffset + i] = seg.outputPos[i] + result.length;
-        }
-        result += seg.output;
+  /** Text and embedded math up to the next finished-braille piece. */
+  let run: Exclude<DocumentPiece, { kind: 'braille' }>[] = [];
+  const flush = () => {
+    if (!run.length) return;
+    const math: EmbeddedMath[] = [];
+    let text = '';
+    for (const piece of run) {
+      if (piece.kind === 'math') {
+        math.push(piece.embed);
+        text += MATH_PLACEHOLDER;
+      } else {
+        // A placeholder typed in the document would be taken for math.
+        text += piece.source.replaceAll(MATH_PLACEHOLDER, '\uFFFD');
       }
-    } else {
-      for (let i = 0; i < len; i++) {
-        outputPos[srcOffset + i] = result.length + Math.floor((i * piece.braille.length) / len);
-      }
-      result += piece.braille;
     }
 
-    srcOffset += len;
+    const { output, outputPos: pos } = translateText(text, math);
+    let at = 0;
+    for (const piece of run) {
+      const len = piece.source.length;
+      if (piece.kind === 'math') {
+        const start = pos[at];
+        if (start >= 0) {
+          let next = at + 1;
+          while (next < pos.length && pos[next] < 0) next++;
+          const end = next < pos.length ? pos[next] : output.length;
+          spread(srcOffset, len, result.length + start, Math.max(1, end - start));
+        }
+        at += 1;
+      } else {
+        for (let i = 0; i < len; i++) {
+          if (pos[at + i] >= 0) outputPos[srcOffset + i] = result.length + pos[at + i];
+        }
+        at += len;
+      }
+      srcOffset += len;
+    }
+    result += output;
+    run = [];
+  };
+
+  for (const piece of pieces) {
+    if (piece.kind === 'braille') {
+      flush();
+      spread(srcOffset, piece.source.length, result.length, piece.braille.length);
+      result += piece.braille;
+      srcOffset += piece.source.length;
+    } else if (piece.source) {
+      run.push(piece);
+    }
   }
+  flush();
 
   return { result, outputPos };
 }
