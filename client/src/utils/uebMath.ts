@@ -137,6 +137,8 @@ export interface UebMathLinear {
   text: string;
   /** One liblouis typeform value per UTF-16 code unit of `text`. */
   typeform: number[];
+  /** `text` ends in a raw ⠼…⠌… fraction, so a letter a–j right after it needs ⠰. */
+  endsInRawNumeric: boolean;
 }
 
 /**
@@ -299,7 +301,7 @@ class Builder {
   text = '';
   typeform: number[] = [];
   /** A raw ⠼…⠌… numeric fraction was just written; liblouis cannot see that numeric mode is on. */
-  private rawNumeric = false;
+  rawNumeric = false;
 
   push(s: string, tf: number): void {
     if (!s) return;
@@ -565,7 +567,11 @@ export function mathNodeToUebLinear(math: MathNode): UebMathLinear {
   let end = b.text.length;
   while (start < end && b.text[start] === ' ') start++;
   while (end > start && b.text[end - 1] === ' ') end--;
-  return { text: b.text.slice(start, end), typeform: b.typeform.slice(start, end) };
+  return {
+    text: b.text.slice(start, end),
+    typeform: b.typeform.slice(start, end),
+    endsInRawNumeric: b.rawNumeric,
+  };
 }
 
 /**

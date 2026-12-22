@@ -279,10 +279,15 @@ import { flattenPrintTable, formatTableSpecToBrf } from '../utils/tableBraille';
 import { DEFAULT_TABLE } from '../utils/tableRegistry';
 import { documentChunkRegex, fenceBodyLines, mathOnlyRegex } from '../utils/blockFences';
 import { parseTypeformMarkup, serializeTypeformMarkup } from '../utils/typeformMarkup';
+import { parseParagraphIndentPrefix } from '../utils/paragraphIndent';
+import { translateTextWithPositionsAndFormFeeds } from '../utils/positionedTranslation';
 import {
-  encodeParagraphIndentBrfPrefix,
-  parseParagraphIndentPrefix,
-} from '../utils/paragraphIndent';
+  canEmbedMath,
+  embedNemeth,
+  embedUebMath,
+  joinDocumentPieces,
+  type DocumentPiece,
+} from '../utils/mathTextJoin';
 import { restoreUebOpenQuoteFromHis } from '../utils/uebBackTranslate';
 
 const DEFAULT_CELLS_PER_ROW = 40;
@@ -351,131 +356,29 @@ async function translateMath(latex: string, mathCode: MathCode, textTable: strin
   }
 }
 
-const SOFT_LINE_BREAK_CR = '\r';
-const LEGACY_SOFT_LINE_LS = '\u2028';
-
-// ─── Position-aware translation (for highlight mapping) ──────────────────────
-
-interface TextWithPositions {
-  output: string;
-  outputPos: number[];
-}
-
-/** Print line with no letters: Enter, spaces, or a leftover CR / soft break. */
-function isBlankSourceLine(line: string): boolean {
-  const { rest } = parseParagraphIndentPrefix(line);
-  for (const ch of rest) {
-    if (ch !== ' ' && ch !== '\t' && ch !== '\r' && ch !== '\u2028' && ch !== '\u00a0') {
-      return false;
+/**
+ * One math expression as a document piece: embedded in its line when the text
+ * table is UEB (see utils/mathTextJoin), otherwise already translated.
+ */
+async function mathPiece(
+  source: string,
+  latex: string,
+  mathCode: MathCode,
+  textTable: string,
+): Promise<DocumentPiece> {
+  if (mathCode === 'ueb' && canEmbedMath(textTable)) {
+    try {
+      const linear = mathmlToUebLinear(
+        katex.renderToString(latex, { output: 'mathml', throwOnError: false }),
+      );
+      if (linear?.text) return { kind: 'math', source, embed: embedUebMath(linear, textTable) };
+    } catch {
+      // Fall through: translateMath reports the error.
     }
   }
-  return true;
-}
-
-function translateLineWithTypeform(
-  line: string,
-  table: string,
-): { output: string; outputPos: number[] } {
-  const { indent, rest, markerLength } = parseParagraphIndentPrefix(line);
-  const forTranslate = rest
-    .replaceAll(SOFT_LINE_BREAK_CR, ' ')
-    .replaceAll(LEGACY_SOFT_LINE_LS, ' ');
-  if (!forTranslate) {
-    return { output: '', outputPos: new Array<number>(line.length).fill(-1) };
-  }
-
-  const parsed = parseTypeformMarkup(forTranslate);
-  const result = liblouis!.translate(table, parsed.plain, parsed.typeform);
-  const linePos = new Array<number>(line.length).fill(-1);
-  const prefix = indent ? encodeParagraphIndentBrfPrefix(indent) : '';
-
-  if (result && result.outputPos) {
-    const n = Math.min(parsed.plainToSrc.length, result.outputPos.length);
-    for (let i = 0; i < n; i++) {
-      const srcInRest = parsed.plainToSrc[i];
-      const src = srcInRest + markerLength;
-      if (src >= 0 && src < line.length) {
-        linePos[src] = result.outputPos[i] + prefix.length;
-      }
-    }
-    return { output: prefix + result.output, outputPos: linePos };
-  }
-
-  const translated =
-    liblouis!.translateString(table, parsed.plain, false, parsed.typeform) || '';
-  return { output: prefix + translated, outputPos: linePos };
-}
-
-function translateTextWithPositions(text: string, table: string): TextWithPositions {
-  if (!text) return { output: '', outputPos: [] };
-
-  const outputPos = new Array<number>(text.length).fill(-1);
-  const lines = text.split('\n');
-  const resultLines: string[] = [];
-  let srcOffset = 0;
-  let outOffset = 0;
-
-  for (let li = 0; li < lines.length; li++) {
-    const line = lines[li];
-
-    // A row of spaces, or a CR-only row from CRLF, is a blank line. Translating
-    // it to a single space lets literary 3-5 wrapping delete the row.
-    if (isBlankSourceLine(line)) {
-      resultLines.push('');
-    } else {
-      const { output, outputPos: linePos } = translateLineWithTypeform(line, table);
-      resultLines.push(output);
-      const len = Math.min(line.length, linePos.length);
-      for (let i = 0; i < len; i++) {
-        if (linePos[i] >= 0) {
-          outputPos[srcOffset + i] = linePos[i] + outOffset;
-        }
-      }
-      outOffset += output.length;
-    }
-
-    if (li < lines.length - 1) {
-      outputPos[srcOffset + line.length] = outOffset;
-      srcOffset += line.length + 1;
-      outOffset += 1;
-    } else {
-      srcOffset += line.length;
-    }
-  }
-
-  return { output: resultLines.join('\n'), outputPos };
-}
-
-function translateTextWithPositionsAndFormFeeds(text: string, table: string): TextWithPositions {
-  if (!text) return { output: '', outputPos: [] };
-  if (!text.includes('\f')) return translateTextWithPositions(text, table);
-
-  const outputPos = new Array<number>(text.length).fill(-1);
-  const parts = text.split('\f');
-  const resultParts: string[] = [];
-  let srcOffset = 0;
-  let outOffset = 0;
-
-  for (let pi = 0; pi < parts.length; pi++) {
-    const { output, outputPos: partPos } = translateTextWithPositions(parts[pi], table);
-    for (let i = 0; i < parts[pi].length; i++) {
-      if (partPos[i] >= 0) {
-        outputPos[srcOffset + i] = partPos[i] + outOffset;
-      }
-    }
-    resultParts.push(output);
-
-    if (pi < parts.length - 1) {
-      outputPos[srcOffset + parts[pi].length] = outOffset + output.length;
-      srcOffset += parts[pi].length + 1;
-      outOffset += output.length + 1;
-    } else {
-      srcOffset += parts[pi].length;
-      outOffset += output.length;
-    }
-  }
-
-  return { output: resultParts.join('\f'), outputPos };
+  const braille = await translateMath(latex, mathCode, textTable);
+  const embed = mathCode === 'nemeth' && canEmbedMath(textTable) ? embedNemeth(braille) : null;
+  return embed ? { kind: 'math', source, embed } : { kind: 'braille', source, braille };
 }
 
 function prefixPreformattedLines(body: string): string {
@@ -529,27 +432,18 @@ async function translateDocumentWithMathAndPositions(
 ): Promise<{ result: string; outputPos: number[] }> {
   if (!liblouis) return { result: '', outputPos: [] };
 
-  const outputPos = new Array<number>(text.length).fill(-1);
   const chunkRegex = documentChunkRegex();
-
-  let result = '';
+  // Prepare math and fences first; joinDocumentPieces then translates each line
+  // of text together with the math in it (see utils/mathTextJoin).
+  const pieces: DocumentPiece[] = [];
   let lastIndex = 0;
   let match;
 
   while ((match = chunkRegex.exec(text)) !== null) {
-    const textBefore = text.slice(lastIndex, match.index);
-    if (textBefore) {
-      const seg = translateTextWithPositionsAndFormFeeds(textBefore, textTable);
-      for (let i = 0; i < textBefore.length; i++) {
-        if (seg.outputPos[i] >= 0) {
-          outputPos[lastIndex + i] = seg.outputPos[i] + result.length;
-        }
-      }
-      result += seg.output;
+    if (match.index > lastIndex) {
+      pieces.push({ kind: 'text', source: text.slice(lastIndex, match.index) });
     }
-
-    const matchStart = match.index;
-    const matchLen = match[0].length;
+    const source = match[0];
 
     if (match[12] !== undefined) {
       // Jumbo / large-print block: translate the inner text to BRF format (ASCII braille),
@@ -570,10 +464,7 @@ async function translateDocumentWithMathAndPositions(
         }
       }
       const jumboContent = '\n' + translatedLines.map(l => '\u0002' + jumboSize + '\u0002' + l).join('\n') + '\n';
-      for (let i = 0; i < matchLen; i++) {
-        outputPos[matchStart + i] = result.length + Math.floor(i * jumboContent.length / matchLen);
-      }
-      result += jumboContent;
+      pieces.push({ kind: 'braille', source, braille: jumboContent });
     } else if (match[9] !== undefined) {
       const tableContent = await previewTableFence(
         match[10] ?? '',
@@ -581,47 +472,31 @@ async function translateDocumentWithMathAndPositions(
         textTable,
         cellsPerRow,
       );
-      for (let i = 0; i < matchLen; i++) {
-        outputPos[matchStart + i] = result.length + Math.floor(i * tableContent.length / matchLen);
-      }
-      result += tableContent;
+      pieces.push({ kind: 'braille', source, braille: tableContent });
     } else if (match[7] !== undefined) {
       const lines = fenceBodyLines(match[8]);
       const graphicContent = '\n' + lines.map(l => '\u0001' + l).join('\n') + '\n';
-      for (let i = 0; i < matchLen; i++) {
-        outputPos[matchStart + i] = result.length + Math.floor(i * graphicContent.length / matchLen);
-      }
-      result += graphicContent;
+      pieces.push({ kind: 'braille', source, braille: graphicContent });
     } else if (match[5] !== undefined) {
       const lines = fenceBodyLines(match[6]);
       const chartContent = '\n' + lines.map(l => '\u0001' + l).join('\n') + '\n';
-      for (let i = 0; i < matchLen; i++) {
-        outputPos[matchStart + i] = result.length + Math.floor(i * chartContent.length / matchLen);
-      }
-      result += chartContent;
+      pieces.push({ kind: 'braille', source, braille: chartContent });
     } else {
       const latex = match[2] !== undefined ? match[2] : match[4];
-      const mathResult = await translateMath(latex, mathCode, textTable);
-      for (let i = 0; i < matchLen; i++) {
-        outputPos[matchStart + i] = result.length + Math.floor(i * mathResult.length / matchLen);
-      }
-      result += mathResult;
+      pieces.push(await mathPiece(source, latex, mathCode, textTable));
     }
 
     lastIndex = chunkRegex.lastIndex;
   }
 
-  const remainingText = text.slice(lastIndex);
-  if (remainingText) {
-    const seg = translateTextWithPositionsAndFormFeeds(remainingText, textTable);
-    for (let i = 0; i < remainingText.length; i++) {
-      if (seg.outputPos[i] >= 0) {
-        outputPos[lastIndex + i] = seg.outputPos[i] + result.length;
-      }
-    }
-    result += seg.output;
+  if (lastIndex < text.length) {
+    pieces.push({ kind: 'text', source: text.slice(lastIndex) });
   }
 
+  const lou = liblouis;
+  const { result, outputPos } = joinDocumentPieces(pieces, (segment, math) =>
+    translateTextWithPositionsAndFormFeeds(lou, segment, textTable, math),
+  );
   return { result: unicodeBrailleToAscii(result), outputPos };
 }
 
