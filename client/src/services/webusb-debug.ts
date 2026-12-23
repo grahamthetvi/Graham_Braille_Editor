@@ -5,7 +5,7 @@
  * - URL `?usbDebug=1`
  * - localStorage `graham.usbDebug=1`
  * - Ctrl+Shift+Alt+U (toggles)
- * - Print bar Debug button when WebUSB is active
+ * - "Advanced USB tools" in the Print bar's Report a problem dialog
  */
 
 import {

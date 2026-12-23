@@ -980,7 +980,36 @@
       "invalidRange": "Invalid custom page range or no pages match.",
       "unknown": "Unknown error",
       "usbNotSelected": "No embosser was chosen. If yours is not in the list, check that it is turned on and plugged into this computer.",
-    "usbAccessDenied": "USB Access Denied: ChromeOS claimed the ViewPlus Max as a system printer. Probe and Forget cannot steal the USB port back. Keep this tab open, unplug the Max, remove it under Settings → Print → Printers while it is unplugged, then plug it back in so Graham can grab and hold the port. After it works, do not unplug and do not close this tab."
+      "usbAccessDenied": "The Chromebook is holding on to this embosser. Keep this page open and unplug the embosser. If it is listed under Settings → Print → Printers, remove it. Then plug it back in and print again. Once it works, leave it plugged in and keep this page open."
+    },
+    "report": {
+      "button": "Report a problem",
+      "title": "Report an embosser problem",
+      "close": "Close",
+      "intro": "Fill in what you can, then email the report to us. It helps us get your embosser working.",
+      "untested": "We have not tested {{name}} yet. Check your braille carefully, and send us a report so we can support it.",
+      "thisEmbosser": "this embosser",
+      "lastError": "Last error: {{error}}",
+      "failedPrompt": "Printing did not work. Send us a report and we will look into it.",
+      "sendReport": "Send a report",
+      "dontShow": "Don't show again",
+      "modelLabel": "Embosser make and model",
+      "paperLabel": "Paper size",
+      "noteLabel": "What happened?",
+      "noteHint": "For example: nothing came out, lines were cut off, or the braille was wrong. If it worked, tell us how many cells and lines fit on the page.",
+      "sendHeading": "Send the report",
+      "sendHint": "Choose your email below. The report is already in the message, addressed to {{email}}. Check it, then press Send.",
+      "gmail": "Open Gmail",
+      "otherEmail": "Use another email app",
+      "copy": "Copy report",
+      "download": "Download report",
+      "pasteHere": "Please paste the report here (press Ctrl+V), then send.",
+      "copied": "Report copied. If the message is empty, paste the report into it.",
+      "copyFailed": "The report could not be copied. Use Download report instead.",
+      "downloaded": "Report downloaded. Attach the file to an email to {{email}}.",
+      "privacy": "The report has your answers and details about your embosser, page layout and browser. It does not include your document. Nothing is sent until you send the email.",
+      "details": "See what is in the report",
+      "advanced": "Advanced USB tools"
     },
     "layoutFittedNotice": "Page layout set to {{cells}} cells by {{lines}} lines to fit this embosser. Your earlier layout comes back if you choose an embosser with more room.",
     "lineTooLongWarning": "The longest line needs {{cells}} cells, but this embosser fits {{max}}. Set cells per row to {{max}} or less in Layout, or reduce the left padding.",
@@ -1008,7 +1037,6 @@
       },
       "debug": {
         "title": "Open Bridge Debug Dashboard",
-        "usbTitle": "Open website WebUSB debug (ChromeOS, no Bridge)",
         "label": "Debug"
       },
       "settings": {
@@ -1037,7 +1065,6 @@
       "bridgeSettings": "Bridge Settings",
       "bridgeSettingsTitle": "Open Bridge Settings (Share / Connect to a shared Bridge)",
       "debugDashboard": "Debug Dashboard",
-      "usbDebugDashboard": "USB Debug",
       "sentSuccess": "Sent to embosser successfully.",
       "errorPrefix": "Error: {{error}}"
     }

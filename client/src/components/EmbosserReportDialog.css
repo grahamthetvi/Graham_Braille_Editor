@@ -1,0 +1,91 @@
+.embosser-report .welcome-body p,
+.embosser-report .welcome-body h3 {
+  margin: 0 0 0.5rem;
+}
+
+.embosser-report .welcome-body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.embosser-report__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.embosser-report__fields label {
+  font-weight: 600;
+}
+
+.embosser-report__fields input,
+.embosser-report__fields textarea {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  margin-bottom: 0.6rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--text-secondary);
+  border-radius: 4px;
+}
+
+.embosser-report__fields textarea {
+  resize: vertical;
+}
+
+.embosser-report__fields input:focus-visible,
+.embosser-report__fields textarea:focus-visible,
+.embosser-report pre:focus-visible,
+.embosser-report summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.embosser-report__hint {
+  color: var(--text-primary);
+}
+
+.embosser-report__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.embosser-report .toolbar-btn {
+  font-size: 1rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.embosser-report__status {
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.embosser-report pre {
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.embosser-report__advanced {
+  margin-top: 0.75rem;
+}
+
+.embosser-report-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex-basis: 100%;
+  margin-top: 0.35rem;
+}
+
+.embosser-report-notice p {
+  margin: 0;
+}

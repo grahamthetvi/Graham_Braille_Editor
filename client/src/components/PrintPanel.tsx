@@ -1,10 +1,12 @@
-import { useState, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { printBrf, getPrinters, BRIDGE_DEBUG_URL, BRIDGE_SETTINGS_URL, type PrintTarget } from '../services/bridge-client';
 import { connectUsbEmbosser, printBrfWebUSB, WebUsbPrintError, USB_SESSION_EVENT, USB_ATTEMPT_EVENT, getUsbSessionSnapshot } from '../services/webusb-client';
 import { webUsbDebug } from '../services/webusb-debug';
 import { EmbosserFactory, EMBOSSER_LIST } from '../services/embossers/EmbosserFactory';
 import { buildPrintJob, detectUsbDriverId, layoutForDriver, leftPadForDetectedDriver, widestLineCells } from '../services/embossers/printJob';
+import { dismissUntestedNotice, isUntestedNoticeDismissed, type ReportReason } from '../services/embosserReport';
+import { EmbosserReportDialog, type EmbosserReportContext } from './EmbosserReportDialog';
 import { isMac, isWindows } from '../utils/os';
 
 /** Maps known embosser driver ids to their `print.drivers.*` translation keys. */
@@ -70,7 +72,6 @@ export function PrintPanel({
 
   function printErrorMessage(err: unknown): string {
     if (err instanceof WebUsbPrintError && err.kind === 'access-denied') {
-      webUsbDebug.setEnabled(true);
       return t('print.errors.usbAccessDenied');
     }
     if (err instanceof WebUsbPrintError && err.kind === 'not-selected') return t('print.errors.usbNotSelected');
@@ -96,10 +97,20 @@ export function PrintPanel({
     latestRef.current = { brf, brfBusy, cellsPerRow, linesPerPage, viewPlusLeftPadCells, viewPlusPaddingApplies };
   });
   const [usbHeld, setUsbHeld] = useState(() => getUsbSessionSnapshot().opened);
+  const [usbDevice, setUsbDevice] = useState(() => getUsbSessionSnapshot().device);
+  /** True after a print failed for a reason worth reporting (not a closed device picker). */
+  const [printFailed, setPrintFailed] = useState(false);
+  const [untestedDismissed, setUntestedDismissed] = useState(false);
+  const [reportContext, setReportContext] = useState<EmbosserReportContext | null>(null);
+  const closeReport = useCallback(() => setReportContext(null), []);
 
   useEffect(() => {
     if (!useWebUSB) return;
-    const sync = () => setUsbHeld(getUsbSessionSnapshot().opened);
+    const sync = () => {
+      const session = getUsbSessionSnapshot();
+      setUsbHeld(session.opened);
+      setUsbDevice(session.device);
+    };
     sync();
     window.addEventListener(USB_SESSION_EVENT, sync);
     window.addEventListener(USB_ATTEMPT_EVENT, sync);
@@ -245,6 +256,68 @@ export function PrintPanel({
     [brf, maxCells, viewPlusPaddingApplies, viewPlusLeftPadCells],
   );
 
+  function openReport(reason: ReportReason) {
+    setReportContext({
+      reason,
+      connection: useWebUSB ? 'webusb' : 'bridge',
+      driverId: selectedDriverId,
+      printerName: useWebUSB ? undefined : availablePrinters.find(p => p.id === printerName)?.name ?? printerName,
+      error: printFailed ? errorMsg : undefined,
+      layout: { cellsPerRow, linesPerPage, leftPadCells: viewPlusLeftPadCells, paddingApplies: viewPlusPaddingApplies },
+      device: useWebUSB ? usbDevice : null,
+    });
+  }
+
+  const showUntested = Boolean(useWebUSB && usbDevice && !untestedDismissed
+    && detectUsbDriverId(usbDevice) === null && !isUntestedNoticeDismissed(usbDevice));
+
+  const reportButton = (
+    <button
+      type="button"
+      className="toolbar-btn"
+      aria-haspopup="dialog"
+      onClick={() => openReport(printFailed ? 'print-failed' : showUntested ? 'untested-embosser' : 'user')}
+      style={compact ? { marginLeft: '0.4rem', border: '1px solid #cbd5e1' } : undefined}
+    >
+      {t('print.report.button')}
+    </button>
+  );
+
+  /** Offers a report right where the problem shows up: after a failed print, or with a new embosser. */
+  const renderReportNotice = () => (
+    <>
+      {printFailed && status === 'error' ? (
+        <div className="embosser-report-notice">
+          <p>{t('print.report.failedPrompt')}</p>
+          <button type="button" className="toolbar-btn" aria-haspopup="dialog" onClick={() => openReport('print-failed')}>
+            {t('print.report.sendReport')}
+          </button>
+        </div>
+      ) : showUntested && usbDevice ? (
+        <div className="embosser-report-notice">
+          <p role="status">{t('print.report.untested', { name: usbDevice.productName ?? t('print.report.thisEmbosser') })}</p>
+          <button type="button" className="toolbar-btn" aria-haspopup="dialog" onClick={() => openReport('untested-embosser')}>
+            {t('print.report.sendReport')}
+          </button>
+          <button
+            type="button"
+            className="toolbar-btn"
+            onClick={() => { dismissUntestedNotice(usbDevice); setUntestedDismissed(true); }}
+          >
+            {t('print.report.dontShow')}
+          </button>
+        </div>
+      ) : null}
+      {reportContext && (
+        <EmbosserReportDialog
+          context={reportContext}
+          onClose={closeReport}
+          onOpenAdvanced={useWebUSB ? () => { closeReport(); webUsbDebug.setEnabled(true); } : undefined}
+        />
+      )}
+    </>
+  );
+
   const renderLayoutNotes = () => {
     if (maxCells === undefined) return null;
     if (widestLine <= maxCells) {
@@ -273,6 +346,7 @@ export function PrintPanel({
     }
     setStatus('printing');
     setErrorMsg('');
+    setPrintFailed(false);
     try {
       if (!(await connectAndFitPage())) {
         setStatus('idle');
@@ -297,12 +371,14 @@ export function PrintPanel({
     } catch (err) {
       setStatus('error');
       setErrorMsg(printErrorMessage(err));
+      setPrintFailed(!(err instanceof WebUsbPrintError && (err.kind === 'not-selected' || err.kind === 'unsupported')));
     }
   }
 
   async function handlePrintBoundaryTest() {
     setStatus('printing');
     setErrorMsg('');
+    setPrintFailed(false);
     try {
       await connectAndFitPage();
       await sendJob(generateBoundaryTestBrf(latestRef.current.cellsPerRow, latestRef.current.linesPerPage));
@@ -311,6 +387,7 @@ export function PrintPanel({
     } catch (err) {
       setStatus('error');
       setErrorMsg(printErrorMessage(err));
+      setPrintFailed(!(err instanceof WebUsbPrintError && (err.kind === 'not-selected' || err.kind === 'unsupported')));
     }
   }
 
@@ -418,16 +495,7 @@ export function PrintPanel({
         >
           {t('print.compact.boundaryTest.label')}
         </button>
-        {useWebUSB && (
-          <button
-            className="toolbar-btn"
-            onClick={() => webUsbDebug.setEnabled(true)}
-            title={t('print.compact.debug.usbTitle')}
-            style={{ marginLeft: '0.4rem', border: '1px solid #cbd5e1' }}
-          >
-            {t('print.compact.debug.label')}
-          </button>
-        )}
+        {reportButton}
         {bridgeConnected && !useWebUSB && (
           <>
             <button
@@ -456,6 +524,7 @@ export function PrintPanel({
         {(status === 'error' || (errorMsg && status === 'idle')) && (
           <span className="print-status-err" role="alert">{errorMsg}</span>
         )}
+        {renderReportNotice()}
       </div>
     );
   }
@@ -565,15 +634,7 @@ export function PrintPanel({
           {t('print.full.printBoundaryTest')}
         </button>
         
-        {useWebUSB && (
-          <button
-            onClick={() => webUsbDebug.setEnabled(true)}
-            title={t('print.compact.debug.usbTitle')}
-            style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' }}
-          >
-            {t('print.full.usbDebugDashboard')}
-          </button>
-        )}
+        {reportButton}
         {bridgeConnected && !useWebUSB && (
           <>
             <button
@@ -602,6 +663,7 @@ export function PrintPanel({
       {errorMsg && status === 'idle' && (
         <p className="status-err" role="alert">{errorMsg}</p>
       )}
+      {renderReportNotice()}
     </div>
   );
 }

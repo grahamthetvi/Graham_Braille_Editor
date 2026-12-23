@@ -871,7 +871,36 @@
       "invalidRange": "Ungültiger benutzerdefinierter Seitenbereich oder keine passenden Seiten.",
       "unknown": "Unbekannter Fehler",
       "usbNotSelected": "Es wurde kein Brailledrucker ausgewählt. Wenn Ihrer nicht in der Liste steht, prüfen Sie, ob er eingeschaltet und an diesen Computer angeschlossen ist.",
-    "usbAccessDenied": "USB-Zugriff verweigert: ChromeOS hat die ViewPlus Max als Systemdrucker belegt. „Prüfen“ und „Vergessen“ können den USB-Anschluss nicht zurückholen. Lassen Sie diesen Tab geöffnet, ziehen Sie die Max ab, entfernen Sie sie im abgesteckten Zustand unter Einstellungen → Drucken → Drucker und schließen Sie sie wieder an, damit Graham den Anschluss übernehmen und halten kann. Wenn es funktioniert, nicht abstecken und diesen Tab nicht schließen."
+      "usbAccessDenied": "Das Chromebook gibt diesen Brailledrucker nicht frei. Lassen Sie diese Seite geöffnet und trennen Sie den Brailledrucker. Falls er unter Einstellungen → Drucken → Drucker aufgeführt ist, entfernen Sie ihn. Schließen Sie ihn wieder an und drucken Sie erneut. Wenn es funktioniert, lassen Sie ihn angeschlossen und diese Seite geöffnet."
+    },
+    "report": {
+      "button": "Problem melden",
+      "title": "Problem mit dem Brailledrucker melden",
+      "close": "Schließen",
+      "intro": "Füllen Sie aus, was Sie können, und senden Sie uns den Bericht per E-Mail. So können wir Ihren Brailledrucker zum Laufen bringen.",
+      "untested": "{{name}} haben wir noch nicht getestet. Prüfen Sie die Brailleschrift genau und senden Sie uns einen Bericht, damit wir das Gerät unterstützen können.",
+      "thisEmbosser": "Diesen Brailledrucker",
+      "lastError": "Letzter Fehler: {{error}}",
+      "failedPrompt": "Das Drucken hat nicht funktioniert. Senden Sie uns einen Bericht, dann sehen wir es uns an.",
+      "sendReport": "Bericht senden",
+      "dontShow": "Nicht mehr anzeigen",
+      "modelLabel": "Marke und Modell des Brailledruckers",
+      "paperLabel": "Papierformat",
+      "noteLabel": "Was ist passiert?",
+      "noteHint": "Zum Beispiel: Es kam nichts heraus, Zeilen waren abgeschnitten oder die Brailleschrift war falsch. Wenn es funktioniert hat, schreiben Sie uns, wie viele Zellen und Zeilen auf die Seite passen.",
+      "sendHeading": "Bericht senden",
+      "sendHint": "Wählen Sie Ihr E-Mail-Programm. Der Bericht steht schon in der Nachricht an {{email}}. Prüfen Sie ihn und klicken Sie auf Senden.",
+      "gmail": "Gmail öffnen",
+      "otherEmail": "Anderes E-Mail-Programm verwenden",
+      "copy": "Bericht kopieren",
+      "download": "Bericht herunterladen",
+      "pasteHere": "Fügen Sie den Bericht hier ein (Strg+V) und senden Sie die Nachricht.",
+      "copied": "Bericht kopiert. Falls die Nachricht leer ist, fügen Sie ihn dort ein.",
+      "copyFailed": "Der Bericht konnte nicht kopiert werden. Verwenden Sie „Bericht herunterladen“.",
+      "downloaded": "Bericht heruntergeladen. Hängen Sie die Datei an eine E-Mail an {{email}} an.",
+      "privacy": "Der Bericht enthält Ihre Antworten und Angaben zu Brailledrucker, Seitenlayout und Browser. Ihr Dokument ist nicht enthalten. Es wird nichts gesendet, bis Sie die E-Mail abschicken.",
+      "details": "Inhalt des Berichts ansehen",
+      "advanced": "Erweiterte USB-Werkzeuge"
     },
     "layoutFittedNotice": "Das Seitenlayout wurde für diesen Brailledrucker auf {{cells}} Zellen mal {{lines}} Zeilen eingestellt. Ihr vorheriges Layout kommt zurück, wenn Sie einen Brailledrucker mit mehr Platz wählen.",
     "lineTooLongWarning": "Die längste Zeile braucht {{cells}} Zellen, auf diesen Brailledrucker passen aber nur {{max}}. Stellen Sie im Layout höchstens {{max}} Zellen pro Zeile ein oder verringern Sie den linken Randabstand.",
@@ -899,8 +928,7 @@
       },
       "debug": {
         "title": "Bridge-Debug-Dashboard öffnen",
-        "label": "Debug",
-        "usbTitle": "WebUSB-Debug der Website öffnen (ChromeOS, ohne Bridge)"
+        "label": "Debug"
       },
       "settings": {
         "title": "Bridge-Einstellungen öffnen (Freigabe / Verbinden)",
@@ -929,8 +957,7 @@
       "bridgeSettingsTitle": "Bridge-Einstellungen öffnen (Freigabe / Verbinden)",
       "sentSuccess": "Erfolgreich an den Brailledrucker gesendet.",
       "errorPrefix": "Fehler: {{error}}",
-      "sharedHint": "Geteilte Brailledrucker erscheinen nach dem Koppeln in den Bridge-Einstellungen — Schaltfläche Einstellungen unten oder Tray-Symbol.",
-      "usbDebugDashboard": "USB-Debug"
+      "sharedHint": "Geteilte Brailledrucker erscheinen nach dem Koppeln in den Bridge-Einstellungen — Schaltfläche Einstellungen unten oder Tray-Symbol."
     }
   },
   "statusBar": {
