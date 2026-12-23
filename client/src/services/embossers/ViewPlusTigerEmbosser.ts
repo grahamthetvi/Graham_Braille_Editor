@@ -3,8 +3,9 @@ import type { Embosser, EmbossingAttributeSet, Rectangle } from './Embosser';
 /**
  * ViewPlus Tiger raster driver (Max / Cub family), EXPERIMENTAL.
  *
- * ViewPlus embossers do not take plain BRF text the way Index or Enabling
- * Technologies embossers do. Tiger Software Suite, Duxbury and BrailleBlaster
+ * The EmBraille does take plain BRF text (tested on an EmBraille 25SN over USB,
+ * December 2026), so it uses ViewPlusEmbosser. The same test gave a blank page
+ * for this raster format, so do not use it for the EmBraille. Tiger Software Suite, Duxbury and BrailleBlaster
  * all go through the ViewPlus Windows driver, which turns each page into a
  * dot raster. This class writes that raster ourselves, so the editor can send
  * a job over WebUSB (ChromeOS) or a raw print queue (Linux / Bridge) with the

@@ -1,9 +1,10 @@
-import { useState, useEffect, type ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { printBrf, getPrinters, BRIDGE_DEBUG_URL, BRIDGE_SETTINGS_URL, type PrintTarget } from '../services/bridge-client';
 import { printBrfWebUSB, WebUsbPrintError, USB_SESSION_EVENT, USB_ATTEMPT_EVENT, getUsbSessionSnapshot } from '../services/webusb-client';
 import { webUsbDebug } from '../services/webusb-debug';
 import { EmbosserFactory, EMBOSSER_LIST } from '../services/embossers/EmbosserFactory';
+import { buildPrintJob, detectUsbDriverId, leftPadForDetectedDriver, widestLineCells } from '../services/embossers/printJob';
 import { isMac, isWindows } from '../utils/os';
 
 /** Maps known embosser driver ids to their `print.drivers.*` translation keys. */
@@ -74,6 +75,8 @@ export function PrintPanel({
   const [isLoadingPrinters, setIsLoadingPrinters] = useState(false);
   const [printRange, setPrintRange] = useState<'all' | 'custom'>('all');
   const [customRange, setCustomRange] = useState('');
+  /** True once the user picks a driver, so USB detection never overrides their choice. */
+  const driverChosenRef = useRef(false);
   const [usbHeld, setUsbHeld] = useState(() => getUsbSessionSnapshot().opened);
 
   useEffect(() => {
@@ -162,6 +165,51 @@ export function PrintPanel({
     }
   }
 
+  // Over WebUSB there is no printer list to pick from, so choose the driver from the device itself.
+  useEffect(() => {
+    if (!useWebUSB || !usbHeld || driverChosenRef.current) return;
+    const detected = detectUsbDriverId(getUsbSessionSnapshot().device);
+    if (!detected || detected === selectedDriverId) return;
+    setSelectedDriverId(detected);
+    const pad = leftPadForDetectedDriver(detected, viewPlusLeftPadCells);
+    if (pad !== viewPlusLeftPadCells) onViewPlusLeftPadCellsChange?.(pad);
+  }, [useWebUSB, usbHeld, selectedDriverId, viewPlusLeftPadCells, onViewPlusLeftPadCellsChange]);
+
+  async function sendJob(jobBrf: string): Promise<void> {
+    const paddingApplies = viewPlusPaddingApplies;
+    if (!useWebUSB) {
+      await printBrf(
+        printerName.trim(),
+        buildPrintJob(jobBrf, selectedDriverId, { paddingApplies, leftPadCells: viewPlusLeftPadCells }),
+      );
+      return;
+    }
+    await printBrfWebUSB((device) => {
+      const detected = driverChosenRef.current ? null : detectUsbDriverId(device);
+      return buildPrintJob(jobBrf, detected ?? selectedDriverId, {
+        paddingApplies,
+        leftPadCells: detected ? leftPadForDetectedDriver(detected, viewPlusLeftPadCells) : viewPlusLeftPadCells,
+      });
+    });
+  }
+
+  const maxCells = EMBOSSER_LIST.find(e => e.id === selectedDriverId)?.maxCellsPerLine;
+  const widestLine = useMemo(
+    () => maxCells === undefined
+      ? 0
+      : widestLineCells(brf, { paddingApplies: viewPlusPaddingApplies, leftPadCells: viewPlusLeftPadCells }),
+    [brf, maxCells, viewPlusPaddingApplies, viewPlusLeftPadCells],
+  );
+
+  const renderLineTooLongWarning = () => {
+    if (maxCells === undefined || widestLine <= maxCells) return null;
+    return (
+      <p className="status-err" role="status" style={compact ? { flexBasis: '100%', marginTop: '0.35rem' } : undefined}>
+        {t('print.lineTooLongWarning', { cells: widestLine, max: maxCells })}
+      </p>
+    );
+  };
+
   async function handlePrint() {
     if (!useWebUSB && !printerName.trim()) {
       setErrorMsg(t('print.errors.enterPrinterName'));
@@ -187,27 +235,7 @@ export function PrintPanel({
         activeBrf = selectedPageNums.map(n => allPages[n - 1]).join('\f');
       }
 
-      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0 && selectedDriverId !== 'viewplus-tiger') {
-        if (viewPlusLeftPadCells > 0) {
-          const pad = ' '.repeat(viewPlusLeftPadCells);
-          activeBrf = activeBrf.split(/\r?\n/).map(line => pad + line).join('\n');
-        } else {
-          const trimCount = Math.abs(viewPlusLeftPadCells);
-          activeBrf = activeBrf.split(/\r?\n/).map(line => line.slice(trimCount)).join('\n');
-        }
-      }
-
-      const embosser = EmbosserFactory.getEmbosser(selectedDriverId);
-      const bytes = embosser.generateBytes(activeBrf, {
-        copies: 1,
-        viewPlusLeftPadCells: viewPlusPaddingApplies ? viewPlusLeftPadCells : undefined,
-      });
-
-      if (useWebUSB) {
-        await printBrfWebUSB(bytes);
-      } else {
-        await printBrf(printerName.trim(), bytes);
-      }
+      await sendJob(activeBrf);
       setStatus('success');
       onExport?.();
     } catch (err) {
@@ -224,29 +252,7 @@ export function PrintPanel({
     setStatus('printing');
     setErrorMsg('');
     try {
-      let activeBrf = testBrf;
-
-      if (viewPlusPaddingApplies && viewPlusLeftPadCells !== 0 && selectedDriverId !== 'viewplus-tiger') {
-        if (viewPlusLeftPadCells > 0) {
-          const pad = ' '.repeat(viewPlusLeftPadCells);
-          activeBrf = activeBrf.split(/\r?\n/).map(line => pad + line).join('\n');
-        } else {
-          const trimCount = Math.abs(viewPlusLeftPadCells);
-          activeBrf = activeBrf.split(/\r?\n/).map(line => line.slice(trimCount)).join('\n');
-        }
-      }
-
-      const embosser = EmbosserFactory.getEmbosser(selectedDriverId);
-      const bytes = embosser.generateBytes(activeBrf, {
-        copies: 1,
-        viewPlusLeftPadCells: viewPlusPaddingApplies ? viewPlusLeftPadCells : undefined,
-      });
-
-      if (useWebUSB) {
-        await printBrfWebUSB(bytes);
-      } else {
-        await printBrf(printerName.trim(), bytes);
-      }
+      await sendJob(testBrf);
       setStatus('success');
       onExport?.();
     } catch (err) {
@@ -317,7 +323,7 @@ export function PrintPanel({
           className="printer-input"
           aria-label={t('print.compact.driverAriaLabel')}
           value={selectedDriverId}
-          onChange={(e: ChangeEvent<HTMLSelectElement>) => handleDriverSelect(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => { driverChosenRef.current = true; handleDriverSelect(e.target.value); }}
           style={{ width: '130px', marginLeft: '0.4rem' }}
         >
           {EMBOSSER_LIST.map(e => <option key={e.id} value={e.id}>{embosserDisplayName(e.id, e.name)}</option>)}
@@ -389,6 +395,7 @@ export function PrintPanel({
             </button>
           </>
         )}
+        {renderLineTooLongWarning()}
         {renderViewPlusNotice()}
         {status === 'success' && (
           <span className="print-status-ok" aria-live="polite">{t('print.compact.sent')}</span>
@@ -445,11 +452,12 @@ export function PrintPanel({
         <select
           id="embosser-driver"
           value={selectedDriverId}
-          onChange={(e: ChangeEvent<HTMLSelectElement>) => handleDriverSelect(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => { driverChosenRef.current = true; handleDriverSelect(e.target.value); }}
           style={{ padding: '0.4rem' }}
         >
           {EMBOSSER_LIST.map(e => <option key={e.id} value={e.id}>{embosserDisplayName(e.id, e.name)}</option>)}
         </select>
+        {renderLineTooLongWarning()}
         {renderViewPlusNotice()}
       </div>
 

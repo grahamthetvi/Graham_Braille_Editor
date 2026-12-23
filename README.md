@@ -176,6 +176,7 @@ The Graham Braille Editor natively supports generating hardware-specific command
 
 *(Note regarding ViewPlus embossers: ViewPlus relies heavily on proprietary graphical drivers.*
 *- If using ChromeOS or Linux, ViewPlus generic text support is **experimental** and may not work.*
+*- The **EmBraille** accepts plain braille text over USB (tested on Linux). On ChromeOS the editor picks its driver automatically; keep lines to 34 cells or fewer.*
 ## 🎨 Editor Features & Tools
 
 Beyond standard text translation, the Graham Braille Editor provides advanced layout and multi-sensory learning utilities:

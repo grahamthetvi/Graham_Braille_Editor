@@ -10,6 +10,8 @@ export interface EmbosserDefinition {
     id: string;
     name: string;
     creator: () => Embosser;
+    /** Longest line the embosser can fit, when known. Used to warn before printing. */
+    maxCellsPerLine?: number;
 }
 
 export const EMBOSSER_LIST: EmbosserDefinition[] = [
@@ -46,7 +48,8 @@ export const EMBOSSER_LIST: EmbosserDefinition[] = [
     {
         id: 'viewplus-embraille',
         name: 'ViewPlus EmBraille',
-        creator: () => new ViewPlusEmbosser('viewplus-embraille', 'EmBraille', 0)
+        creator: () => new ViewPlusEmbosser('viewplus-embraille', 'EmBraille', 0),
+        maxCellsPerLine: 34
     },
     {
         id: 'viewplus',

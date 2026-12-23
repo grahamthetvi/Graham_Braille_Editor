@@ -15,7 +15,8 @@ export const VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS = 16;
 
 export type ViewPlusModelPreset = keyof typeof VIEW_PLUS_LEFT_PAD_PRESETS;
 
-function padBrfLinesLeft(brf: string, cells: number): string {
+/** Adds blank cells to the start of every line, or trims that many when negative. */
+export function padBrfLinesLeft(brf: string, cells: number): string {
     if (cells === 0) return brf;
     const lines = brf.split(/\r?\n/);
     if (cells > 0) {

@@ -100,7 +100,7 @@ import {
   isBbzFile,
 } from './utils/bbzImport';
 import { startUsbHolder } from './services/webusb-client';
-import { VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS, VIEW_PLUS_LEFT_PAD_PRESETS } from './services/embossers/ViewPlusEmbosser';
+import { VIEW_PLUS_LEFT_PAD_PRESETS } from './services/embossers/ViewPlusEmbosser';
 import { defaultBanaBrailleDimensionsMm } from './utils/banaBrailleDimensions';
 import type { BuildBrailleStlOptions } from './utils/brailleStl';
 import './App.css';
@@ -222,7 +222,8 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
   linesPerPage: 25,
   showPageNumbers: false,
   paperFormat: 'wide',
-  viewPlusLeftPadCells: VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS,
+  // Choosing a ViewPlus driver sets that model's padding; other embossers need none.
+  viewPlusLeftPadCells: VIEW_PLUS_LEFT_PAD_PRESETS.none,
   paragraphFirstLineStartCell: 1,
   paragraphRunoverStartCell: 1,
 };
@@ -470,7 +471,7 @@ export default function App() {
         merged.paperFormat = inferPaperFormat(merged.cellsPerRow, merged.linesPerPage);
       }
       if (typeof merged.viewPlusLeftPadCells !== 'number' || Number.isNaN(merged.viewPlusLeftPadCells)) {
-        merged.viewPlusLeftPadCells = VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS;
+        merged.viewPlusLeftPadCells = DEFAULT_PAGE_SETTINGS.viewPlusLeftPadCells;
       }
       if (typeof merged.paragraphFirstLineStartCell !== 'number' || Number.isNaN(merged.paragraphFirstLineStartCell)) {
         merged.paragraphFirstLineStartCell = DEFAULT_PAGE_SETTINGS.paragraphFirstLineStartCell;

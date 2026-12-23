@@ -651,7 +651,13 @@ export async function releaseUsbSession(): Promise<void> {
     notifyUsbSession();
 }
 
-export async function printBrfWebUSB(data: Uint8Array): Promise<void> {
+/**
+ * Sends a job to the embosser. Pass a function to build the bytes after the device is known,
+ * so the first print (when the user is still picking a device) can use the right driver.
+ */
+export async function printBrfWebUSB(
+    job: Uint8Array | ((device: UsbDeviceSummary) => Uint8Array),
+): Promise<void> {
     const attempt: UsbAttemptLog = {
         at: new Date().toISOString(),
         kind: 'print',
@@ -676,6 +682,7 @@ export async function printBrfWebUSB(data: Uint8Array): Promise<void> {
         if (!session.target) {
             throw new WebUsbPrintError('no-endpoint', 'No bulk output endpoint found on this device.');
         }
+        const data = typeof job === 'function' ? job(attempt.device) : job;
         const result = await session.device.transferOut(session.target.endpointNumber, data);
         if (result.status !== 'ok') {
             pushStep(attempt.steps, 'transferOut', false, result.status);

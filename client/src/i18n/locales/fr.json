@@ -872,6 +872,7 @@
       "unknown": "Erreur inconnue",
       "usbAccessDenied": "Accès USB refusé : ChromeOS a réservé la ViewPlus Max comme imprimante système. Sonder et Oublier ne peuvent pas récupérer le port USB. Gardez cet onglet ouvert, débranchez la Max, supprimez-la dans Paramètres → Impression → Imprimantes pendant qu'elle est débranchée, puis rebranchez-la pour que Graham puisse prendre et garder le port. Une fois que cela fonctionne, ne la débranchez pas et ne fermez pas cet onglet."
     },
+    "lineTooLongWarning": "La ligne la plus longue demande {{cells}} cellules, mais cette embosseuse n'en accepte que {{max}}. Dans Mise en page, réglez les cellules par ligne sur {{max}} ou moins, ou réduisez le remplissage gauche.",
     "viewPlusNotice": {
       "body": "L'alimentation feuille à feuille et les marges du pilote varient selon le modèle. Si vous ajustez la mise en page pour votre papier et souhaitez partager ce qui fonctionne, envoyez un e-mail à grahamthetvi@icloud.com.",
       "driver": "Utilisez le pilote d'imprimante ViewPlus officiel pour votre embosseuse."

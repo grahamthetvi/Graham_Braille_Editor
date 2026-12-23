@@ -872,6 +872,7 @@
       "unknown": "未知错误",
       "usbAccessDenied": "USB 访问被拒绝：ChromeOS 已将 ViewPlus Max 占用为系统打印机。“探测”和“忘记”无法夺回 USB 端口。请保持此标签页打开，拔下 Max，在拔下状态下到“设置 → 打印 → 打印机”中将其移除，然后重新插上，让 Graham 获取并保持该端口。成功后，请不要拔下设备，也不要关闭此标签页。"
     },
+    "lineTooLongWarning": "最长的一行需要 {{cells}} 个单元格，但此点显机每行只能容纳 {{max}} 个。请在布局中将每行单元格数设为 {{max}} 或更少，或减少左侧留白。",
     "viewPlusNotice": {
       "body": "单张进纸和驱动程序边距因型号而异。如果您为您的纸张调整了布局并想分享有效的设置，请发送电子邮件至 grahamthetvi@icloud.com。",
       "driver": "请为您的点显机使用官方 ViewPlus 打印机驱动程序。"
