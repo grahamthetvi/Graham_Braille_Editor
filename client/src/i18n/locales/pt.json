@@ -871,7 +871,36 @@
       "invalidRange": "Intervalo de páginas personalizado inválido ou nenhuma página corresponde.",
       "unknown": "Erro desconhecido",
       "usbNotSelected": "Nenhuma impressora braille foi escolhida. Se a sua não aparece na lista, verifique se ela está ligada e conectada a este computador.",
-    "usbAccessDenied": "Acesso USB negado: o ChromeOS tomou a ViewPlus Max como impressora do sistema. Sondar e Esquecer não conseguem recuperar a porta USB. Mantenha esta aba aberta, desconecte a Max, remova-a em Configurações → Imprimir → Impressoras enquanto estiver desconectada e conecte-a novamente para que o Graham possa assumir e manter a porta. Depois que funcionar, não a desconecte nem feche esta aba."
+      "usbAccessDenied": "O Chromebook está retendo esta impressora braille. Mantenha esta página aberta e desconecte a impressora. Se ela aparecer em Configurações → Imprimir → Impressoras, remova-a. Conecte-a de novo e imprima outra vez. Quando funcionar, deixe-a conectada e mantenha esta página aberta."
+    },
+    "report": {
+      "button": "Relatar um problema",
+      "title": "Relatar um problema com a impressora braille",
+      "close": "Fechar",
+      "intro": "Preencha o que puder e envie o relatório por e-mail. Ele nos ajuda a fazer sua impressora braille funcionar.",
+      "untested": "Ainda não testamos {{name}}. Confira bem o braille e envie um relatório para que possamos oferecer suporte.",
+      "thisEmbosser": "esta impressora braille",
+      "lastError": "Último erro: {{error}}",
+      "failedPrompt": "A impressão não funcionou. Envie um relatório e vamos analisar.",
+      "sendReport": "Enviar um relatório",
+      "dontShow": "Não mostrar novamente",
+      "modelLabel": "Marca e modelo da impressora braille",
+      "paperLabel": "Tamanho do papel",
+      "noteLabel": "O que aconteceu?",
+      "noteHint": "Por exemplo: não saiu nada, as linhas foram cortadas ou o braille estava errado. Se funcionou, diga quantas células e linhas cabem na página.",
+      "sendHeading": "Enviar o relatório",
+      "sendHint": "Escolha seu e-mail. O relatório já está na mensagem, endereçada a {{email}}. Confira e clique em Enviar.",
+      "gmail": "Abrir o Gmail",
+      "otherEmail": "Usar outro aplicativo de e-mail",
+      "copy": "Copiar relatório",
+      "download": "Baixar relatório",
+      "pasteHere": "Cole o relatório aqui (Ctrl+V) e envie a mensagem.",
+      "copied": "Relatório copiado. Se a mensagem estiver vazia, cole o relatório nela.",
+      "copyFailed": "Não foi possível copiar o relatório. Use Baixar relatório.",
+      "downloaded": "Relatório baixado. Anexe o arquivo a um e-mail para {{email}}.",
+      "privacy": "O relatório contém suas respostas e dados sobre a impressora braille, o layout da página e o navegador. Ele não inclui seu documento. Nada é enviado até você enviar o e-mail.",
+      "details": "Ver o conteúdo do relatório",
+      "advanced": "Ferramentas USB avançadas"
     },
     "layoutFittedNotice": "O layout da página foi ajustado para {{cells}} células por {{lines}} linhas para esta impressora braille. O layout anterior volta se você escolher uma impressora braille com mais espaço.",
     "lineTooLongWarning": "A linha mais longa precisa de {{cells}} células, mas nesta impressora braille cabem {{max}}. Em Layout, defina as células por linha para {{max}} ou menos, ou reduza o preenchimento esquerdo.",
@@ -899,8 +928,7 @@
       },
       "debug": {
         "title": "Abrir Painel de Depuração do Bridge",
-        "label": "Depurar",
-        "usbTitle": "Abrir a depuração WebUSB do site (ChromeOS, sem Bridge)"
+        "label": "Depurar"
       },
       "sent": "✓ Enviado",
       "settings": {
@@ -929,8 +957,7 @@
       "errorPrefix": "Erro: {{error}}",
       "sharedHint": "As embossadoras partilhadas aparecem depois de emparelhar nas definições da Bridge — botão Definições abaixo ou ícone na bandeja.",
       "bridgeSettings": "Definições da Bridge",
-      "bridgeSettingsTitle": "Abrir definições da Bridge (Partilhar / Ligar)",
-      "usbDebugDashboard": "Depuração USB"
+      "bridgeSettingsTitle": "Abrir definições da Bridge (Partilhar / Ligar)"
     }
   },
   "statusBar": {

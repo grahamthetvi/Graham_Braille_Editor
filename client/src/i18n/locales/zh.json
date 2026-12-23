@@ -871,7 +871,36 @@
       "invalidRange": "自定义页面范围无效，或没有匹配的页面。",
       "unknown": "未知错误",
       "usbNotSelected": "未选择点显机。如果列表中没有您的点显机，请检查它是否已开机并连接到这台计算机。",
-    "usbAccessDenied": "USB 访问被拒绝：ChromeOS 已将 ViewPlus Max 占用为系统打印机。“探测”和“忘记”无法夺回 USB 端口。请保持此标签页打开，拔下 Max，在拔下状态下到“设置 → 打印 → 打印机”中将其移除，然后重新插上，让 Graham 获取并保持该端口。成功后，请不要拔下设备，也不要关闭此标签页。"
+      "usbAccessDenied": "Chromebook 正占用这台点显机。请保持此页面打开，并拔下点显机。如果它出现在“设置 → 打印 → 打印机”中，请将其移除。然后重新插上并再次打印。打印成功后，请保持连接并让此页面保持打开。"
+    },
+    "report": {
+      "button": "报告问题",
+      "title": "报告点显机问题",
+      "close": "关闭",
+      "intro": "请尽量填写，然后通过电子邮件把报告发给我们。这有助于我们让您的点显机正常工作。",
+      "untested": "我们尚未测试过 {{name}}。请仔细检查盲文，并向我们发送报告，以便我们提供支持。",
+      "thisEmbosser": "这台点显机",
+      "lastError": "上次错误：{{error}}",
+      "failedPrompt": "打印未成功。请向我们发送报告，我们会进行检查。",
+      "sendReport": "发送报告",
+      "dontShow": "不再显示",
+      "modelLabel": "点显机品牌和型号",
+      "paperLabel": "纸张尺寸",
+      "noteLabel": "发生了什么？",
+      "noteHint": "例如：没有任何输出、行被截断或盲文有误。如果打印成功，请告诉我们一页能容纳多少个单元格和多少行。",
+      "sendHeading": "发送报告",
+      "sendHint": "请选择您的邮箱。报告已写入发往 {{email}} 的邮件。请检查后点击发送。",
+      "gmail": "打开 Gmail",
+      "otherEmail": "使用其他邮件应用",
+      "copy": "复制报告",
+      "download": "下载报告",
+      "pasteHere": "请在此处粘贴报告（按 Ctrl+V），然后发送。",
+      "copied": "报告已复制。如果邮件内容为空，请将报告粘贴进去。",
+      "copyFailed": "无法复制报告。请改用“下载报告”。",
+      "downloaded": "报告已下载。请将文件附加到发往 {{email}} 的邮件中。",
+      "privacy": "报告包含您的回答以及点显机、页面布局和浏览器的信息，不包含您的文档。在您发送邮件之前，不会发送任何内容。",
+      "details": "查看报告内容",
+      "advanced": "高级 USB 工具"
     },
     "layoutFittedNotice": "页面布局已设为每行 {{cells}} 个单元格、每页 {{lines}} 行，以适合此点显机。如果选择容量更大的点显机，将恢复您之前的布局。",
     "lineTooLongWarning": "最长的一行需要 {{cells}} 个单元格，但此点显机每行只能容纳 {{max}} 个。请在布局中将每行单元格数设为 {{max}} 或更少，或减少左侧留白。",
@@ -899,8 +928,7 @@
       },
       "debug": {
         "title": "打开桥接调试仪表板",
-        "label": "调试",
-        "usbTitle": "打开网站 WebUSB 调试（ChromeOS，无需 Bridge）"
+        "label": "调试"
       },
       "sent": "✓ 已发送",
       "settings": {
@@ -929,8 +957,7 @@
       "errorPrefix": "错误：{{error}}",
       "sharedHint": "在 Bridge 设置中配对后，共享点显机会出现在列表中 — 使用下方“设置”按钮或系统托盘。",
       "bridgeSettings": "Bridge 设置",
-      "bridgeSettingsTitle": "打开 Bridge 设置（共享 / 连接）",
-      "usbDebugDashboard": "USB 调试"
+      "bridgeSettingsTitle": "打开 Bridge 设置（共享 / 连接）"
     }
   },
   "statusBar": {

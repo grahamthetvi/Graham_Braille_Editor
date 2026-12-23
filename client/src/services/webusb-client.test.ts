@@ -68,7 +68,7 @@ describe('WebUSB helpers', () => {
     expect(classifyWebUsbError(err)).toBe('access-denied');
     const wrapped = wrapWebUsbError(err);
     expect(wrapped.kind).toBe('access-denied');
-    expect(wrapped.message).toMatch(/ChromeOS claimed this USB printer/);
+    expect(wrapped.message).toMatch(/unplug the embosser/);
     expect(wrapped.rawMessage).toMatch(/Access Denied/);
   });
 

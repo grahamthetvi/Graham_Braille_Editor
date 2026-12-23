@@ -871,7 +871,36 @@
       "invalidRange": "Plage de pages personnalisée invalide ou aucune page correspondante.",
       "unknown": "Erreur inconnue",
       "usbNotSelected": "Aucune embosseuse n'a été choisie. Si la vôtre n'apparaît pas dans la liste, vérifiez qu'elle est allumée et branchée à cet ordinateur.",
-    "usbAccessDenied": "Accès USB refusé : ChromeOS a réservé la ViewPlus Max comme imprimante système. Sonder et Oublier ne peuvent pas récupérer le port USB. Gardez cet onglet ouvert, débranchez la Max, supprimez-la dans Paramètres → Impression → Imprimantes pendant qu'elle est débranchée, puis rebranchez-la pour que Graham puisse prendre et garder le port. Une fois que cela fonctionne, ne la débranchez pas et ne fermez pas cet onglet."
+      "usbAccessDenied": "Le Chromebook garde le contrôle de cette embosseuse. Laissez cette page ouverte et débranchez l'embosseuse. Si elle figure dans Paramètres → Impression → Imprimantes, supprimez-la. Rebranchez-la, puis relancez l'impression. Une fois que cela fonctionne, laissez-la branchée et gardez cette page ouverte."
+    },
+    "report": {
+      "button": "Signaler un problème",
+      "title": "Signaler un problème d'embosseuse",
+      "close": "Fermer",
+      "intro": "Remplissez ce que vous pouvez, puis envoyez-nous le rapport par e-mail. Il nous aide à faire fonctionner votre embosseuse.",
+      "untested": "Nous n'avons pas encore testé {{name}}. Vérifiez bien le braille et envoyez-nous un rapport pour que nous puissions la prendre en charge.",
+      "thisEmbosser": "cette embosseuse",
+      "lastError": "Dernière erreur : {{error}}",
+      "failedPrompt": "L'impression n'a pas fonctionné. Envoyez-nous un rapport et nous l'examinerons.",
+      "sendReport": "Envoyer un rapport",
+      "dontShow": "Ne plus afficher",
+      "modelLabel": "Marque et modèle de l'embosseuse",
+      "paperLabel": "Format du papier",
+      "noteLabel": "Que s'est-il passé ?",
+      "noteHint": "Par exemple : rien n'est sorti, des lignes ont été coupées ou le braille était incorrect. Si cela a fonctionné, indiquez combien de cellules et de lignes tiennent sur la page.",
+      "sendHeading": "Envoyer le rapport",
+      "sendHint": "Choisissez votre messagerie. Le rapport est déjà dans le message, adressé à {{email}}. Vérifiez-le, puis envoyez-le.",
+      "gmail": "Ouvrir Gmail",
+      "otherEmail": "Utiliser une autre messagerie",
+      "copy": "Copier le rapport",
+      "download": "Télécharger le rapport",
+      "pasteHere": "Collez le rapport ici (Ctrl+V), puis envoyez le message.",
+      "copied": "Rapport copié. Si le message est vide, collez-y le rapport.",
+      "copyFailed": "Impossible de copier le rapport. Utilisez Télécharger le rapport.",
+      "downloaded": "Rapport téléchargé. Joignez le fichier à un e-mail adressé à {{email}}.",
+      "privacy": "Le rapport contient vos réponses et des informations sur votre embosseuse, la mise en page et le navigateur. Il ne contient pas votre document. Rien n'est envoyé tant que vous n'envoyez pas l'e-mail.",
+      "details": "Voir le contenu du rapport",
+      "advanced": "Outils USB avancés"
     },
     "layoutFittedNotice": "La mise en page a été réglée sur {{cells}} cellules par {{lines}} lignes pour cette embosseuse. Votre mise en page précédente reviendra si vous choisissez une embosseuse offrant plus de place.",
     "lineTooLongWarning": "La ligne la plus longue demande {{cells}} cellules, mais cette embosseuse n'en accepte que {{max}}. Dans Mise en page, réglez les cellules par ligne sur {{max}} ou moins, ou réduisez le remplissage gauche.",
@@ -899,8 +928,7 @@
       },
       "debug": {
         "title": "Ouvrir le tableau de bord de débogage de la passerelle",
-        "label": "Débogage",
-        "usbTitle": "Ouvrir le débogage WebUSB du site (ChromeOS, sans Bridge)"
+        "label": "Débogage"
       },
       "sent": "✓ Envoyé",
       "settings": {
@@ -929,8 +957,7 @@
       "errorPrefix": "Erreur : {{error}}",
       "sharedHint": "Les embosseuses partagées apparaissent après l’appairage dans les paramètres Bridge — bouton Paramètres ci-dessous ou barre d’état système.",
       "bridgeSettings": "Paramètres Bridge",
-      "bridgeSettingsTitle": "Ouvrir les paramètres Bridge (Partage / Connexion)",
-      "usbDebugDashboard": "Débogage USB"
+      "bridgeSettingsTitle": "Ouvrir les paramètres Bridge (Partage / Connexion)"
     }
   },
   "statusBar": {

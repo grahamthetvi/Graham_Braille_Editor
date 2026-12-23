@@ -2,10 +2,10 @@
  * Website-only WebUSB debug panel for ChromeOS (no Bridge).
  *
  * Hidden unless enabled via Ctrl+Shift+Alt+U, ?usbDebug=1, localStorage,
- * or the Print bar Debug button when WebUSB is active.
+ * or "Advanced USB tools" in the Print bar's Report a problem dialog.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   USB_ATTEMPT_EVENT,
   USB_SESSION_EVENT,
@@ -75,6 +75,8 @@ export function WebUsbDebugPanel() {
   const [lastAttempt, setLastAttempt] = useState<UsbAttemptLog | null>(() => getLastUsbAttempt());
   const [session, setSession] = useState<UsbSessionSnapshot>(() => getUsbSessionSnapshot());
 
+  const panelRef = useRef<HTMLElement>(null);
+
   const refresh = useCallback(async () => {
     setEnv(getUsbEnvironment());
     setLastAttempt(getLastUsbAttempt());
@@ -89,6 +91,8 @@ export function WebUsbDebugPanel() {
   useEffect(() => {
     return webUsbDebug.subscribe(() => {
       setEnabled(webUsbDebug.isEnabled());
+      // It opens at the end of the page, so take keyboard and screen reader users there.
+      if (webUsbDebug.isEnabled()) window.setTimeout(() => panelRef.current?.focus(), 50);
     });
   }, []);
 
@@ -162,18 +166,20 @@ export function WebUsbDebugPanel() {
   return (
     <aside
       className={`usb-debug${minimized ? ' usb-debug--min' : ''}`}
-      role="complementary"
-      aria-label="WebUSB debug"
+      aria-label="Advanced USB tools"
+      ref={panelRef}
+      tabIndex={-1}
     >
       <header className="usb-debug__header">
-        <strong className="usb-debug__title">WebUSB Debug</strong>
+        <h2 className="usb-debug__title">Advanced USB tools</h2>
         <span className="usb-debug__hint">Ctrl+Shift+Alt+U</span>
         <div className="usb-debug__header-actions">
           <button
             type="button"
             className="usb-debug__icon-btn"
             onClick={() => setMinimized((v) => !v)}
-            aria-label={minimized ? 'Expand WebUSB debug' : 'Minimize WebUSB debug'}
+            aria-label="Show advanced USB tools"
+            aria-expanded={!minimized}
           >
             {minimized ? '▴' : '▾'}
           </button>
@@ -181,7 +187,7 @@ export function WebUsbDebugPanel() {
             type="button"
             className="usb-debug__icon-btn"
             onClick={() => webUsbDebug.setEnabled(false)}
-            aria-label="Close WebUSB debug"
+            aria-label="Close advanced USB tools"
           >
             ✕
           </button>
@@ -204,12 +210,12 @@ export function WebUsbDebugPanel() {
             <section className="usb-debug__section">
               <h3>Access Denied on ChromeOS</h3>
               <p className="usb-debug__help">
-                The ViewPlus Max is a USB printer. ChromeOS grabs it after the first
-                {' '}<code>close()</code>, so later <code>open()</code> calls fail even though Request still works.
+                Many embossers are USB printers. ChromeOS can grab one after the first
+                {' '}<code>close()</code>, so later <code>open()</code> calls fail even though choosing it still works.
                 Graham now keeps the USB port open after a successful grab.
               </p>
               <p className="usb-debug__help">
-                Recover: leave this tab open → unplug the Max → remove it under
+                Recover: leave this tab open → unplug the embosser → remove it under
                 {' '}<strong>Settings → Print → Printers</strong> while unplugged → plug it back in.
                 Grab-on-connect will retry <code>open()</code> for about two seconds to beat ChromeOS.
                 After it works, do not unplug and do not close this tab.
@@ -230,7 +236,7 @@ export function WebUsbDebugPanel() {
             </ul>
             {!session.opened && (
               <p className="usb-debug__muted">
-                Not holding the Max. Plug it in with this tab already open, or click Grab.
+                Not holding an embosser. Plug it in with this tab already open, or use Connect to an approved device.
               </p>
             )}
           </section>
@@ -238,7 +244,7 @@ export function WebUsbDebugPanel() {
           <section className="usb-debug__section">
             <h3>Authorized devices</h3>
             {authorized.length === 0 ? (
-              <p className="usb-debug__muted">None yet — use Request or Probe (needs a click).</p>
+              <p className="usb-debug__muted">None yet — use Choose from all USB devices or Test connection.</p>
             ) : (
               <ul className="usb-debug__log">
                 {authorized.map((d) => (
@@ -306,13 +312,13 @@ export function WebUsbDebugPanel() {
 
           <div className="usb-debug__actions">
             <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void run(startUsbHolder, 'Grab armed / tried authorized devices')}>
-              Grab
+              Connect to an approved device
             </button>
             <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void run(requestUsbDeviceForDebug, 'Device authorized and held')}>
-              Request
+              Choose from all USB devices
             </button>
             <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void run(probeUsbDevice, 'Probe finished — port kept open')}>
-              Probe
+              Test connection
             </button>
             <button type="button" className="toolbar-btn" disabled={busy} onClick={() => void refresh()}>
               Refresh
@@ -323,7 +329,7 @@ export function WebUsbDebugPanel() {
               disabled={busy || !session.held}
               onClick={() => void run(releaseUsbSession, 'Released USB port')}
             >
-              Release
+              Disconnect
             </button>
             <button
               type="button"
@@ -334,7 +340,7 @@ export function WebUsbDebugPanel() {
                 return n;
               }, 'Forgot authorized devices')}
             >
-              Forget
+              Forget all devices
             </button>
             <button type="button" className="toolbar-btn" onClick={() => void handleCopy()}>
               Copy JSON
@@ -343,9 +349,9 @@ export function WebUsbDebugPanel() {
               Download
             </button>
           </div>
-          {copyMsg ? <p className="usb-debug__toast">{copyMsg}</p> : null}
+          <p className="usb-debug__toast" role="status">{copyMsg}</p>
           <p className="usb-debug__footer">
-            Website-only USB diagnostics. Probe/Request now keep the printer port open on ChromeOS. Release/Forget give the Max back to ChromeOS.
+            Website-only USB diagnostics. Test connection and Choose keep the port open on ChromeOS. Disconnect and Forget give the embosser back to ChromeOS.
           </p>
         </div>
       )}

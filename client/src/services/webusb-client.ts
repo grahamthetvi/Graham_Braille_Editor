@@ -195,7 +195,7 @@ const USB_CLASS_LABELS: Record<number, string> = {
 export const VIEWPLUS_VENDOR_ID = 0x12f2;
 
 export const USB_ACCESS_DENIED_HELP =
-    'USB Access Denied: ChromeOS claimed this USB printer (the ViewPlus Max is printer-class). Probe and Forget cannot steal it back once ChromeOS has the port. Keep this Graham tab open. Unplug the embosser, remove it under Settings → Print → Printers while it is unplugged, then plug it back in. Graham grabs the USB port on connect and keeps it open so ChromeOS cannot reclaim it. After a successful print, do not unplug and do not close this tab.';
+    'USB Access Denied. The Chromebook is holding on to this embosser. Keep this page open and unplug the embosser. If it is listed under Settings → Print → Printers, remove it. Then plug it back in and print again. Once it works, leave it plugged in and keep this page open.';
 
 export const USB_ATTEMPT_EVENT = 'graham-usb-attempt';
 export const USB_SESSION_EVENT = 'graham-usb-session';
@@ -349,7 +349,7 @@ const EMBOSSER_INTERFACE_CLASSES = new Set([7, 10, 255]);
 
 /**
  * What the browser's device picker lists when printing. Without this it lists everything,
- * including the Chromebook's own webcam. Debug > Request still lists every device, for an
+ * including the Chromebook's own webcam. The advanced USB tools still list every device, for an
  * embosser that does not identify itself as a printer.
  */
 export const EMBOSSER_USB_FILTERS = [{ classCode: 7 }, { vendorId: VIEWPLUS_VENDOR_ID }];
