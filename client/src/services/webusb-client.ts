@@ -652,6 +652,27 @@ export async function releaseUsbSession(): Promise<void> {
 }
 
 /**
+ * Connects to the embosser, showing the browser's device picker if needed, and keeps it open.
+ * Must be called from a user gesture. Lets the caller set up the page before printing.
+ */
+export async function connectUsbEmbosser(): Promise<UsbDeviceSummary> {
+    const attempt: UsbAttemptLog = { at: new Date().toISOString(), kind: 'request', steps: [], device: null };
+    try {
+        await startUsbHolder();
+        const device = await acquireDevice(attempt.steps, true);
+        attempt.device = summarizeUsbDevice(device);
+        recordUsbAttempt(attempt);
+        return attempt.device;
+    } catch (err) {
+        const wrapped = wrapWebUsbError(err);
+        attempt.errorKind = wrapped.kind;
+        attempt.error = wrapped.rawMessage || wrapped.message;
+        recordUsbAttempt(attempt);
+        throw wrapped;
+    }
+}
+
+/**
  * Sends a job to the embosser. Pass a function to build the bytes after the device is known,
  * so the first print (when the user is still picking a device) can use the right driver.
  */

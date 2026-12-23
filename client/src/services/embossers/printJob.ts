@@ -1,4 +1,4 @@
-import { EmbosserFactory } from './EmbosserFactory';
+import { EMBOSSER_LIST, EmbosserFactory } from './EmbosserFactory';
 import { VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS, ViewPlusEmbosser, padBrfLinesLeft } from './ViewPlusEmbosser';
 
 /** The parts of a USB device that identify the embosser model. */
@@ -32,6 +32,39 @@ export function leftPadForDetectedDriver(driverId: string, currentPad: number): 
     if (currentPad !== VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS) return currentPad;
     const embosser = EmbosserFactory.getEmbosser(driverId);
     return embosser instanceof ViewPlusEmbosser ? embosser.getDefaultLeftPadCells() : currentPad;
+}
+
+export interface PageSize {
+    cellsPerRow: number;
+    linesPerPage: number;
+}
+
+export interface DriverLayout extends PageSize {
+    /** Set while the layout is one we fitted to an embosser, so the user's own can be restored. */
+    fittedLayout?: { from: PageSize; to: PageSize };
+}
+
+export function isFittedLayout(layout: DriverLayout): boolean {
+    const to = layout.fittedLayout?.to;
+    return to !== undefined && to.cellsPerRow === layout.cellsPerRow && to.linesPerPage === layout.linesPerPage;
+}
+
+/**
+ * Page layout to use once a driver is selected. Shrinks a page that is too big for the embosser,
+ * and brings the earlier layout back when switching to one that can fit it. A layout the user
+ * edited afterwards is left alone. Returns the same object when nothing changes.
+ */
+export function layoutForDriver<T extends DriverLayout>(driverId: string, layout: T): T {
+    const def = EMBOSSER_LIST.find((e) => e.id === driverId);
+    const original: PageSize = isFittedLayout(layout) ? layout.fittedLayout!.from : layout;
+    const from = { cellsPerRow: original.cellsPerRow, linesPerPage: original.linesPerPage };
+    const to = {
+        cellsPerRow: Math.min(from.cellsPerRow, def?.maxCellsPerLine ?? Infinity),
+        linesPerPage: Math.min(from.linesPerPage, def?.maxLinesPerPage ?? Infinity),
+    };
+    if (to.cellsPerRow === layout.cellsPerRow && to.linesPerPage === layout.linesPerPage) return layout;
+    const fits = to.cellsPerRow === from.cellsPerRow && to.linesPerPage === from.linesPerPage;
+    return { ...layout, ...to, fittedLayout: fits ? undefined : { from, to } };
 }
 
 /** Turns BRF into the bytes for one embosser, applying the left padding setting exactly once. */

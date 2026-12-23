@@ -872,6 +872,7 @@
       "unknown": "Unbekannter Fehler",
       "usbAccessDenied": "USB-Zugriff verweigert: ChromeOS hat die ViewPlus Max als Systemdrucker belegt. „Prüfen“ und „Vergessen“ können den USB-Anschluss nicht zurückholen. Lassen Sie diesen Tab geöffnet, ziehen Sie die Max ab, entfernen Sie sie im abgesteckten Zustand unter Einstellungen → Drucken → Drucker und schließen Sie sie wieder an, damit Graham den Anschluss übernehmen und halten kann. Wenn es funktioniert, nicht abstecken und diesen Tab nicht schließen."
     },
+    "layoutFittedNotice": "Das Seitenlayout wurde für diesen Brailledrucker auf {{cells}} Zellen mal {{lines}} Zeilen eingestellt. Ihr vorheriges Layout kommt zurück, wenn Sie einen Brailledrucker mit mehr Platz wählen.",
     "lineTooLongWarning": "Die längste Zeile braucht {{cells}} Zellen, auf diesen Brailledrucker passen aber nur {{max}}. Stellen Sie im Layout höchstens {{max}} Zellen pro Zeile ein oder verringern Sie den linken Randabstand.",
     "viewPlusNotice": {
       "body": "Einzelblatteinzug und Treiberränder variieren je nach Modell. Wenn Sie das Layout für Ihr Papier anpassen und teilen möchten, was funktioniert, senden Sie eine E-Mail an grahamthetvi@icloud.com.",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMBOSSER_LIST } from './EmbosserFactory';
-import { buildPrintJob, detectUsbDriverId, leftPadForDetectedDriver, widestLineCells } from './printJob';
+import { buildPrintJob, detectUsbDriverId, isFittedLayout, layoutForDriver, leftPadForDetectedDriver, widestLineCells } from './printJob';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const leading = (bytes: Uint8Array) => text(bytes).search(/\S/);
@@ -57,5 +57,31 @@ describe('widestLineCells', () => {
 
   it('has the measured line limit for the EmBraille', () => {
     expect(EMBOSSER_LIST.find((e) => e.id === 'viewplus-embraille')?.maxCellsPerLine).toBe(30);
+  });
+});
+
+describe('layoutForDriver', () => {
+  const wide = { cellsPerRow: 40, linesPerPage: 25 };
+
+  it('fits the page to the EmBraille and brings the old layout back for another embosser', () => {
+    const fitted = layoutForDriver('viewplus-embraille', wide);
+    expect(fitted).toMatchObject({ cellsPerRow: 30, linesPerPage: 25 });
+    expect(isFittedLayout(fitted)).toBe(true);
+    expect(layoutForDriver('viewplus-embraille', fitted)).toBe(fitted);
+
+    const restored = layoutForDriver('viewplus', fitted);
+    expect(restored).toMatchObject(wide);
+    expect(isFittedLayout(restored)).toBe(false);
+  });
+
+  it('limits the lines per page too', () => {
+    expect(layoutForDriver('viewplus-embraille', { cellsPerRow: 28, linesPerPage: 30 })).toMatchObject({ cellsPerRow: 28, linesPerPage: 27 });
+  });
+
+  it('leaves a layout that already fits, or that the user edited later, alone', () => {
+    const small = { cellsPerRow: 28, linesPerPage: 20 };
+    expect(layoutForDriver('viewplus-embraille', small)).toBe(small);
+    const edited = { ...layoutForDriver('viewplus-embraille', wide), cellsPerRow: 26 };
+    expect(layoutForDriver('generic', edited)).toBe(edited);
   });
 });

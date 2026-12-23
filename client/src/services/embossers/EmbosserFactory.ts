@@ -10,8 +10,10 @@ export interface EmbosserDefinition {
     id: string;
     name: string;
     creator: () => Embosser;
-    /** Longest line the embosser can fit, when known. Used to warn before printing. */
+    /** Longest line the embosser can fit, when known. The page layout is fitted to it. */
     maxCellsPerLine?: number;
+    /** Lines on one sheet, when known. */
+    maxLinesPerPage?: number;
 }
 
 export const EMBOSSER_LIST: EmbosserDefinition[] = [
@@ -51,7 +53,8 @@ export const EMBOSSER_LIST: EmbosserDefinition[] = [
         creator: () => new ViewPlusEmbosser('viewplus-embraille', 'EmBraille', 0),
         // Measured on an EmBraille 25SN with 8.5 x 11 paper: text starts about 1 inch in, and cells
         // past 30 are lost. Lines past 27 continue on the next sheet. (Duxbury's driver lists 34 cells.)
-        maxCellsPerLine: 30
+        maxCellsPerLine: 30,
+        maxLinesPerPage: 27
     },
     {
         id: 'viewplus',

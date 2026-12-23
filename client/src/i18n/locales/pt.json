@@ -872,6 +872,7 @@
       "unknown": "Erro desconhecido",
       "usbAccessDenied": "Acesso USB negado: o ChromeOS tomou a ViewPlus Max como impressora do sistema. Sondar e Esquecer não conseguem recuperar a porta USB. Mantenha esta aba aberta, desconecte a Max, remova-a em Configurações → Imprimir → Impressoras enquanto estiver desconectada e conecte-a novamente para que o Graham possa assumir e manter a porta. Depois que funcionar, não a desconecte nem feche esta aba."
     },
+    "layoutFittedNotice": "O layout da página foi ajustado para {{cells}} células por {{lines}} linhas para esta impressora braille. O layout anterior volta se você escolher uma impressora braille com mais espaço.",
     "lineTooLongWarning": "A linha mais longa precisa de {{cells}} células, mas nesta impressora braille cabem {{max}}. Em Layout, defina as células por linha para {{max}} ou menos, ou reduza o preenchimento esquerdo.",
     "viewPlusNotice": {
       "body": "A alimentação de folha única e as margens do driver variam conforme o modelo. Se você ajustar o layout para o seu papel e quiser compartilhar o que funciona, envie um e-mail para grahamthetvi@icloud.com.",

@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { printBrf, getPrinters, BRIDGE_DEBUG_URL, BRIDGE_SETTINGS_URL, type PrintTarget } from '../services/bridge-client';
-import { printBrfWebUSB, WebUsbPrintError, USB_SESSION_EVENT, USB_ATTEMPT_EVENT, getUsbSessionSnapshot } from '../services/webusb-client';
+import { connectUsbEmbosser, printBrfWebUSB, WebUsbPrintError, USB_SESSION_EVENT, USB_ATTEMPT_EVENT, getUsbSessionSnapshot } from '../services/webusb-client';
 import { webUsbDebug } from '../services/webusb-debug';
 import { EmbosserFactory, EMBOSSER_LIST } from '../services/embossers/EmbosserFactory';
-import { buildPrintJob, detectUsbDriverId, leftPadForDetectedDriver, widestLineCells } from '../services/embossers/printJob';
+import { buildPrintJob, detectUsbDriverId, layoutForDriver, leftPadForDetectedDriver, widestLineCells } from '../services/embossers/printJob';
 import { isMac, isWindows } from '../utils/os';
 
 /** Maps known embosser driver ids to their `print.drivers.*` translation keys. */
@@ -35,7 +35,16 @@ interface PrintPanelProps {
   /** Current editor layout parameters */
   cellsPerRow?: number;
   linesPerPage?: number;
+  /** True while the braille is being re-translated, so `brf` may be about to change. */
+  brfBusy?: boolean;
+  /** True while the page layout is one fitted to the selected embosser. */
+  layoutFitted?: boolean;
+  /** Fired when a driver is selected, so the page layout can be fitted to it. */
+  onDriverLayout?: (driverId: string) => void;
 }
+
+const LAYOUT_SETTLE_POLL_MS = 100;
+const LAYOUT_SETTLE_TIMEOUT_MS = 30_000;
 
 /**
  * Printer selection and print button panel.
@@ -53,6 +62,9 @@ export function PrintPanel({
   onExport,
   cellsPerRow = 32,
   linesPerPage = 25,
+  brfBusy = false,
+  layoutFitted = false,
+  onDriverLayout,
 }: PrintPanelProps) {
   const { t } = useTranslation();
 
@@ -77,6 +89,11 @@ export function PrintPanel({
   const [customRange, setCustomRange] = useState('');
   /** True once the user picks a driver, so USB detection never overrides their choice. */
   const driverChosenRef = useRef(false);
+  /** Latest layout and braille, for a print that waits for the page to be fitted first. */
+  const latestRef = useRef({ brf, brfBusy, cellsPerRow, linesPerPage, viewPlusLeftPadCells, viewPlusPaddingApplies });
+  useEffect(() => {
+    latestRef.current = { brf, brfBusy, cellsPerRow, linesPerPage, viewPlusLeftPadCells, viewPlusPaddingApplies };
+  });
   const [usbHeld, setUsbHeld] = useState(() => getUsbSessionSnapshot().opened);
 
   useEffect(() => {
@@ -137,6 +154,7 @@ export function PrintPanel({
       const defaultPad = (embosser as any).getDefaultLeftPadCells();
       onViewPlusLeftPadCellsChange?.(defaultPad);
     }
+    onDriverLayout?.(driverId);
   }
 
   function handlePrinterSelect(id: string, targetHint?: PrintTarget) {
@@ -173,22 +191,47 @@ export function PrintPanel({
     setSelectedDriverId(detected);
     const pad = leftPadForDetectedDriver(detected, viewPlusLeftPadCells);
     if (pad !== viewPlusLeftPadCells) onViewPlusLeftPadCellsChange?.(pad);
-  }, [useWebUSB, usbHeld, selectedDriverId, viewPlusLeftPadCells, onViewPlusLeftPadCellsChange]);
+    onDriverLayout?.(detected);
+  }, [useWebUSB, usbHeld, selectedDriverId, viewPlusLeftPadCells, onViewPlusLeftPadCellsChange, onDriverLayout]);
+
+  /**
+   * Connects over WebUSB and, on the first print, waits until the page has been fitted to the
+   * embosser that was just picked. Returns false if the page changed and should be checked first.
+   */
+  async function connectAndFitPage(): Promise<boolean> {
+    if (!useWebUSB) return true;
+    const page = () => ({ cellsPerRow: latestRef.current.cellsPerRow, linesPerPage: latestRef.current.linesPerPage });
+    // Read before connecting: the USB session event can fit the page before connect returns.
+    const before = page();
+    const device = await connectUsbEmbosser();
+    const detected = driverChosenRef.current ? null : detectUsbDriverId(device);
+    if (!detected) return true;
+    const fits = (size: { cellsPerRow: number; linesPerPage: number }) => layoutForDriver(detected, size) === size;
+    if (fits(before)) return true;
+
+    onDriverLayout?.(detected);
+    const deadline = Date.now() + LAYOUT_SETTLE_TIMEOUT_MS;
+    // The new width re-translates the document; wait until it has been idle for a few polls.
+    for (let idle = 0; idle < 5; ) {
+      if (Date.now() > deadline) return false;
+      await new Promise((resolve) => setTimeout(resolve, LAYOUT_SETTLE_POLL_MS));
+      idle = fits(page()) && !latestRef.current.brfBusy ? idle + 1 : 0;
+    }
+    // A custom page range was chosen from the old page numbers, so let the user look again.
+    return printRange === 'all';
+  }
 
   async function sendJob(jobBrf: string): Promise<void> {
-    const paddingApplies = viewPlusPaddingApplies;
+    const { viewPlusLeftPadCells: leftPadCells, viewPlusPaddingApplies: paddingApplies } = latestRef.current;
     if (!useWebUSB) {
-      await printBrf(
-        printerName.trim(),
-        buildPrintJob(jobBrf, selectedDriverId, { paddingApplies, leftPadCells: viewPlusLeftPadCells }),
-      );
+      await printBrf(printerName.trim(), buildPrintJob(jobBrf, selectedDriverId, { paddingApplies, leftPadCells }));
       return;
     }
     await printBrfWebUSB((device) => {
       const detected = driverChosenRef.current ? null : detectUsbDriverId(device);
       return buildPrintJob(jobBrf, detected ?? selectedDriverId, {
         paddingApplies,
-        leftPadCells: detected ? leftPadForDetectedDriver(detected, viewPlusLeftPadCells) : viewPlusLeftPadCells,
+        leftPadCells: detected ? leftPadForDetectedDriver(detected, leftPadCells) : leftPadCells,
       });
     });
   }
@@ -201,8 +244,16 @@ export function PrintPanel({
     [brf, maxCells, viewPlusPaddingApplies, viewPlusLeftPadCells],
   );
 
-  const renderLineTooLongWarning = () => {
-    if (maxCells === undefined || widestLine <= maxCells) return null;
+  const renderLayoutNotes = () => {
+    if (maxCells === undefined) return null;
+    if (widestLine <= maxCells) {
+      if (!layoutFitted) return null;
+      return (
+        <p className="settings-hint" role="status" style={compact ? { flexBasis: '100%', marginTop: '0.35rem' } : undefined}>
+          {t('print.layoutFittedNotice', { cells: cellsPerRow, lines: linesPerPage })}
+        </p>
+      );
+    }
     return (
       <p className="status-err" role="status" style={compact ? { flexBasis: '100%', marginTop: '0.35rem' } : undefined}>
         {t('print.lineTooLongWarning', { cells: widestLine, max: maxCells })}
@@ -222,7 +273,11 @@ export function PrintPanel({
     setStatus('printing');
     setErrorMsg('');
     try {
-      let activeBrf = brf;
+      if (!(await connectAndFitPage())) {
+        setStatus('idle');
+        return;
+      }
+      let activeBrf = latestRef.current.brf;
 
       const allPages = activeBrf.split('\f');
       if (printRange === 'custom') {
@@ -245,14 +300,11 @@ export function PrintPanel({
   }
 
   async function handlePrintBoundaryTest() {
-    const W = cellsPerRow;
-    const H = linesPerPage;
-    const testBrf = generateBoundaryTestBrf(W, H);
-
     setStatus('printing');
     setErrorMsg('');
     try {
-      await sendJob(testBrf);
+      await connectAndFitPage();
+      await sendJob(generateBoundaryTestBrf(latestRef.current.cellsPerRow, latestRef.current.linesPerPage));
       setStatus('success');
       onExport?.();
     } catch (err) {
@@ -395,7 +447,7 @@ export function PrintPanel({
             </button>
           </>
         )}
-        {renderLineTooLongWarning()}
+        {renderLayoutNotes()}
         {renderViewPlusNotice()}
         {status === 'success' && (
           <span className="print-status-ok" aria-live="polite">{t('print.compact.sent')}</span>
@@ -457,7 +509,7 @@ export function PrintPanel({
         >
           {EMBOSSER_LIST.map(e => <option key={e.id} value={e.id}>{embosserDisplayName(e.id, e.name)}</option>)}
         </select>
-        {renderLineTooLongWarning()}
+        {renderLayoutNotes()}
         {renderViewPlusNotice()}
       </div>
 
