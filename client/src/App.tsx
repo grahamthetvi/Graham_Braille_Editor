@@ -100,7 +100,8 @@ import {
   isBbzFile,
 } from './utils/bbzImport';
 import { startUsbHolder } from './services/webusb-client';
-import { VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS, VIEW_PLUS_LEFT_PAD_PRESETS } from './services/embossers/ViewPlusEmbosser';
+import { isFittedLayout, layoutForDriver, type DriverLayout } from './services/embossers/printJob';
+import { VIEW_PLUS_LEFT_PAD_PRESETS } from './services/embossers/ViewPlusEmbosser';
 import { defaultBanaBrailleDimensionsMm } from './utils/banaBrailleDimensions';
 import type { BuildBrailleStlOptions } from './utils/brailleStl';
 import './App.css';
@@ -197,6 +198,8 @@ interface PageSettings {
    */
   paragraphFirstLineStartCell: number;
   paragraphRunoverStartCell: number;
+  /** Set while the layout was fitted to the selected embosser; remembers the user's own layout. */
+  fittedLayout?: DriverLayout['fittedLayout'];
 }
 
 function inferPaperFormat(cellsPerRow: number, linesPerPage: number): PaperFormat {
@@ -222,7 +225,8 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
   linesPerPage: 25,
   showPageNumbers: false,
   paperFormat: 'wide',
-  viewPlusLeftPadCells: VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS,
+  // Choosing a ViewPlus driver sets that model's padding; other embossers need none.
+  viewPlusLeftPadCells: VIEW_PLUS_LEFT_PAD_PRESETS.none,
   paragraphFirstLineStartCell: 1,
   paragraphRunoverStartCell: 1,
 };
@@ -470,7 +474,7 @@ export default function App() {
         merged.paperFormat = inferPaperFormat(merged.cellsPerRow, merged.linesPerPage);
       }
       if (typeof merged.viewPlusLeftPadCells !== 'number' || Number.isNaN(merged.viewPlusLeftPadCells)) {
-        merged.viewPlusLeftPadCells = VIEW_PLUS_DEFAULT_LEFT_PAD_CELLS;
+        merged.viewPlusLeftPadCells = DEFAULT_PAGE_SETTINGS.viewPlusLeftPadCells;
       }
       if (typeof merged.paragraphFirstLineStartCell !== 'number' || Number.isNaN(merged.paragraphFirstLineStartCell)) {
         merged.paragraphFirstLineStartCell = DEFAULT_PAGE_SETTINGS.paragraphFirstLineStartCell;
@@ -1329,6 +1333,14 @@ export default function App() {
     }
   }
 
+  /** Fits the page to the selected embosser, or restores the earlier layout for one that has room. */
+  const handleDriverLayout = useCallback((driverId: string) => {
+    setPageSettings(s => {
+      const next = layoutForDriver(driverId, s);
+      return next === s ? s : { ...next, paperFormat: inferPaperFormat(next.cellsPerRow, next.linesPerPage) };
+    });
+  }, []);
+
   function handleLinesChange(e: React.ChangeEvent<HTMLInputElement>) {
     const v = parseInt(e.target.value, 10);
     if (!isNaN(v) && v >= 5 && v <= 50) {
@@ -1881,6 +1893,9 @@ export default function App() {
               viewPlusLeftPadCells={pageSettings.viewPlusLeftPadCells}
               onViewPlusLeftPadCellsChange={cells => setPageSettings(s => ({ ...s, viewPlusLeftPadCells: cells }))}
               viewPlusPaddingApplies={pageSettings.paperFormat === 'us-letter'}
+              brfBusy={isLoading}
+              layoutFitted={isFittedLayout(pageSettings)}
+              onDriverLayout={handleDriverLayout}
               onExport={() => markExported(sessionId)}
             />
           </div>

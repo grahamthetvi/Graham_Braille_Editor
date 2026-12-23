@@ -981,6 +981,8 @@
       "unknown": "Unknown error",
       "usbAccessDenied": "USB Access Denied: ChromeOS claimed the ViewPlus Max as a system printer. Probe and Forget cannot steal the USB port back. Keep this tab open, unplug the Max, remove it under Settings → Print → Printers while it is unplugged, then plug it back in so Graham can grab and hold the port. After it works, do not unplug and do not close this tab."
     },
+    "layoutFittedNotice": "Page layout set to {{cells}} cells by {{lines}} lines to fit this embosser. Your earlier layout comes back if you choose an embosser with more room.",
+    "lineTooLongWarning": "The longest line needs {{cells}} cells, but this embosser fits {{max}}. Set cells per row to {{max}} or less in Layout, or reduce the left padding.",
     "viewPlusNotice": {
       "body": "Single-sheet feeding and driver margins vary by model. If you tune the layout for your paper and want to share what works, email grahamthetvi@icloud.com.",
       "driver": "Use the official ViewPlus printer driver for your embosser."
