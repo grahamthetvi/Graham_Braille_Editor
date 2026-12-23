@@ -49,7 +49,9 @@ export const EMBOSSER_LIST: EmbosserDefinition[] = [
         id: 'viewplus-embraille',
         name: 'ViewPlus EmBraille',
         creator: () => new ViewPlusEmbosser('viewplus-embraille', 'EmBraille', 0),
-        maxCellsPerLine: 34
+        // Measured on an EmBraille 25SN with 8.5 x 11 paper: text starts about 1 inch in, and cells
+        // past 30 are lost. Lines past 27 continue on the next sheet. (Duxbury's driver lists 34 cells.)
+        maxCellsPerLine: 30
     },
     {
         id: 'viewplus',

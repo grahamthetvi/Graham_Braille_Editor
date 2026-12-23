@@ -55,7 +55,7 @@ describe('widestLineCells', () => {
     expect(widestLineCells('', { paddingApplies: true, leftPadCells: 16 })).toBe(0);
   });
 
-  it('has a line limit for the EmBraille', () => {
-    expect(EMBOSSER_LIST.find((e) => e.id === 'viewplus-embraille')?.maxCellsPerLine).toBe(34);
+  it('has the measured line limit for the EmBraille', () => {
+    expect(EMBOSSER_LIST.find((e) => e.id === 'viewplus-embraille')?.maxCellsPerLine).toBe(30);
   });
 });
