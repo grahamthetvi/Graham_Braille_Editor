@@ -870,7 +870,8 @@
       "noContent": "No hay contenido braille para imprimir. Escriba algo primero.",
       "invalidRange": "Rango de páginas personalizado no válido o ninguna página coincide.",
       "unknown": "Error desconocido",
-      "usbAccessDenied": "Acceso USB denegado: ChromeOS reclamó la ViewPlus Max como impresora del sistema. Sondear y Olvidar no pueden recuperar el puerto USB. Mantenga abierta esta pestaña, desconecte la Max, quítela en Configuración → Imprimir → Impresoras mientras está desconectada y vuelva a conectarla para que Graham pueda tomar y retener el puerto. Cuando funcione, no la desconecte ni cierre esta pestaña."
+      "usbNotSelected": "No se eligió ninguna impresora braille. Si la suya no aparece en la lista, compruebe que esté encendida y conectada a este equipo.",
+    "usbAccessDenied": "Acceso USB denegado: ChromeOS reclamó la ViewPlus Max como impresora del sistema. Sondear y Olvidar no pueden recuperar el puerto USB. Mantenga abierta esta pestaña, desconecte la Max, quítela en Configuración → Imprimir → Impresoras mientras está desconectada y vuelva a conectarla para que Graham pueda tomar y retener el puerto. Cuando funcione, no la desconecte ni cierre esta pestaña."
     },
     "layoutFittedNotice": "El diseño de página se ajustó a {{cells}} celdas por {{lines}} líneas para esta impresora braille. Su diseño anterior volverá si elige una impresora braille con más espacio.",
     "lineTooLongWarning": "La línea más larga necesita {{cells}} celdas, pero en esta impresora braille caben {{max}}. En Diseño, ajuste las celdas por fila a {{max}} o menos, o reduzca el relleno izquierdo.",

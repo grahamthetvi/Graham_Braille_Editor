@@ -344,6 +344,29 @@ export function findBulkOutEndpoint(device: UsbDeviceLike): UsbBulkOutTarget | n
     return null;
 }
 
+/** Interface classes an embosser can take raw data on: printer, serial data, vendor-specific. */
+const EMBOSSER_INTERFACE_CLASSES = new Set([7, 10, 255]);
+
+/**
+ * What the browser's device picker lists when printing. Without this it lists everything,
+ * including the Chromebook's own webcam. Debug > Request still lists every device, for an
+ * embosser that does not identify itself as a printer.
+ */
+export const EMBOSSER_USB_FILTERS = [{ classCode: 7 }, { vendorId: VIEWPLUS_VENDOR_ID }];
+
+/** False for devices that can never emboss (webcams, storage, Bluetooth), even if once authorized. */
+export function canBeEmbosser(device: UsbDeviceLike): boolean {
+    return (device.configurations ?? []).some((cfg) =>
+        cfg.interfaces.some((intf) =>
+            intf.alternates.some(
+                (alt) =>
+                    EMBOSSER_INTERFACE_CLASSES.has(alt.interfaceClass) &&
+                    alt.endpoints.some((ep) => ep.direction === 'out' && ep.type === 'bulk'),
+            ),
+        ),
+    );
+}
+
 export function getUsbEnvironment(): UsbEnvironmentSnapshot {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') {
         return {
@@ -433,13 +456,13 @@ async function sleep(ms: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function requestUsbDevice(): Promise<UsbHardwareDevice> {
+async function requestUsbDevice(filters: unknown[]): Promise<UsbHardwareDevice> {
     const usb = usbBus();
     if (!usb) {
         throw new WebUsbPrintError('unsupported', 'WebUSB is not supported in this browser.');
     }
     try {
-        return await usb.requestDevice({ filters: [] });
+        return await usb.requestDevice({ filters });
     } catch (err) {
         if (isUsbAccessDenied(err)) throw wrapWebUsbError(err);
         throw new WebUsbPrintError('not-selected', 'No device selected or permission denied.', errorMessageOf(err));
@@ -500,6 +523,11 @@ async function prepareHeldDevice(
     steps: UsbAttemptStep[],
     tries = OPEN_RETRY_TRIES,
 ): Promise<HeldUsbSession> {
+    // Check before opening: holding a webcam open blocks other apps and every later print.
+    if (!canBeEmbosser(device)) {
+        pushStep(steps, 'canBeEmbosser', false, device.productName);
+        throw new WebUsbPrintError('no-endpoint', 'This USB device is not an embosser.');
+    }
     await openUsbDevice(device, steps, tries);
     held = { device, target: findBulkOutEndpoint(device), claimed: false };
     notifyUsbSession();
@@ -542,7 +570,7 @@ async function acquireDevice(steps: UsbAttemptStep[], prompt: boolean): Promise<
         throw new WebUsbPrintError('unsupported', 'WebUSB is not supported in this browser.');
     }
 
-    const authorized = await usb.getDevices();
+    const authorized = (await usb.getDevices()).filter(canBeEmbosser);
     const preferred = selectPreferredUsbDevice(authorized);
     const candidates = preferred
         ? [preferred, ...authorized.filter((d) => d !== preferred)]
@@ -571,7 +599,7 @@ async function acquireDevice(steps: UsbAttemptStep[], prompt: boolean): Promise<
         throw wrapWebUsbError(lastErr);
     }
 
-    const device = await requestUsbDevice();
+    const device = await requestUsbDevice(EMBOSSER_USB_FILTERS);
     const summary = summarizeUsbDevice(device);
     pushStep(steps, 'requestDevice', true, `${summary.vendorIdHex}:${summary.productIdHex}`);
     await prepareHeldDevice(device, steps);
@@ -603,7 +631,7 @@ async function grabDevice(device: UsbHardwareDevice, reason: string, tries = OPE
 }
 
 function onUsbConnect(event: UsbConnectionEventLike): void {
-    if (event?.device) void grabDevice(event.device, 'connect');
+    if (event?.device && canBeEmbosser(event.device)) void grabDevice(event.device, 'connect');
 }
 
 function onUsbDisconnect(event: UsbConnectionEventLike): void {
@@ -623,7 +651,7 @@ export async function startUsbHolder(): Promise<void> {
 
     if (heldIsUsable()) return;
 
-    const devices = await usb.getDevices();
+    const devices = (await usb.getDevices()).filter(canBeEmbosser);
     const preferred = selectPreferredUsbDevice(devices);
     const ordered = preferred ? [preferred, ...devices.filter((d) => d !== preferred)] : devices;
     for (const device of ordered) {
@@ -738,7 +766,7 @@ export async function requestUsbDeviceForDebug(): Promise<UsbDeviceSummary> {
     };
     try {
         await startUsbHolder();
-        const device = await requestUsbDevice();
+        const device = await requestUsbDevice([]);
         const summary = summarizeUsbDevice(device);
         attempt.device = summary;
         pushStep(attempt.steps, 'requestDevice', true, `${summary.vendorIdHex}:${summary.productIdHex}`);
