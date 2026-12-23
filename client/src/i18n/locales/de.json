@@ -870,7 +870,8 @@
       "noContent": "Kein Braille-Inhalt zum Drucken. Geben Sie zuerst etwas ein.",
       "invalidRange": "Ungültiger benutzerdefinierter Seitenbereich oder keine passenden Seiten.",
       "unknown": "Unbekannter Fehler",
-      "usbAccessDenied": "USB-Zugriff verweigert: ChromeOS hat die ViewPlus Max als Systemdrucker belegt. „Prüfen“ und „Vergessen“ können den USB-Anschluss nicht zurückholen. Lassen Sie diesen Tab geöffnet, ziehen Sie die Max ab, entfernen Sie sie im abgesteckten Zustand unter Einstellungen → Drucken → Drucker und schließen Sie sie wieder an, damit Graham den Anschluss übernehmen und halten kann. Wenn es funktioniert, nicht abstecken und diesen Tab nicht schließen."
+      "usbNotSelected": "Es wurde kein Brailledrucker ausgewählt. Wenn Ihrer nicht in der Liste steht, prüfen Sie, ob er eingeschaltet und an diesen Computer angeschlossen ist.",
+    "usbAccessDenied": "USB-Zugriff verweigert: ChromeOS hat die ViewPlus Max als Systemdrucker belegt. „Prüfen“ und „Vergessen“ können den USB-Anschluss nicht zurückholen. Lassen Sie diesen Tab geöffnet, ziehen Sie die Max ab, entfernen Sie sie im abgesteckten Zustand unter Einstellungen → Drucken → Drucker und schließen Sie sie wieder an, damit Graham den Anschluss übernehmen und halten kann. Wenn es funktioniert, nicht abstecken und diesen Tab nicht schließen."
     },
     "layoutFittedNotice": "Das Seitenlayout wurde für diesen Brailledrucker auf {{cells}} Zellen mal {{lines}} Zeilen eingestellt. Ihr vorheriges Layout kommt zurück, wenn Sie einen Brailledrucker mit mehr Platz wählen.",
     "lineTooLongWarning": "Die längste Zeile braucht {{cells}} Zellen, auf diesen Brailledrucker passen aber nur {{max}}. Stellen Sie im Layout höchstens {{max}} Zellen pro Zeile ein oder verringern Sie den linken Randabstand.",

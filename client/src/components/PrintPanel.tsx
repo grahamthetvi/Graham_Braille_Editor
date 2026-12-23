@@ -73,6 +73,7 @@ export function PrintPanel({
       webUsbDebug.setEnabled(true);
       return t('print.errors.usbAccessDenied');
     }
+    if (err instanceof WebUsbPrintError && err.kind === 'not-selected') return t('print.errors.usbNotSelected');
     return err instanceof Error ? err.message : t('print.errors.unknown');
   }
   const embosserDisplayName = (id: string, fallbackName: string): string => {
