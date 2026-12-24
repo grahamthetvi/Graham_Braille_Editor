@@ -70,6 +70,7 @@ The source text embeds several mini-languages that the worker and preview must b
 - `utils/graphicBraille.ts` (largest file) + `utils/shapeCatalog.ts` + `components/TactileDesignCanvas.tsx` / `GraphicGeneratorModal.tsx`: tactile graphics rendered as braille-cell dot grids. `chartBraille.ts` and `tableBraille.ts` do the same for charts and tables.
 - `utils/musicBraille*.ts`, `components/MusicPlayer/`, `services/audio/`: braille music parsing, auditing, and playback.
 - `services/tts/` (Kitten / eSpeak NG / Piper) + `encodeMp3.ts`: in-browser MP3 export. Multi-threaded ONNX WASM needs COOP/COEP headers, which Vite dev/preview set (`vite.config.ts`) but GitHub Pages cannot.
+- `utils/aiDocument.ts` + `components/AiDocumentModal.tsx`: AI Handout. The copied instructions, the parser, and the checker live together in `aiDocument.ts`; the example in the instructions is run through the parser by the tests. `:::draw` (JSON scene, dots for shapes and cells for labels) exists only in pasted AI replies and is converted to `:::graphic` before it reaches the editor, so the worker does not know it. Instructions and the problem report are English on purpose; everything the teacher sees is translated.
 - `utils/docxImport.ts`, `bbzImport.ts`, `brfIntake.ts`: importers (fixtures in `utils/fixtures/`).
 - `utils/brailleStl*.ts` + `workers/stl.worker.ts`: 3D-printable STL export.
 - `App.tsx` (~2600 lines) is the root: toolbar tabs, panels, modals, and most app state.

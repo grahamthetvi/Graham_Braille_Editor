@@ -27,6 +27,7 @@ import { PerkinsViewer } from './components/PerkinsViewer';
 import type { BrailleCellVariant } from './components/BrailleCell';
 import { AlphabetGeneratorModal } from './components/AlphabetGeneratorModal';
 import { WordDocGeneratorModal } from './components/WordDocGeneratorModal';
+import { AiDocumentModal } from './components/AiDocumentModal';
 import { TableEditorModal } from './components/TableEditorModal';
 import { useModalFocusManagement } from './hooks/useModalFocusManagement';
 import { MusicBrailleGuideModal } from './components/MusicBrailleGuideModal';
@@ -246,6 +247,7 @@ export default function App() {
     useState<GraphicsSection>('math');
   const [showAlphabetGenerator, setShowAlphabetGenerator] = useState(false);
   const [showWordDocGenerator, setShowWordDocGenerator] = useState(false);
+  const [showAiDocument, setShowAiDocument] = useState(false);
   const [showTableEditor, setShowTableEditor] = useState(false);
   const [hasSeenMusicGuide, setHasSeenMusicGuide] = useState(
     () => !!localStorage.getItem('graham-braille-music-guide-seen')
@@ -1783,6 +1785,16 @@ export default function App() {
                 </button>
 
                 <button
+                  className={`toolbar-btn${showAiDocument ? ' toolbar-btn--active' : ''}`}
+                  onClick={() => setShowAiDocument((open) => !open)}
+                  title={t('app.tools.aiDocument.title')}
+                  aria-haspopup="dialog"
+                  aria-expanded={showAiDocument}
+                >
+                  {t('app.tools.aiDocument.label')}
+                </button>
+
+                <button
                   className="toolbar-btn"
                   id="ai-prompt-btn"
                   onClick={() => {
@@ -2494,6 +2506,21 @@ export default function App() {
             })();
           }}
           onClose={() => setShowWordDocGenerator(false)}
+        />
+      )}
+
+      {showAiDocument && (
+        <AiDocumentModal
+          brailleTable={selectedTable}
+          mathCode={mathCode}
+          cellsPerRow={pageSettings.cellsPerRow}
+          linesPerPage={pageSettings.linesPerPage}
+          onInsert={(text) => {
+            editorRef.current?.insertTextAtCursor(text);
+            setShowAiDocument(false);
+            announceStatus(t('aiDocument.inserted'));
+          }}
+          onClose={() => setShowAiDocument(false)}
         />
       )}
 

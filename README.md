@@ -287,6 +287,15 @@ Models are cached in the browser after the first download. Works on Windows, mac
 
 **Speed:** local Vite `dev`/`preview` sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` so ONNX Runtime can use multi-threaded WASM (`SharedArrayBuffer`). **GitHub Pages cannot set those headers**, so production Pages stays single-threaded unless you put the site behind a CDN that adds them (Cloudflare Pages reads `public/_headers`). Piper phonemize WASM is served from the app origin; the large Piper/Kitten **voice models** still come from Hugging Face (too large to vendor).
 
+### 4. AI Handout
+Under the **Teaching Tools** tab, **AI Handout** lets any AI chat draft a braille handout with text, math, tables, and tactile drawings:
+1. **Copy AI Instructions**, paste them into the AI chat, and describe the handout you need. The instructions include the available shapes and your current page size.
+2. Paste the AI's answer (or open it as a file) and choose **Check Document**. The editor translates the drawing labels and lists problems such as unknown shapes, labels that touch lines, and drawings that do not fit the page.
+3. If there are problems, **Copy Problems for AI**, paste them into the chat, and paste the corrected answer back.
+4. **Add to Document** inserts the result at the cursor as ordinary editor text.
+
+The answer is checked on your device and is not uploaded, and nothing in it is run as code. Do not give an AI student names or other private information, and check every page before giving it to a student: the checker finds layout problems, not wrong facts or a misleading picture.
+
 ## ⚖️ Legal Disclaimer
 
 Any tools, software, drivers, or brands built by APH, ViewPlus, JJB Software, and Beneficent Technology are their respective intellectual property. I do not claim ownership of any of their products, software, or technology, and they are entirely theirs and not mine.
