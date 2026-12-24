@@ -2266,6 +2266,58 @@ label.stl-export-field {
   list-style: none;
 }
 
+.ai-doc-heading {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.ai-doc-reply {
+  min-height: 10rem;
+}
+
+.ai-doc-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.ai-doc-issues {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.ai-doc-drawing {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ai-doc-drawing pre {
+  margin: 0.35rem 0 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+.ai-doc-drawing pre:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* ── Narrow viewport (phones, portrait tablets, narrow windows) ─────────────
    Keep the 820px breakpoint in sync with COMPACT_VIEWPORT_QUERY in utils/os.ts.
    The header stops sharing a row with the tabs, and the editor and preview
